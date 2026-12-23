@@ -1,6 +1,6 @@
-# AI Team
+# Vela
 
-A small team of AI models that works in the folder you choose. The lead asks you questions, shows a plan, and waits for your yes. Then the coder writes the code and Gemini reviews it. You can also ask for research only: Gemini searches the web and you get an answer with its sources.
+Vela is a small team of AI models that works in the folder you choose. The lead asks you questions, shows a plan, and waits for your yes. Then the coder writes the code and Gemini reviews it. You can also ask for research only: Gemini searches the web and you get an answer with its sources.
 
 | Role | Job | Model at the start |
 | --- | --- | --- |
@@ -12,19 +12,21 @@ A small team of AI models that works in the folder you choose. The lead asks you
 
 If a teammate is not available, a backup steps in. You choose all of them on the Team page. There you can also connect other services with an API key, and see your limits where a service tells them.
 
+The name comes from Velusumana, one of the ten warriors, known for his sharp eye and speed.
+
 ## Set up
 
 **Easy: let an AI agent do it.** Give this text to an agent that can run commands on your computer, such as Claude Code:
 
-> Download `<this repo>` to `~/ai-team` with git clone. Then read `docs/SETUP-AGENT.md` in that folder and follow it step by step. Ask me before you install anything, and never ask me for a password, a key or a token.
+> Download `<this repo>` to `~/vela` with git clone. Then read `docs/SETUP-AGENT.md` in that folder and follow it step by step. Ask me before you install anything, and never ask me for a password, a key or a token.
 
 **Or do it yourself**, with the lines below. `index.html` shows the same steps with more help. You can open it in your browser before anything is installed, and later you find it on the page under **Guide**.
 
 **For every project on this computer:**
 
 ```bash
-git clone <this repo> ai-team
-./ai-team/setup.sh
+git clone <this repo> vela
+./vela/setup.sh
 ```
 
 **For one project only**, run this inside the project:
@@ -38,7 +40,7 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 ## Use
 
-1. Double-click **AI Team.command**. It starts OpenCode and opens the page. In a project's `.opencode` folder, Finder hides it, so let setup put a shortcut on your Desktop.
+1. Double-click **Vela.command**. It starts OpenCode and opens the page. In a project's `.opencode` folder, Finder hides it, so let setup put a shortcut on your Desktop.
 2. Choose a folder and write what you want.
 3. Answer the yellow cards. Deleting, installing, downloading and pushing ask you first.
 
@@ -93,7 +95,7 @@ Your choices are saved on this computer, not in this repo. The page is locked wh
 
 Run `./setup.sh --check`. It shows what is missing and the command that fixes it.
 
-- **The page says it needs a key:** close it and double-click AI Team again. The key is never saved, so a reload clears it.
+- **The page says it needs a key:** close it and double-click Vela again. The key is never saved, so a reload clears it.
 - **A model is "not available":** choose another one on the Team page.
 - **Update the team:** run `git pull` in this folder, then `setup.sh`.
 
@@ -114,4 +116,4 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Files
 
-`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
+`index.html` is the page, `Vela.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.

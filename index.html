@@ -9,7 +9,7 @@
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://127.0.0.1:*; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <title>AI Team</title>
+    <title>Vela</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg stroke-width='3' stroke-linecap='round'%3E%3Cpath stroke='%233450d4' d='M2 3h6'/%3E%3Cpath stroke='%230c7a5f' d='M6 8h7'/%3E%3Cpath stroke='%23e0ad00' d='M10 13h4'/%3E%3C/g%3E%3C/svg%3E"
@@ -1732,7 +1732,10 @@
       </filter>
     </svg>
     <header class="glass bend">
-      <strong>AI Team</strong>
+      <strong
+        title="Named after Velusumana, one of the ten warriors, known for his sharp eye and speed"
+        >Vela</strong
+      >
       <button id="folder" hidden></button>
       <span class="gap"></span>
       <button
@@ -1766,7 +1769,7 @@
     <!-- The setup guide. It is plain HTML in this file, so it also shows on a new computer where nothing is installed yet. -->
     <template id="guide">
       <section class="glass pane" style="background: var(--sheet)">
-        <h1>Set up the AI Team</h1>
+        <h1>Set up Vela</h1>
         <p>Do this once on each computer. Choose one of the two ways.</p>
       </section>
       <section class="glass pane" style="background: var(--sheet)">
@@ -1777,9 +1780,9 @@
         </p>
         <div class="copy">
           <pre>
-Set up the AI Team on this computer for me.
+Set up Vela on this computer for me.
 
-1. <span data-files>Download it: git clone <span data-repo>(the address of the repo on GitHub)</span> ~/ai-team
+1. <span data-files>Download it: git clone <span data-repo>(the address of the repo on GitHub)</span> ~/vela
    If Git is missing, help me install it first.
    If GitHub wants a sign-in, help me do that in my browser.
    If the folder is already there, run git pull in it.</span>
@@ -1811,7 +1814,7 @@ Never ask me for a password, a key or a token.</pre>
               <code
                 >git clone
                 <span data-repo>(the address of the repo on GitHub)</span>
-                ~/ai-team</code
+                ~/vela</code
               >
             </div>
             <p>
@@ -1821,14 +1824,14 @@ Never ask me for a password, a key or a token.</pre>
                 target="_blank"
                 rel="noopener noreferrer"
                 >GitHub Desktop</a
-              >: sign in, and choose File, Clone Repository, ai-team. After
-              that, choose Repository, Open in Terminal, and type only
+              >: sign in, and choose File, Clone Repository, and this repo.
+              After that, choose Repository, Open in Terminal, and type only
               <strong>./setup.sh</strong> in step 3.
             </p>
           </li>
           <li>
             <h3>Set up</h3>
-            <div class="copy"><code>cd ~/ai-team && ./setup.sh</code></div>
+            <div class="copy"><code>cd ~/vela && ./setup.sh</code></div>
             <p>
               Type <strong>y</strong> and press Enter for each question. Your
               browser opens, so you can sign in to your plans. It downloads
@@ -1848,8 +1851,8 @@ Never ask me for a password, a key or a token.</pre>
           <li>
             <h3>Open</h3>
             <p>
-              Double-click <strong>AI Team.command</strong> in the ai-team
-              folder. Do the same each time, also after a reload.
+              Double-click <strong>Vela.command</strong> in the folder you
+              downloaded. Do the same each time, also after a reload.
             </p>
           </li>
         </ol>
@@ -1871,8 +1874,8 @@ Never ask me for a password, a key or a token.</pre>
             line (Ubuntu or Debian):
           </p>
           <div class="copy"><code>sudo apt install git python3 curl</code></div>
-          <p>In step 4, run this in the ai-team folder:</p>
-          <div class="copy"><code>./"AI Team.command"</code></div>
+          <p>In step 4, run this in the folder you downloaded:</p>
+          <div class="copy"><code>./Vela.command</code></div>
           <p>
             On Windows, install
             <a
@@ -1898,8 +1901,7 @@ Never ask me for a password, a key or a token.</pre>
           <summary>Get a newer version</summary>
           <div class="copy">
             <code
-              >cd <span data-here>~/ai-team</span> && git pull &&
-              ./setup.sh</code
+              >cd <span data-here>~/vela</span> && git pull && ./setup.sh</code
             >
           </div>
         </details>
@@ -1917,8 +1919,8 @@ Never ask me for a password, a key or a token.</pre>
         <details>
           <summary>The page says it needs a key</summary>
           <p>
-            Close the page and double-click AI Team.command. A reload removes
-            the key, so this is normal.
+            Close the page and double-click Vela.command. A reload removes the
+            key, so this is normal.
           </p>
         </details>
         <details>
@@ -1929,7 +1931,7 @@ Never ask me for a password, a key or a token.</pre>
           </p>
         </details>
         <details>
-          <summary>The Mac does not want to open AI Team.command</summary>
+          <summary>The Mac does not want to open Vela.command</summary>
           <p>
             This happens when you download the files as a ZIP. Get them with
             step 2 instead.
@@ -1944,12 +1946,12 @@ Never ask me for a password, a key or a token.</pre>
           </p>
         </details>
         <details>
-          <summary>I moved the ai-team folder</summary>
+          <summary>I moved the folder of Vela</summary>
           <p>Run ./setup.sh again in the new place.</p>
         </details>
       </section>
     </template>
-    <!-- "AI Team.command" fills this in when it hands the page over. The file on disk never holds a key. -->
+    <!-- "Vela.command" fills this in when it hands the page over. The file on disk never holds a key. -->
     <script id="link" type="application/json">
       null
     </script>
@@ -2043,12 +2045,12 @@ Never ask me for a password, a key or a token.</pre>
           });
         } catch {
           throw new Error(
-            "OpenCode is not answering. Double-click “AI Team” to start it again.",
+            "OpenCode is not answering. Double-click “Vela” to start it again.",
           );
         }
         if (r.status === 401)
           throw new Error(
-            "The key is no longer valid. Close this page and double-click “AI Team”.",
+            "The key is no longer valid. Close this page and double-click “Vela”.",
           );
         const text = await r.text();
         if (plain && r.ok) return text;
@@ -2334,7 +2336,7 @@ Never ask me for a password, a key or a token.</pre>
         state.task = "";
         state.parts = state.aside = null;
         state.running = state.waiting = false;
-        document.title = "AI Team";
+        document.title = "Vela";
       }
       function page(name) {
         $("folder").hidden = !state.folder;
@@ -2358,12 +2360,12 @@ Never ask me for a password, a key or a token.</pre>
           h(
             "section",
             { class: "glass pane" },
-            h("h1", {}, "Open this with “AI Team”"),
+            h("h1", {}, "Open this with “Vela”"),
             h(
               "p",
               {},
               message ||
-                "This page needs a key from OpenCode. Close it, then double-click “AI Team” in the same folder. It starts OpenCode and opens this page with the key.",
+                "This page needs a key from OpenCode. Close it, then double-click “Vela” in the same folder. It starts OpenCode and opens this page with the key.",
             ),
             h(
               "p",
@@ -2583,7 +2585,7 @@ Never ask me for a password, a key or a token.</pre>
         const lead = state.agents.find((a) => a.id === "lead" && a.system);
         if (!lead)
           throw new Error(
-            "The AI team is not set up for this folder. Run setup.sh, then open the folder again.",
+            "Vela is not set up for this folder. Run setup.sh, then open the folder again.",
           );
         const s = await api("POST", "/session", {
           body: {
@@ -3044,7 +3046,7 @@ Never ask me for a password, a key or a token.</pre>
         if (state.folder !== dir || state.task) return;
         if (!ready)
           alertUser(
-            "The AI team is not set up for this folder. Run setup.sh, then open the folder again.",
+            "Vela is not set up for this folder. Run setup.sh, then open the folder again.",
           );
         const box = h("textarea", {
           id: "task",
@@ -3326,10 +3328,10 @@ Never ask me for a password, a key or a token.</pre>
         $("stop").hidden = !state.running;
         $("say").hidden = waiting; // answer the question first; "write your own" covers the rest
         document.title = waiting
-          ? "● Your turn · AI Team"
+          ? "● Your turn · Vela"
           : state.running
-            ? "Working · AI Team"
-            : `${lead.title || "Task"} · AI Team`;
+            ? "Working · Vela"
+            : `${lead.title || "Task"} · Vela`;
         drawRelay(parts, waiting);
         $("spent").textContent =
           `This task used ${short(crew.reduce((n, s) => n + total(s.tokens), 0))} tokens`;
@@ -7360,7 +7362,7 @@ Never ask me for a password, a key or a token.</pre>
           const r = await fetch(`${server}/api/agent`, { headers: auth() });
           if (!r.ok)
             return showConnect(
-              "OpenCode did not accept the key. Close this page and double-click “AI Team” again.",
+              "OpenCode did not accept the key. Close this page and double-click “Vela” again.",
             );
           state.home =
             (await r.json()).location.directory.match(
@@ -7375,7 +7377,7 @@ Never ask me for a password, a key or a token.</pre>
           setInterval(() => document.hidden || checkAccounts(), 10 * 60000);
         } catch {
           showConnect(
-            "OpenCode is not answering. Close this page and double-click “AI Team” to start it.",
+            "OpenCode is not answering. Close this page and double-click “Vela” to start it.",
           );
         }
       })();

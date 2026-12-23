@@ -2,13 +2,13 @@
 
 ## What it does
 
-AI Team lets one person run several AI models as a team on their own computer. OpenCode 2 runs the models. This repo adds the roles, the safety rules, a setup script and a page to use it all.
+Vela lets one person run several AI models as a team on their own computer. OpenCode 2 runs the models. This repo adds the roles, the safety rules, a setup script and a page to use it all.
 
 ## Main parts
 
 | Path | Job |
 | --- | --- |
-| `AI Team.command` | Starts OpenCode, hands `index.html` to the browser once, then exits |
+| `Vela.command` | Starts OpenCode, hands `index.html` to the browser once, then exits |
 | `index.html` | The whole page: styles, screens (Work, Docs, Team, Guide) and logic, with no libraries |
 | `agents/*.md` | One file per role: its instructions and what it may do. `lead.md` holds the way of working |
 | `ponytail.md` | The main skill. `opencode.jsonc` gives it to every role as an instruction, and the Gemini commands add it to their own text |
@@ -36,6 +36,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 
 - `~/.config/opencode/opencode.json`, `ponytail.md`, `agents/` and `commands/*.md` are links to this repo when setup ran with `--global`. A change to the page or to `bin/` works at once. A change to a role, a rule or a command works after `opencode reload`. `setup.sh` and `/reload` on the page do that too.
 - `~/.config/opencode/opencode.jsonc` has the models and efforts of this computer. The Team screen writes it.
+- Vela was called AI Team before. The names of its hidden files (`ai-team.conf`, `ai-team.runs.json`, `.git/ai-team-map`) and the mark `metadata.aiTeam` stay as they were, so a computer that is already set up keeps its choices.
 - `~/.config/ai-team.conf` has the Gemini choices: a model for `researcher`, `reviewer`, `coder`, `coder-backup` and `helper`. `other` means the model in OpenCode, `off` means skip.
 
 ## Decisions and why

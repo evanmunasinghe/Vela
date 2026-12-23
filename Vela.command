@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click on a Mac, or run ./"AI Team.command" on Linux.
+# Double-click on a Mac, or run ./Vela.command on Linux.
 # Starts OpenCode if needed, hands the page to your browser once, then exits.
 set -euo pipefail
 me=$0; [ ! -L "$me" ] || me=$(readlink "$me")   # works from the Desktop shortcut too
@@ -49,5 +49,5 @@ PY
 
 # Close the Terminal window that the double-click opened. nohup lets this outlive the window's own shell.
 if [ "${TERM_PROGRAM:-}" = Apple_Terminal ]; then
-  nohup sh -c 'sleep 1; osascript -e "tell application \"Terminal\" to close (every window whose name contains \"AI Team.command\") saving no"' >/dev/null 2>&1 &
+  nohup sh -c 'sleep 1; osascript -e "tell application \"Terminal\" to close (every window whose name contains \"Vela.command\") saving no"' >/dev/null 2>&1 &
 fi

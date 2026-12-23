@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sets up the AI team. Safe to run again at any time. It asks before it installs anything.
+# Sets up Vela. Safe to run again at any time. It asks before it installs anything.
 #
 #   .opencode/setup.sh     the team for one project (this folder is <project>/.opencode)
 #   ./setup.sh --global    the team for every project on this computer
@@ -175,7 +175,10 @@ fi
 
 report; result=$?
 title "To start"
-echo "  Double-click \"AI Team.command\" in $here"
+echo "  Double-click \"Vela.command\" in $here"
 auto=$all
-if [ "$(uname)" = Darwin ] && [ ! -e "$HOME/Desktop/AI Team.command" ] && yes "Put a shortcut to it on your Desktop?"; then ln -s "$here/AI Team.command" "$HOME/Desktop/AI Team.command"; fi
+# Vela was called AI Team before, so its old shortcut points to nothing now.
+old="$HOME/Desktop/AI Team.command"
+if [ -L "$old" ] && [ ! -e "$old" ]; then rm "$old"; fi
+if [ "$(uname)" = Darwin ] && [ ! -e "$HOME/Desktop/Vela.command" ] && yes "Put a shortcut to it on your Desktop?"; then ln -sf "$here/Vela.command" "$HOME/Desktop/Vela.command"; fi
 exit $result
