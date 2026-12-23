@@ -14,6 +14,8 @@ If a teammate is not available, a backup steps in. You choose all of them on the
 
 ## Set up
 
+**New to this?** Open `index.html` in your browser. It shows a guide with every step, also when nothing is installed yet. Later you find it on the page under **Guide**, together with a button that checks your computer.
+
 **For every project on this computer:**
 
 ```bash

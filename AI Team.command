@@ -16,7 +16,7 @@ import http.server, json, os, pathlib, re, secrets, sys, time, webbrowser
 
 state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "opencode/service.json"
 info = json.loads(state.read_text())
-link = json.dumps({"url": info["url"], "key": info["password"]}).replace("<", "\\u003c")
+link = json.dumps({"url": info["url"], "key": info["password"], "here": os.getcwd()}).replace("<", "\\u003c")
 # An editor may put "null" on its own line, so spaces around it are fine.
 page, found = re.subn(r'(type="application/json">)\s*null\s*(?=<)', lambda m: m[1] + link, pathlib.Path("index.html").read_text("utf-8"), count=1)
 if not found: sys.exit("index.html has no place for the key. Get the file again with: git checkout index.html")

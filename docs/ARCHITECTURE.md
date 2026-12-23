@@ -9,7 +9,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 | Path | Job |
 | --- | --- |
 | `AI Team.command` | Starts OpenCode, hands `index.html` to the browser once, then exits |
-| `index.html` | The whole page: styles, screens (Work, Docs, Team) and logic, with no libraries |
+| `index.html` | The whole page: styles, screens (Work, Docs, Team, Guide) and logic, with no libraries |
 | `agents/*.md` | One file per role: its instructions and what it may do. `lead.md` holds the way of working |
 | `ponytail.md` | The main skill. `opencode.jsonc` gives it to every role as an instruction, and the Gemini commands add it to their own text |
 | `commands/*.md` | The `/ponytail…` commands. OpenCode lists them with its own |
@@ -21,7 +21,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 
 ## How data moves
 
-1. The launcher reads OpenCode's key and puts it into the page in memory. It serves the page once, from a secret link on `127.0.0.1`.
+1. The launcher reads OpenCode's key and puts it into the page in memory, with the path of this folder. It serves the page once, from a secret link on `127.0.0.1`.
 2. The page talks only to OpenCode on this computer (`http://127.0.0.1:49374/api`). It asks for new state after live events, and every few seconds as a safety net.
 3. A task is an OpenCode session with the role `lead`. Other roles are child sessions. Gemini is not in OpenCode, so the lead runs it as a command.
 4. The `/` menu gets its commands and skills from OpenCode each time it opens. What the terminal does by itself, such as `/undo` or `/rename`, is written again in the page (`ACTIONS`) with OpenCode's API.
@@ -36,6 +36,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 ## Decisions and why
 
 - **The page is served once, not opened as a file.** OpenCode refuses pages opened from disk, and the key must never be saved in a file.
+- **The setup guide is inside `index.html`.** Someone who sets up a new computer can open the file before anything is installed, and it still shows. When a step in `setup.sh` changes, change the guide too (`<template id="guide">`).
 - **No outside code in the page.** It holds the key, so it may load nothing from the internet. That is why it does not show graphify's own HTML pages.
 - **Gemini cannot be the lead.** Google allows other programs to give its `agy` tool a job, but not to use it as a plain model behind their own agent. That needs the AI Ultra plan or an API key. So the Team screen shows Google's models for the lead, but greyed out.
 - **The lead commits Gemini's code.** Google's sandbox keeps `.git` closed, and that is a good limit to keep.

@@ -806,6 +806,76 @@
         min-height: 2.9rem;
         flex: 1;
       }
+      /* The setup guide. The steps have an order, so they have numbers. */
+      #guide-page h2 {
+        margin-top: 0;
+      }
+      #guide-page h3 {
+        margin: 1.1rem 0 0.2rem;
+        font-size: 1rem;
+      }
+      #guide-page li {
+        margin-bottom: 0.45rem;
+      }
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        counter-reset: step;
+      }
+      .steps > li {
+        position: relative;
+        padding: 1.3rem 0 0.5rem 3.4rem;
+        border-top: 1px solid var(--line);
+        counter-increment: step;
+      }
+      .steps > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 1.15rem;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        color: var(--lead);
+        background: color-mix(in srgb, var(--lead) 13%, transparent);
+      }
+      .steps > li:first-child {
+        padding-top: 0.15rem;
+        border: 0;
+      }
+      .steps > li:first-child::before {
+        top: 0;
+      }
+      #guide-page a {
+        color: var(--lead);
+      }
+      .copy {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        margin: 0.5rem 0 0.8rem;
+        padding: 0.35rem 0.4rem 0.35rem 1rem;
+        border-radius: 16px;
+        background: var(--well);
+      }
+      .copy code {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      #checked {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 1rem 0 0;
+        padding: 0.8rem 1rem;
+        border-radius: 16px;
+        background: var(--well);
+        font-size: 0.85rem;
+      }
       /* The "/" menu. It sits in the page's own flow, so nothing can cover it or cut it off. */
       .slash {
         flex: none;
@@ -1341,6 +1411,12 @@
         .slash [role="option"] {
           grid-template-columns: minmax(0, 1fr);
         }
+        nav button {
+          padding-inline: 0.8rem;
+        }
+        .steps > li {
+          padding-left: 2.9rem;
+        }
         #graph svg {
           height: 24rem;
         }
@@ -1453,7 +1529,7 @@
       <nav aria-label="Pages">
         <button id="go-work">Work</button
         ><button id="go-docs" hidden>Docs</button
-        ><button id="go-team">Team</button>
+        ><button id="go-team">Team</button><button id="go-guide">Guide</button>
       </nav>
     </header>
     <div id="alert" role="alert" hidden>
@@ -1472,6 +1548,189 @@
         ><button class="shut">Cancel</button>
       </div>
     </dialog>
+    <!-- The setup guide. It is plain HTML in this file, so it also shows on a new computer where nothing is installed yet. -->
+    <template id="guide">
+      <section class="glass pane" style="background: var(--sheet)">
+        <h1>Set up the AI Team</h1>
+        <p>Do these steps once on each computer.</p>
+        <h3>What you need</h3>
+        <ul>
+          <li>
+            A Mac. Linux should work too, but nobody has tested it yet. On
+            Windows, install
+            <a
+              href="https://learn.microsoft.com/windows/wsl/install"
+              target="_blank"
+              rel="noopener noreferrer"
+              >WSL</a
+            >
+            and follow the Linux steps inside it. This is not tested either.
+          </li>
+          <li>
+            The plans you already pay for. Claude Pro is the best choice for the
+            lead, ChatGPT Plus for the code, and Google AI Pro for research and
+            review. One plan is enough to start. The other jobs can use free
+            models.
+          </li>
+        </ul>
+      </section>
+      <section class="glass pane" style="background: var(--sheet)">
+        <ol class="steps">
+          <li>
+            <h2>Install Git and Python</h2>
+            <p>
+              On a Mac, open Terminal: press ⌘ and Space, type
+              <strong>Terminal</strong>, and press Enter. Paste this line, press
+              Enter, and click Install in the new window. If it says that the
+              tools are already installed, go to step 2.
+            </p>
+            <div class="copy"><code>xcode-select --install</code></div>
+            <p>On Linux (Ubuntu or Debian):</p>
+            <div class="copy">
+              <code>sudo apt install git python3 curl</code>
+            </div>
+          </li>
+          <li>
+            <h2>Get the files</h2>
+            <p>
+              Choose a place where the folder can stay, because the setup points
+              to it.
+            </p>
+            <div class="copy">
+              <code
+                >git clone
+                <span data-repo>(the address of the repo on GitHub)</span>
+                ai-team</code
+              >
+            </div>
+            <p>
+              The repo is private, so GitHub asks who you are. It does not
+              accept your normal password here. The easy way on a Mac is
+              <a
+                href="https://desktop.github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub Desktop</a
+              >: sign in, choose File, then Clone Repository, and pick ai-team.
+            </p>
+          </li>
+          <li>
+            <h2>Run the setup</h2>
+            <p>
+              Go into the folder and start it. With GitHub Desktop, choose
+              Repository, then Open in Terminal, and paste only the second line.
+            </p>
+            <div class="copy"><code>cd ai-team</code></div>
+            <div class="copy"><code>./setup.sh</code></div>
+            <ul>
+              <li>
+                It asks before it installs a program: OpenCode, Claude Code,
+                Antigravity (for Gemini), uv and graphify. Type
+                <strong>y</strong> and press Enter for yes. Only Enter means no.
+              </li>
+              <li>
+                Then your browser opens to sign in to your plans. You can skip
+                this and sign in later on the Team page.
+              </li>
+              <li>
+                At the end it shows what works. You can run it again at any
+                time.
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h2>Open the page</h2>
+            <p>
+              Double-click <strong>AI Team.command</strong> in the folder, or
+              its shortcut on your Desktop. On Linux, run this in the folder:
+            </p>
+            <div class="copy"><code>./"AI Team.command"</code></div>
+            <p>
+              Always open the page this way, also after a reload. It gets a key
+              each time, and the key is never saved.
+            </p>
+          </li>
+          <li>
+            <h2>Choose your team</h2>
+            <p>
+              On the Team page, sign in to your plans and choose a model for
+              each job. The first choices are fine to start with.
+            </p>
+            <div class="row live">
+              <button data-go="team">Open Team</button>
+            </div>
+          </li>
+          <li>
+            <h2>Try a small task</h2>
+            <p>
+              On the Work page, choose a folder and write, for example, “Make a
+              small to-do web page”. Answer the yellow cards. The new code is on
+              its own Git branch, so your old code is safe. Type
+              <strong>/</strong> to see all commands.
+            </p>
+            <div class="row live">
+              <button data-go="work">Open Work</button>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section class="glass pane live" style="background: var(--sheet)">
+        <h2>Check this computer</h2>
+        <p>
+          See what works and what is missing. For each missing thing you get the
+          command that fixes it. This changes nothing.
+        </p>
+        <div class="row">
+          <button class="main" id="check">Check now</button>
+        </div>
+        <pre id="checked" aria-live="polite" hidden></pre>
+      </section>
+      <section class="glass pane" style="background: var(--sheet)">
+        <h2>Get a newer version</h2>
+        <p>In the ai-team folder, run these two lines:</p>
+        <div class="copy"><code>git pull</code></div>
+        <div class="copy"><code>./setup.sh</code></div>
+        <h2 style="margin-top: 1.6rem">Use it in one project only</h2>
+        <p>
+          Then the team works in that project and nowhere else. Run these two
+          lines inside the project folder:
+        </p>
+        <div class="copy">
+          <code
+            >git clone
+            <span data-repo>(the address of the repo on GitHub)</span>
+            .opencode</code
+          >
+        </div>
+        <div class="copy"><code>.opencode/setup.sh</code></div>
+      </section>
+      <section class="glass pane" style="background: var(--sheet)">
+        <h2>When something does not work</h2>
+        <h3>The page says it needs a key</h3>
+        <p>
+          Close the page and double-click AI Team.command. A reload removes the
+          key, so this is normal.
+        </p>
+        <h3>GitHub says “Repository not found”</h3>
+        <p>
+          You are not signed in to GitHub, or you use another account. Sign in
+          with the account that owns the repo.
+        </p>
+        <h3>The Mac does not want to open AI Team.command</h3>
+        <p>
+          This happens when you download the files as a ZIP. Get them with step
+          2 instead.
+        </p>
+        <h3>A model is “not available”</h3>
+        <p>
+          Look on the Team page if you are still signed in, or choose another
+          model. After you sign in to Claude, its models can take half a minute
+          to appear.
+        </p>
+        <h3>You moved or deleted the ai-team folder</h3>
+        <p>Run ./setup.sh again in the new place.</p>
+      </section>
+    </template>
     <!-- "AI Team.command" fills this in when it hands the page over. The file on disk never holds a key. -->
     <script id="link" type="application/json">
       null
@@ -1857,7 +2116,7 @@
           ? `${state.folder}\nChoose another folder`
           : "";
         $("go-docs").hidden = !state.folder;
-        for (const n of ["work", "docs", "team"])
+        for (const n of ["work", "docs", "team", "guide"])
           $("go-" + n).toggleAttribute("aria-current", false);
         if (name) $("go-" + name).setAttribute("aria-current", "page");
       }
@@ -1866,10 +2125,11 @@
         leave();
         page("");
         document.querySelector("nav").hidden = true;
-        view.replaceChildren(
+        const el = guide(false);
+        el.prepend(
           h(
-            "div",
-            { class: "narrow glass pane" },
+            "section",
+            { class: "glass pane" },
             h("h1", {}, "Open this with “AI Team”"),
             h(
               "p",
@@ -1882,8 +2142,74 @@
               { class: "soft" },
               "The key is never saved, so do the same after you reload or close the page.",
             ),
+            h(
+              "p",
+              {},
+              "Is this a new computer? Then follow these steps first.",
+            ),
           ),
         );
+        view.replaceChildren(el);
+      }
+
+      /* ---------- guide ---------- */
+      function guide(live) {
+        const el = h(
+          "div",
+          { class: "narrow", id: "guide-page" },
+          $("guide").content.cloneNode(true),
+        );
+        for (const box of el.querySelectorAll(".copy")) {
+          const code = box.firstElementChild;
+          const button = h(
+            "button",
+            {
+              onclick: async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    code.textContent.replace(/\s+/g, " ").trim(),
+                  );
+                  button.textContent = "Copied";
+                  setTimeout(() => (button.textContent = "Copy"), 1500);
+                } catch {
+                  getSelection().selectAllChildren(code); // then ⌘C works
+                }
+              },
+            },
+            "Copy",
+          );
+          box.append(button);
+        }
+        if (!live) el.querySelectorAll(".live").forEach((x) => x.remove());
+        return el;
+      }
+      async function showGuide() {
+        leave();
+        page("guide");
+        const el = guide(true);
+        view.replaceChildren(el);
+        scrollTo(0, 0);
+        for (const b of el.querySelectorAll("[data-go]"))
+          b.onclick = () => $("go-" + b.dataset.go).click();
+        const out = $("checked");
+        $("check").onclick = act(async () => {
+          out.hidden = false;
+          out.textContent = "Checking…";
+          try {
+            const r = await result("./setup.sh --check", link.here);
+            out.textContent = r.output.trim() || "The check gave no answer.";
+          } catch (e) {
+            out.hidden = true;
+            throw e;
+          }
+        });
+        // The real address of this copy. A name or key inside the address is never shown.
+        const r = await result("git remote get-url origin", link.here),
+          url = r.output.trim().replace(/\/\/[^/@]*@/, "//");
+        if (r.exit === 0 && /^\S+$/.test(url))
+          el.querySelectorAll("[data-repo]").forEach(
+            (x) => (x.textContent = url),
+          );
       }
 
       async function showFolders() {
@@ -2140,6 +2466,10 @@
               (await api("POST", `/session/${state.task}/fork`, { body: {} }))
                 .id,
             ),
+        },
+        help: {
+          info: "Read how to set up and use this",
+          run: () => showGuide(),
         },
         models: {
           info: "Choose the model for each job",
@@ -5248,6 +5578,7 @@
       $("folder").onclick = act(showFolders);
       $("new").onclick = act(() => showFolder(state.folder));
       $("go-docs").onclick = act(showDocs);
+      $("go-guide").onclick = act(showGuide);
       $("go-team").onclick = $("left").onclick = act(showTeam);
       $("go-work").onclick = act(() =>
         state.back
