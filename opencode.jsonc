@@ -5,6 +5,9 @@
   // Models are not set here: each computer keeps its own (see README).
   "default_agent": "lead",
 
+  // The main skill: every role gets these rules in every task. The first path is for all projects, the second for one.
+  "instructions": ["~/.config/opencode/ponytail.md", ".opencode/ponytail.md"],
+
   // Search used by researcher-backup. It counts toward the Claude plan.
   "websearch": { "provider": "claude-agent" },
 

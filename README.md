@@ -38,6 +38,23 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 Finished code is on its own Git branch. The team never merges or pushes unless you ask.
 
+## Commands: type /
+
+Type `/` in the text box, or click the **/** button, to see what the terminal offers. Type more letters to search, and press Enter to choose.
+
+- **Commands for the team**, such as `/review`, `/goal` and the ponytail ones.
+- **This page:** for example `/undo`, `/redo`, `/btw` for a quick side question, `/compact` to save tokens, `/rename` and `/export`. `/undo` takes back your last message and the file changes after it, also those of the teammates. Commits stay, so you can see the difference in Git.
+- **Skills** on this computer, such as `/graphify`. You can write your question behind the name.
+
+Left out are the ones that only make sense in a terminal, such as `/exit`, `/themes` and `/editor`.
+
+## The main skill: ponytail
+
+[Ponytail](https://github.com/DietrichGebert/ponytail) makes the team choose the simplest way that works: less code, fewer files, no extra packages. It is always on, for every role and for Gemini. The questions, the plan, the architecture page and the review stay.
+
+- `/ponytail lite`, `/ponytail ultra` or `/ponytail off` changes how strict it is, for this task.
+- `/ponytail-review` looks for needless code in the changes, `/ponytail-audit` in the whole project.
+
 ## Project docs
 
 The team keeps two things for every project, so it does not have to read all the code each time:
@@ -80,4 +97,4 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Files
 
-`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
+`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.

@@ -11,6 +11,8 @@ AI Team lets one person run several AI models as a team on their own computer. O
 | `AI Team.command` | Starts OpenCode, hands `index.html` to the browser once, then exits |
 | `index.html` | The whole page: styles, screens (Work, Docs, Team) and logic, with no libraries |
 | `agents/*.md` | One file per role: its instructions and what it may do. `lead.md` holds the way of working |
+| `ponytail.md` | The main skill. `opencode.jsonc` gives it to every role as an instruction, and the Gemini commands add it to their own text |
+| `commands/*.md` | The `/ponytail…` commands. OpenCode lists them with its own |
 | `opencode.jsonc` | Shared safety rules: which commands run, and which ask first |
 | `bin/gemini-research`, `bin/gemini-review` | Research and review with Gemini, through Google's `agy` program |
 | `bin/gemini-work` | Coder or helper work with Gemini, when the user chose that. Google's sandbox limits it: no internet, no Git changes, and the helper only reads |
@@ -22,11 +24,12 @@ AI Team lets one person run several AI models as a team on their own computer. O
 1. The launcher reads OpenCode's key and puts it into the page in memory. It serves the page once, from a secret link on `127.0.0.1`.
 2. The page talks only to OpenCode on this computer (`http://127.0.0.1:49374/api`). It asks for new state after live events, and every few seconds as a safety net.
 3. A task is an OpenCode session with the role `lead`. Other roles are child sessions. Gemini is not in OpenCode, so the lead runs it as a command.
-4. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
+4. The `/` menu gets its commands and skills from OpenCode each time it opens. What the terminal does by itself, such as `/undo` or `/rename`, is written again in the page (`ACTIONS`) with OpenCode's API.
+5. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
 
 ## Where settings are
 
-- `~/.config/opencode/opencode.json` and `agents/` are links to this repo when setup ran with `--global`. A change to the page or to `bin/` works at once. A change to a role or a rule works after `opencode reload`, which `setup.sh` also does.
+- `~/.config/opencode/opencode.json`, `ponytail.md`, `agents/` and `commands/*.md` are links to this repo when setup ran with `--global`. A change to the page or to `bin/` works at once. A change to a role, a rule or a command works after `opencode reload`. `setup.sh` and `/reload` on the page do that too.
 - `~/.config/opencode/opencode.jsonc` has the models and efforts of this computer. The Team screen writes it.
 - `~/.config/ai-team.conf` has the Gemini choices: a model for `researcher`, `reviewer`, `coder`, `coder-backup` and `helper`. `other` means the model in OpenCode, `off` means skip.
 
@@ -36,6 +39,8 @@ AI Team lets one person run several AI models as a team on their own computer. O
 - **No outside code in the page.** It holds the key, so it may load nothing from the internet. That is why it does not show graphify's own HTML pages.
 - **Gemini cannot be the lead.** Google allows other programs to give its `agy` tool a job, but not to use it as a plain model behind their own agent. That needs the AI Ultra plan or an API key. So the Team screen shows Google's models for the lead, but greyed out.
 - **The lead commits Gemini's code.** Google's sandbox keeps `.git` closed, and that is a good limit to keep.
+- **Ponytail is a text file, not its plugin.** The plugin of version 4.10.0 is written for OpenCode 1 and does not run in OpenCode 2. The text comes from ponytail's own `AGENTS.md` (MIT, see `LICENSE-ponytail`), with one part added: it never removes the questions, the approval, the architecture page or the review.
+- **`/undo` on the page does more than in the terminal.** The terminal takes back only the lead's own file changes, but here teammates write the code. The page takes back each teammate's work too, newest first, and `/redo` goes the other way round.
 - **The code map is not in Git.** `project-map` can make it again in seconds, so it adds `graphify-out/` to `.git/info/exclude`. If a project already has its own map in Git, the team uses a private copy in `.git/ai-team-map`.
 - **The team is locked while a task runs.** A change of settings reloads OpenCode, which cancels questions that wait for an answer.
 

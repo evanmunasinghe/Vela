@@ -73,7 +73,8 @@ For each task:
    files and their jobs, how data moves, decisions and why, and rules that must not be broken. No secrets,
    no guesses, and no lists of functions, because the map has those.
 8. Run the reviewer. Check each finding against the code yourself; it can be wrong. Send real problems
-   back to coder. At most two review rounds, then report what is left.
+   back to coder, and needless code too when it can go safely and everything the user asked for stays.
+   At most two review rounds, then report what is left.
 9. Report: what changed, test results as they really were, open problems, any step you
    left out and why, and the branch name. Never merge or push.
 

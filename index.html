@@ -628,6 +628,14 @@
       .asked .md > :last-child {
         margin: 0;
       }
+      .aside {
+        padding: 0.8rem 1rem;
+        border-radius: 16px;
+        background: var(--well);
+      }
+      .aside p {
+        margin: 0 0 0.4rem;
+      }
       .name {
         font-weight: 700;
         color: var(--c);
@@ -797,6 +805,60 @@
       #say textarea {
         min-height: 2.9rem;
         flex: 1;
+      }
+      /* The "/" menu. It sits in the page's own flow, so nothing can cover it or cut it off. */
+      .slash {
+        flex: none;
+        max-height: min(24rem, 46vh);
+        margin: 0.6rem 0.8rem 0;
+        padding: 0 0.4rem 0.4rem;
+        border-radius: 20px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--soft) 45%, transparent)
+          transparent;
+        background: var(--field);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .pane .slash {
+        margin: 0.6rem 0 0;
+      }
+      .slash:has(+ #say[hidden]) {
+        display: none;
+      }
+      .slash b {
+        display: block;
+        padding: 0.7rem 0.8rem 0.25rem;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--soft);
+      }
+      .slash [role="option"] {
+        display: grid;
+        grid-template-columns: 11rem minmax(0, 1fr);
+        gap: 0 1rem;
+        align-items: baseline;
+        padding: 0.38rem 0.8rem;
+        border-radius: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      .slash [role="option"]:hover {
+        background: var(--well);
+      }
+      .slash [aria-selected="true"] {
+        color: var(--lead);
+        background: color-mix(in srgb, var(--lead) 13%, transparent);
+      }
+      .slash small {
+        font-size: 0.88rem;
+        font-weight: 400;
+        color: var(--soft);
+      }
+      .open-slash {
+        min-width: 2.9rem;
       }
       #changes {
         min-width: 0;
@@ -1275,6 +1337,9 @@
         }
         #sheet {
           padding: 1.3rem 1.2rem;
+        }
+        .slash [role="option"] {
+          grid-template-columns: minmax(0, 1fr);
         }
         #graph svg {
           height: 24rem;
@@ -1780,6 +1845,7 @@
       function leave() {
         clearTimeout(state.timer);
         state.task = "";
+        state.parts = state.aside = null;
         state.running = state.waiting = false;
         document.title = "AI Team";
       }
@@ -1966,9 +2032,421 @@
             location: { directory: state.folder },
           },
         });
-        await api("POST", `/session/${s.id}/prompt`, { body: { text } });
+        await deliver(s.id, text);
         await showTask(s.id);
       }
+
+      /* ---------- the "/" menu ---------- */
+      // What the terminal offers after "/", as far as it makes sense in a page.
+      // "task": only inside a task. "ask": the command needs these words after its name.
+      const lastText = () =>
+        (state.parts?.[0].msgs || [])
+          .filter((m) => m.type === "assistant")
+          .map(words)
+          .filter(Boolean)
+          .pop();
+      const words = (m) =>
+        m.text ||
+        (m.content || [])
+          .filter((c) => c.type === "text")
+          .map((c) => c.text.trim())
+          .filter(Boolean)
+          .join("\n\n");
+      const note = (text) => ($("doing").textContent = text);
+      const ACTIONS = {
+        agents: { info: "See who does which job", run: () => showTeam() },
+        btw: {
+          info: "Ask a quick question. The answer is not kept in the task",
+          task: true,
+          ask: "your question",
+          run: async (q) => {
+            state.aside = { q, a: "Thinking…" };
+            await load(true);
+            const id = state.task,
+              r = await api("POST", `/session/${id}/generate`, {
+                body: { prompt: q },
+              }).catch((e) => ({ text: e.message }));
+            if (state.task !== id) return;
+            state.aside = { q, a: r.text || "No answer came back. Try again." };
+            await load(true);
+          },
+        },
+        cd: { info: "Choose another folder", run: () => showFolders() },
+        clear: {
+          info: "Start again with a new task. This one is kept",
+          task: true,
+          run: () => showFolder(state.folder),
+        },
+        compact: {
+          info: "Sum up the older messages, to use less of your plan",
+          task: true,
+          run: async () => {
+            await api("POST", `/session/${state.task}/compact`, { body: {} });
+            refresh(0);
+          },
+        },
+        connect: { info: "Sign in to a plan", run: () => showTeam() },
+        copy: {
+          info: "Copy the last answer",
+          task: true,
+          run: async () => {
+            const text = lastText();
+            if (!text) throw new Error("There is no answer to copy yet.");
+            await navigator.clipboard.writeText(text);
+            note("Copied the last answer.");
+          },
+        },
+        diff: {
+          info: "Go to the changed files",
+          task: true,
+          run: () => {
+            const first = $("files").querySelector("details");
+            if (first) first.open = true;
+            $("changes").scrollIntoView({ block: "nearest" });
+          },
+        },
+        export: {
+          info: "Save this conversation as a file",
+          task: true,
+          run: async () => {
+            const { info, messages } = await api(
+                "GET",
+                `/experimental/session/${state.task}/export`,
+              ),
+              title = info.title || "Task";
+            const text = messages
+              .filter((m) => m.type === "user" || m.type === "assistant")
+              .map((m) => [m.type === "user" ? "You" : "Lead", words(m)])
+              .filter((m) => m[1])
+              .map((m) => `## ${m[0]}\n\n${m[1]}\n`);
+            const url = URL.createObjectURL(
+              new Blob([`# ${title}\n\n${text.join("\n")}`], {
+                type: "text/markdown",
+              }),
+            );
+            h("a", {
+              href: url,
+              download: title.replace(/[^\p{L}\p{N}]+/gu, "-") + ".md",
+            }).click();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            note("Saved to your downloads.");
+          },
+        },
+        fork: {
+          info: "Copy this task and go on in the copy",
+          task: true,
+          run: async () =>
+            showTask(
+              (await api("POST", `/session/${state.task}/fork`, { body: {} }))
+                .id,
+            ),
+        },
+        models: {
+          info: "Choose the model for each job",
+          run: () => showTeam(),
+        },
+        new: {
+          info: "Start a new task",
+          task: true,
+          run: () => showFolder(state.folder),
+        },
+        open: { info: "Open another folder", run: () => showFolders() },
+        redo: {
+          info: "Bring back what /undo took away",
+          task: true,
+          run: async () => {
+            const back = state.parts.filter((p) => p.s.revert);
+            if (!back.length)
+              throw new Error("There is nothing to bring back.");
+            for (const p of back)
+              await api("DELETE", `/session/${p.s.id}/revert`);
+            refresh(0);
+          },
+        },
+        reload: {
+          info: "Read the team's settings again",
+          run: async () => {
+            if (Object.keys(await api("GET", "/session/active")).length)
+              throw new Error(
+                "Wait until the team is finished, then try again.",
+              );
+            // OpenCode complains about a folder that was deleted since it started, but reads the others again all the same.
+            await api("POST", "/location/reload").catch((e) => {
+              if (!e.message.includes("Directory not found")) throw e;
+            });
+            await (state.task
+              ? showTask(state.task)
+              : showFolder(state.folder));
+          },
+        },
+        rename: {
+          info: "Give this task another name",
+          task: true,
+          ask: "the new name",
+          run: async (title) => {
+            await api("PATCH", `/session/${state.task}`, { body: { title } });
+            refresh(0);
+          },
+        },
+        sessions: {
+          info: "Go to your earlier tasks",
+          run: async () => {
+            await showFolder(state.folder);
+            $("earlier")?.scrollIntoView();
+          },
+        },
+        stats: { info: "See what each model used", run: () => showTeam() },
+        undo: {
+          info: "Take back your last message and the file changes after it",
+          task: true,
+          run: undo,
+        },
+        usage: { info: "See what is left of each plan", run: () => showTeam() },
+        variants: {
+          info: "Choose how hard each model thinks",
+          run: () => showTeam(),
+        },
+      };
+      // OpenCode's own words for these are written for programmers.
+      const PLAIN = {
+        "guided AGENTS.md setup":
+          "Write AGENTS.md, a short guide to this project for the team",
+        "review changes [commit|branch|pr], defaults to uncommitted":
+          "Check the changes for mistakes. You can add a commit, a branch or a pull request",
+        "keep working until an objective is met [pause|resume|clear]":
+          "Keep working until your goal is reached. You can add pause, resume or clear",
+        "create an automation, or list, update, pause, resume and delete this project's automations":
+          "Plan work that repeats, or change such a plan",
+      };
+
+      // The terminal takes back only the lead's own changes. Here teammates write the code, so their work goes too:
+      // newest teammate first, the lead last. /redo goes the other way round.
+      // ponytail: Gemini writes inside the lead's session, so if it and a teammate changed the same file, part of it can stay
+      async function undo(_, box) {
+        if (state.running)
+          throw new Error("Press Stop first. Then you can take it back.");
+        const [lead, ...kids] = state.parts,
+          end = lead.msgs.findIndex((m) => m.id === lead.s.revert?.messageID),
+          mine = (end < 0 ? lead.msgs : lead.msgs.slice(0, end)).filter(
+            (m) => m.type === "user",
+          ),
+          last = mine.pop();
+        if (!last) throw new Error("There is nothing to take back.");
+        const stage = (s, m) =>
+          api("POST", `/session/${s.id}/revert/stage`, {
+            body: { messageID: m.id, files: true },
+          });
+        for (const p of kids.reverse()) {
+          const m = p.msgs.find(
+            (m) => m.type === "user" && m.time.created >= last.time.created,
+          );
+          if (m && p.s.revert?.messageID !== m.id) await stage(p.s, m);
+        }
+        await stage(lead.s, last);
+        if (!box.value && last.text.length < 400) box.value = last.text;
+        refresh(0);
+      }
+
+      // Everything for the menu of this folder, in the order it is shown.
+      async function loadSlash() {
+        const dir = state.folder;
+        const [commands, skills] = await Promise.all([
+          api("GET", "/command", { dir }).catch(() => []),
+          api("GET", "/skill", { dir }).catch(() => []),
+        ]);
+        const first = (c) => !c.name.startsWith("ponytail"),
+          names = new Set(commands.map((c) => c.name));
+        return [
+          ...commands
+            .sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name))
+            .map((c) => ({
+              group: "Commands for the team",
+              name: c.name,
+              info: PLAIN[c.description] || c.description || "",
+            })),
+          ...Object.entries(ACTIONS).map(([name, a]) => ({
+            group: "This page",
+            name,
+            ...a,
+          })),
+          ...skills
+            .filter((s) => !names.has(s.id) && !ACTIONS[s.id])
+            .sort((a, b) => a.id.localeCompare(b.id))
+            .map((s) => ({
+              group: "Skills",
+              name: s.id,
+              info: cut(s.description || "", 130),
+              skill: true,
+            })),
+        ];
+      }
+      // Finds the command at the start of a message.
+      async function command(text) {
+        const [, name, rest] = text.match(/^\/(\S+)\s*([\s\S]*)$/) || [];
+        if (!name) return;
+        const c = (await loadSlash()).find((c) => c.name === name);
+        if (c) return { ...c, rest: rest.trim() };
+        // A path like /Users/me/file is a normal message. One short word is a typing mistake.
+        if (/^\/[\w:-]+$/.test(text))
+          throw new Error(`There is no “${text}”. Type / to see them all.`);
+      }
+      // Runs something that the page does itself. Says false when the text is for the team.
+      async function ranHere(box) {
+        const c = await command(box.value.trim());
+        if (!c?.run) return false;
+        if (c.task && !state.task)
+          throw new Error(`/${c.name} works only inside a task.`);
+        if (c.ask && !c.rest)
+          throw new Error(`Write ${c.ask} after /${c.name}.`);
+        box.value = c.ask ? "" : c.rest; // a half-written message stays
+        await c.run(c.rest, box);
+        return true;
+      }
+      // Sends a message, a command or a skill to the lead.
+      async function deliver(id, text) {
+        const c = await command(text),
+          post = (what, body) =>
+            api("POST", `/session/${id}/${what}`, { body });
+        if (c?.skill)
+          return post("prompt", {
+            text: c.rest || `Use the skill ${c.name}.`,
+            skills: [{ id: c.name }],
+          });
+        if (c && !c.run) return post("command", { name: c.name, text: c.rest });
+        return post("prompt", { text });
+      }
+
+      // The menu above or below a text box, and the button that opens it.
+      function slashMenu(box, go) {
+        const list = h("div", {
+          class: "slash",
+          id: "slash",
+          role: "listbox",
+          "aria-label": "Commands",
+          hidden: true,
+        });
+        let every,
+          hits = [],
+          at = 0;
+        const close = () => {
+          list.hidden = true;
+          box.removeAttribute("aria-activedescendant");
+        };
+        const mark = (i) => {
+          at = (i + hits.length) % hits.length;
+          [...list.querySelectorAll("[role=option]")].forEach((el, n) => {
+            el.setAttribute("aria-selected", n === at);
+            if (n === at) el.scrollIntoView({ block: "nearest" });
+          });
+          if (!at) list.scrollTop = 0;
+          box.setAttribute("aria-activedescendant", "slash-" + at);
+        };
+        const pick = (c) => {
+          const rest = box.value.startsWith("/") ? "" : box.value;
+          close();
+          box.focus();
+          box.value = `/${c.name} ${rest}`;
+          if (c.run && !c.ask) go.click();
+        };
+        const draw = async (all) => {
+          const typed = () =>
+            all === true ? "" : box.value.match(/^\/(\S*)$/)?.[1].toLowerCase();
+          if (typed() === undefined) return close();
+          if (list.hidden) every = loadSlash(); // fresh each time, so a new skill shows at once
+          const found = await every,
+            q = typed();
+          if (q === undefined || !box.isConnected) return close();
+          hits = found.filter(
+            (c) =>
+              (!c.task || state.task) &&
+              (c.name.toLowerCase().includes(q) ||
+                c.group.toLowerCase().startsWith(q)),
+          );
+          if (!hits.length) return close();
+          const groups = new Map();
+          hits.forEach((c, i) => {
+            if (!groups.has(c.group)) groups.set(c.group, []);
+            groups.get(c.group).push(
+              h(
+                "div",
+                {
+                  role: "option",
+                  id: "slash-" + i,
+                  onclick: () => pick(c),
+                },
+                "/" + c.name,
+                h("small", {}, c.info),
+              ),
+            );
+          });
+          list.replaceChildren(
+            ...[...groups].map(([name, rows]) =>
+              h(
+                "div",
+                { role: "group", "aria-label": name },
+                h("b", { "aria-hidden": "true" }, name),
+                rows,
+              ),
+            ),
+          );
+          list.hidden = false;
+          mark(
+            Math.max(
+              hits.findIndex((c) => c.name.toLowerCase().startsWith(q)),
+              0,
+            ),
+          );
+        };
+        list.onmousedown = (e) => e.preventDefault(); // the text box keeps the cursor
+        box.setAttribute("aria-autocomplete", "list");
+        box.setAttribute("aria-controls", "slash");
+        box.addEventListener("input", draw);
+        box.addEventListener("blur", close);
+        box.addEventListener("keydown", (e) => {
+          if (list.hidden || e.isComposing) return;
+          const does = {
+            ArrowDown: () => mark(at + 1),
+            ArrowUp: () => mark(at - 1),
+            Enter: () => pick(hits[at]),
+            Tab: () => pick(hits[at]),
+            Escape: close,
+          }[e.key];
+          if (!does) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          does();
+        });
+        const open = h(
+          "button",
+          {
+            class: "open-slash",
+            "aria-label": "Commands",
+            title: "Commands and skills. You can also type /",
+            onmousedown: (e) => e.preventDefault(),
+            onclick: () => {
+              if (!list.hidden) return close();
+              box.focus();
+              box.value ||= "/"; // so the next letters search in the list
+              draw(true);
+            },
+          },
+          "/",
+        );
+        return [list, open];
+      }
+      // The / key opens the menu from anywhere on the page, not only inside the text box.
+      addEventListener("keydown", (e) => {
+        const open = document.querySelector(".open-slash");
+        if (
+          e.key !== "/" ||
+          !open?.offsetParent ||
+          e.target.closest("input, textarea, select, dialog")
+        )
+          return;
+        e.preventDefault();
+        if ($("slash").hidden) open.click();
+      });
+
       async function showFolder(dir) {
         await api("GET", "/fs/list", { dir }).catch(() => {
           throw new Error(
@@ -2020,11 +2498,13 @@
                 box.focus();
                 return;
               }
+              if (await ranHere(box)) return;
               await startTask(text);
             }),
           },
           "Start",
         );
+        const [list, open] = slashMenu(box, start);
         box.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) start.click();
         });
@@ -2054,12 +2534,22 @@
                 "Ask for code or for research. Before any code is written, the lead asks you a few questions and shows a plan.",
               ),
               box,
-              h("div", { class: "row", style: "margin-top:.8rem" }, start),
+              list,
+              h(
+                "div",
+                { class: "row", style: "margin-top:.8rem" },
+                start,
+                open,
+              ),
             ),
             tasks.length
               ? h(
                   "section",
-                  { class: "glass pane", style: "background:var(--sheet)" },
+                  {
+                    class: "glass pane",
+                    id: "earlier",
+                    style: "background:var(--sheet)",
+                  },
                   h("h2", {}, "Earlier tasks"),
                   h(
                     "ul",
@@ -2097,7 +2587,7 @@
         const say = h("textarea", {
           rows: 1,
           "aria-label": "Message to the lead",
-          placeholder: "Write to the lead",
+          placeholder: "Write to the lead, or type / for commands",
         });
         const send = h(
           "button",
@@ -2109,6 +2599,11 @@
                 say.focus();
                 return;
               }
+              if (await ranHere(say)) return;
+              // After /undo, the next message makes it final. OpenCode does that for the lead only.
+              for (const p of state.parts?.slice(1) || [])
+                if (p.s.revert)
+                  await api("POST", `/session/${p.s.id}/revert/commit`);
               // A model or effort chosen on the Team screen counts from the next message.
               const want = agentModel("lead"),
                 has = state.crew?.[0]?.model;
@@ -2122,13 +2617,15 @@
                 await api("POST", `/session/${id}/model`, {
                   body: { model: want },
                 });
-              await api("POST", `/session/${id}/prompt`, { body: { text } });
+              await deliver(id, text);
               say.value = "";
+              state.aside = null;
               refresh(0);
             }),
           },
           "Send",
         );
+        const [list, open] = slashMenu(say, send);
         say.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
             e.preventDefault();
@@ -2169,7 +2666,8 @@
               { id: "talk", class: "glass", "aria-label": "Conversation" },
               h("div", { id: "feed" }),
               h("div", { id: "turns" }),
-              h("div", { id: "say" }, say, send),
+              list,
+              h("div", { id: "say" }, say, open, send),
             ),
             h(
               "section",
@@ -2228,7 +2726,7 @@
           api("GET", "/session/active"),
         ]);
         const crew = [lead, ...kids];
-        const parts = await Promise.all(
+        const all = await Promise.all(
           crew.map(async (s) => {
             const [msgs, forms, asks] = await Promise.all([
               api("GET", `/session/${s.id}/message`, {
@@ -2248,6 +2746,13 @@
         );
         if (state.task !== id || state.tick !== mine) return;
         state.crew = crew;
+        state.parts = all;
+        // What /undo took back stays stored until your next message, but it is not shown.
+        const parts = all.map((p) => {
+          if (!p.s.revert) return p;
+          const end = p.msgs.findIndex((m) => m.id === p.s.revert.messageID);
+          return { ...p, msgs: p.msgs.slice(0, Math.max(end, 0)) };
+        });
         state.running = parts.some((p) => p.live);
         const waiting = parts.some((p) => p.forms.length || p.asks.length);
         $("stop").hidden = !state.running;
@@ -2420,10 +2925,33 @@
         for (const m of parts[0].msgs) {
           if (m.type === "user") {
             steps = null;
+            const skill = (m.skills || []).map((s) => `/${s.id} `).join(""),
+              text = skill + m.text;
             out.push({
               key: m.id,
-              sig: m.text,
-              make: () => h("div", { class: "mine" }, m.text),
+              sig: text,
+              // A command turns into a long text for the team. Show its start; a click shows the rest.
+              make: () =>
+                text.length > 600
+                  ? h(
+                      "details",
+                      { class: "mine" },
+                      h("summary", {}, cut(text.replace(/\s+/g, " "), 110)),
+                      text,
+                    )
+                  : h("div", { class: "mine" }, text),
+            });
+          } else if (m.type === "compaction") {
+            steps = null;
+            const t =
+              {
+                completed: "The older messages are summed up.",
+                failed: "Summing up the older messages did not work.",
+              }[m.status] || "Summing up the older messages…";
+            out.push({
+              key: m.id,
+              sig: t,
+              make: () => h("p", { class: "soft" }, t),
             });
           } else if (m.type === "synthetic") {
             const r = m.text.match(
@@ -2522,6 +3050,36 @@
               });
             }
           }
+        }
+        if (parts[0].s.revert)
+          out.push({
+            key: "undone",
+            sig: "undone",
+            make: () =>
+              h(
+                "p",
+                { class: "soft" },
+                "Your last message and its file changes are taken back. Write a new message to go on, or type /redo to bring them back.",
+              ),
+          });
+        if (state.aside) {
+          const { q, a } = state.aside;
+          out.push({
+            key: "aside",
+            sig: q + a,
+            make: () =>
+              h(
+                "div",
+                { class: "aside" },
+                h(
+                  "p",
+                  { class: "soft" },
+                  "Side question, not kept in the task",
+                ),
+                h("p", {}, h("strong", {}, q)),
+                md(a),
+              ),
+          });
         }
         return out;
       }

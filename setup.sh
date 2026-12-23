@@ -100,11 +100,13 @@ put() { # link $2 to $1, and keep anything that was there
 }
 mkdir -p "$conf" "$HOME/.local/bin"
 if [ -n "$global" ]; then
-  mkdir -p "$conf/agents"
+  mkdir -p "$conf/agents" "$conf/commands"
   # opencode.json links to the shared rules. opencode.jsonc is yours: it holds the models of this computer.
   if [ -f "$conf/opencode.json" ] && [ ! -L "$conf/opencode.json" ] && [ ! -e "$conf/opencode.jsonc" ]; then mv "$conf/opencode.json" "$conf/opencode.jsonc"; fi
   put "$here/opencode.jsonc" "$conf/opencode.json"
   for f in "$here"/agents/*.md; do put "$f" "$conf/agents/$(basename "$f")"; done
+  for f in "$here"/commands/*.md; do put "$f" "$conf/commands/$(basename "$f")"; done
+  put "$here/ponytail.md" "$conf/ponytail.md"
   for f in gemini-review gemini-research gemini-work project-map; do put "$here/bin/$f" "$HOME/.local/bin/$f"; done
   echo "The team is ready for every project on this computer."
 else
