@@ -38,6 +38,17 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 Finished code is on its own Git branch. The team never merges or pushes unless you ask.
 
+## Project docs
+
+The team keeps two things for every project, so it does not have to read all the code each time:
+
+- **Architecture page** (`docs/ARCHITECTURE.md`): what the project does, where things are, and why. The team writes it with the first task and corrects it when a task changes something it describes. It is saved in Git with your code.
+- **Code map** (`graphify-out/`): every file and function, and what uses what. [graphify](https://pypi.org/project/graphifyy/) makes it from the code itself, without an AI model, so it costs no tokens. Git ignores it.
+
+Click **Docs** on the page to read the documents and to look at the code as a tree or a graph. The map is updated each time you open it. The team saves the most tokens in bigger projects; in small ones the difference is small.
+
+The project must use Git. If it does not, the lead asks to set that up with your first task.
+
 ## The Team page
 
 - **Accounts:** sign in to Claude, ChatGPT and Google, and see how much of each plan is left. ChatGPT does not share this number, so you see the tokens the team used instead.
@@ -68,4 +79,4 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Files
 
-`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's reviews and research.
+`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.

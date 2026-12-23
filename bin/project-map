@@ -1,0 +1,37 @@
+#!/bin/bash
+# Usage: project-map                  updates the map of this project's code and says where the docs are
+#        project-map <question> NAME  answers from the map in a few lines, instead of reading whole files
+# Questions: def, callers, callees, importers, tests, outline, explain, affected, section, query, god-nodes
+# graphify makes the map from the code itself. No AI model is used, so it costs no tokens.
+set -uo pipefail
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+case ${1:-} in
+  ''|def|callers|callees|importers|tests|outline|explain|affected|section|query|god-nodes) ;;
+  *) sed -n '2,4s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+esac
+command -v graphify >/dev/null || { echo "No map: graphify is not installed. Read the files as usual. The user can run setup.sh to add it." >&2; exit 3; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) && [ "$root" != "$HOME" ] || { echo "No map: this folder is not a Git project." >&2; exit 4; }
+cd "$root" || exit 4
+
+out=graphify-out
+if git ls-files --error-unmatch $out/graph.json >/dev/null 2>&1; then
+  # This project keeps its own map in Git. Work on a private copy, so that one stays as it is.
+  out=.git/ai-team-map
+  [ -d .git ] || out=$(git rev-parse --absolute-git-dir)/ai-team-map
+  [ "$out/graph.json" -nt graphify-out/graph.json ] || { rm -rf "$out"; cp -R graphify-out "$out"; }
+else
+  # The map can be made again at any time, so Git ignores it. The project's own .gitignore is not changed.
+  ex=$(git rev-parse --git-path info/exclude)
+  grep -qxF "/$out/" "$ex" 2>/dev/null || { mkdir -p "$(dirname "$ex")"; echo "/$out/" >> "$ex"; }
+fi
+export GRAPHIFY_OUT=$out GRAPHIFY_NO_TIPS=1 GRAPHIFY_NO_CTA=1
+log=$(graphify update . 2>&1) && [ -f "$out/graph.json" ] || { echo "No map: graphify could not read this project." >&2; tail -3 <<<"$log" >&2; exit 6; }
+[ $# -eq 0 ] || exec graphify "$@"
+
+echo "project: $root"
+echo "map: $out/graph.json"
+doc=$(git -c core.quotepath=off ls-files -co --exclude-standard | grep -iE '(^|/)architecture\.md$' | head -1)
+if [ -z "$doc" ]; then echo "architecture: missing"; exit; fi
+last=$(git log -1 --format=%H -- "$doc" 2>/dev/null)
+echo "architecture: $doc"
+echo "commits since it was updated: $([ -z "$last" ] && echo 0 || git rev-list --count "$last..HEAD")"

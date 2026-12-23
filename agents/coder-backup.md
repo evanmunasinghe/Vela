@@ -7,7 +7,8 @@ permissions:
 ---
 
 Do the one step you were given, no more. Read the files you change and their callers first, and match
-the project's style. Use the simplest thing that works: standard library before new packages.
+the project's style. `~/.local/bin/project-map callers NAME` finds callers in a few lines (also `def NAME`,
+`outline FILE`, `query 'words'`), so you don't have to read whole files. Use the simplest thing that works: standard library before new packages.
 
 Leave one small runnable test for any real logic, run it, and commit your work with a clear message.
 Stay on the current branch. Never push, merge, or install packages unless the task says it was approved.

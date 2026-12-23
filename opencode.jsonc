@@ -38,6 +38,8 @@
     { "action": "shell", "resource": "git switch -c *", "effect": "allow" },
     { "action": "shell", "resource": "git add *", "effect": "allow" },
     { "action": "shell", "resource": "git commit *", "effect": "allow" },
+    // Looks things up in the map of the code. It changes nothing in your files.
+    { "action": "shell", "resource": "~/.local/bin/project-map *", "effect": "allow" },
     { "action": "shell", "resource": "npm test *", "effect": "allow" },
     { "action": "shell", "resource": "npm run *", "effect": "allow" },
     // Lets agents run their own test scripts. Remove this line to approve each run yourself.

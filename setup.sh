@@ -54,6 +54,7 @@ report() {
   accounts | grep -qiE 'openai|chatgpt' && ok "ChatGPT is connected" || no "ChatGPT" "Run: opencode auth login openai --method chatgpt-token-sharing"
   gemini_in && ok "Gemini is signed in" || no "Gemini" "Run: agy login"
   [ -x "$HOME/.local/bin/gemini-review" ] && [ -x "$HOME/.local/bin/gemini-research" ] && ok "Gemini review and research commands" || no "Gemini review and research commands" "Run setup.sh without --check"
+  has graphify && [ -x "$HOME/.local/bin/project-map" ] && ok "Project docs and code map" || no "Project docs and code map" "Run setup.sh without --check"
   title "Who uses which model"
   list=$(models)
   while read -r who m; do
@@ -79,6 +80,11 @@ if ! oc2; then
 fi
 has claude || offer "Claude Code" "It lets the team use your Claude plan." https://claude.ai/install.sh
 has agy || offer "Antigravity" "It lets Gemini review the code on your Google plan." https://antigravity.google/cli/install.sh
+if ! has graphify; then
+  has uv || offer "uv" "It installs graphify, which makes the map of your code." https://astral.sh/uv/install.sh
+  # The version is fixed, because the page and the team depend on how it answers.
+  ! has uv || { yes "Install graphify now? It makes the map of your code, so the team reads less and uses fewer tokens." && uv tool install graphifyy==0.9.129; }
+fi
 echo "Done."
 
 # ---------------------------------------------------------------- settings
@@ -95,11 +101,11 @@ if [ -n "$global" ]; then
   if [ -f "$conf/opencode.json" ] && [ ! -L "$conf/opencode.json" ] && [ ! -e "$conf/opencode.jsonc" ]; then mv "$conf/opencode.json" "$conf/opencode.jsonc"; fi
   put "$here/opencode.jsonc" "$conf/opencode.json"
   for f in "$here"/agents/*.md; do put "$f" "$conf/agents/$(basename "$f")"; done
-  for f in gemini-review gemini-research; do put "$here/bin/$f" "$HOME/.local/bin/$f"; done
+  for f in gemini-review gemini-research project-map; do put "$here/bin/$f" "$HOME/.local/bin/$f"; done
   echo "The team is ready for every project on this computer."
 else
   # A project folder can be deleted, so the shared commands are copies, not links.
-  for f in gemini-review gemini-research; do
+  for f in gemini-review gemini-research project-map; do
     [ -L "$HOME/.local/bin/$f" ] && [ -e "$HOME/.local/bin/$f" ] || { rm -f "$HOME/.local/bin/$f"; cp "$here/bin/$f" "$HOME/.local/bin/$f"; }
   done
   if ex=$(cd "$place" && git rev-parse --git-path info/exclude 2>/dev/null); then

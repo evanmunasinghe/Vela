@@ -12,12 +12,15 @@ command -v python3 >/dev/null || stop "Python 3 is not installed."
 why=$(opencode service start 2>&1) || stop "OpenCode did not start: $(grep -m2 '^Error' <<<"$why" || true)"
 
 python3 -I - <<'PY' || stop "The page did not open."
-import http.server, json, os, pathlib, secrets, sys, time, webbrowser
+import http.server, json, os, pathlib, re, secrets, sys, time, webbrowser
 
 state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "opencode/service.json"
 info = json.loads(state.read_text())
 link = json.dumps({"url": info["url"], "key": info["password"]}).replace("<", "\\u003c")
-page = pathlib.Path("index.html").read_text("utf-8").replace('type="application/json">null<', f'type="application/json">{link}<', 1).encode()
+# An editor may put "null" on its own line, so spaces around it are fine.
+page, found = re.subn(r'(type="application/json">)\s*null\s*(?=<)', lambda m: m[1] + link, pathlib.Path("index.html").read_text("utf-8"), count=1)
+if not found: sys.exit("index.html has no place for the key. Get the file again with: git checkout index.html")
+page = page.encode()
 path, given = "/" + secrets.token_urlsafe(24), []
 
 class Once(http.server.BaseHTTPRequestHandler):
