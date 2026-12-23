@@ -222,6 +222,153 @@
       select:disabled {
         opacity: 0.6;
       }
+      /* The model menu. Browsers that cannot style it show their own menu with the same choices. */
+      @supports (appearance: base-select) {
+        select {
+          --panel: linear-gradient(var(--sheet), var(--sheet)), var(--ground);
+        }
+        select,
+        select::picker(select) {
+          appearance: base-select;
+        }
+        select {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          min-height: 2.6rem;
+          padding: 0.4rem 1.05rem;
+          cursor: pointer;
+        }
+        select:hover:not(:disabled),
+        select:open {
+          box-shadow: inset 0 0 0 1.5px var(--ink);
+        }
+        select:disabled {
+          cursor: not-allowed;
+        }
+        select > button {
+          all: unset;
+          flex: 1;
+          min-width: 0;
+        }
+        selectedcontent {
+          display: flex;
+          align-items: baseline;
+          gap: 0.7rem;
+          min-width: 0;
+        }
+        selectedcontent .model {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-weight: 600;
+        }
+        select small {
+          flex: none;
+          font-size: 0.82rem;
+          font-weight: 500;
+          color: var(--soft);
+        }
+        selectedcontent .note,
+        option .plan,
+        option .brand {
+          display: none;
+        }
+        selectedcontent .brand {
+          display: inline;
+        }
+        select::picker-icon {
+          content: "";
+          flex: none;
+          width: 0.5rem;
+          height: 0.5rem;
+          margin-top: -0.25rem;
+          border: solid var(--soft);
+          border-width: 0 2px 2px 0;
+          rotate: 45deg;
+          transition: rotate 0.15s ease-out;
+        }
+        select:open::picker-icon {
+          rotate: 225deg;
+          margin-top: 0.2rem;
+        }
+        select::picker(select) {
+          /* 100% is the free room above or below the button, so the menu never leaves the window. */
+          box-sizing: border-box;
+          width: anchor-size(width);
+          max-height: min(27rem, 100% - 1.2rem);
+          margin-block: 0.45rem;
+          padding: 0 0.45rem 0.45rem;
+          border: 0;
+          border-radius: 22px;
+          overflow: hidden auto;
+          overscroll-behavior: contain;
+          scrollbar-width: thin;
+          scrollbar-color: color-mix(in srgb, var(--soft) 45%, transparent)
+            transparent;
+          color: var(--ink);
+          background: var(--panel);
+          box-shadow:
+            inset 0 1.5px 1px -0.5px var(--shine),
+            inset 0 0 0 1px var(--line),
+            0 18px 48px -6px var(--shade);
+        }
+        optgroup {
+          padding: 0;
+        }
+        optgroup legend {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          width: 100%;
+          padding: 0.75rem 0.8rem 0.35rem;
+          font-size: 0.86rem;
+          font-weight: 600;
+          color: var(--soft);
+          background: var(--panel);
+        }
+        option {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          min-height: 2.35rem;
+          padding: 0.3rem 0.8rem;
+          border-radius: 13px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        option .model {
+          flex: 1;
+        }
+        option:hover,
+        option:focus-visible {
+          background: var(--well);
+        }
+        option:focus-visible {
+          outline: 2px solid var(--c);
+          outline-offset: -2px;
+        }
+        option:checked {
+          color: var(--c);
+          font-weight: 700;
+          background: color-mix(in srgb, var(--c) 13%, transparent);
+        }
+        option::checkmark {
+          content: "✓";
+          order: 1;
+        }
+        option:disabled {
+          color: var(--soft);
+          cursor: default;
+          background: none;
+        }
+        option.off {
+          margin-top: 0.7rem;
+          box-shadow: 0 -0.35rem 0 -0.28rem var(--line);
+        }
+      }
       textarea {
         resize: vertical;
         min-height: 5.6rem;
@@ -758,7 +905,7 @@
       }
       .job {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 17rem) minmax(0, 21rem);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) minmax(0, 21rem);
         gap: 0.5rem 1.4rem;
         padding: 1rem 0;
         align-items: center;
@@ -1109,6 +1256,10 @@
         }
       }
       @media (max-width: 860px) {
+        .effort label {
+          padding-inline: 0.1rem;
+          font-size: 0.82rem;
+        }
         #work,
         #accounts,
         .job,
@@ -3070,9 +3221,16 @@
         max: "Max",
       };
       const PLANS = {
+        google: "Google, on your plan",
         "claude-agent": "Claude, on your plan",
         openai: "ChatGPT, on your plan",
         opencode: "Free models",
+      };
+      const PLAN = {
+        google: "Google plan",
+        "claude-agent": "Claude plan",
+        openai: "ChatGPT plan",
+        opencode: "Free",
       };
       const short = (n) =>
         n >= 1e6
@@ -3120,6 +3278,15 @@
             g.levels.sort((a, b) => order.indexOf(a) - order.indexOf(b)),
           );
           state.gemini = list;
+          // Do not close a menu that is open right now.
+          const open = () => {
+            try {
+              return $("jobs")?.querySelector("select:open");
+            } catch {
+              return null;
+            }
+          };
+          while (first && open()) await sleep(300);
           if (first && $("jobs")?.querySelector(".job")) drawJobs();
         })().finally(() => (state.asking = null)));
       }
@@ -3279,6 +3446,108 @@
           ),
         );
       }
+      const STYLED = CSS.supports("appearance", "base-select");
+      // One line of the menu. "plan" shows when the menu is closed, and "note" when it is open.
+      function choice(value, name, { plan, note, off, disabled } = {}) {
+        const [, brand, rest] = name.match(/^(Claude )(.+)$/) || [, "", name];
+        return h(
+          "option",
+          { value, disabled, class: off ? "off" : null },
+          !STYLED
+            ? name +
+                (plan === "loading…" || plan === "not available"
+                  ? ` (${plan})`
+                  : "")
+            : [
+                h(
+                  "span",
+                  { class: "model" },
+                  plan === PLAN["claude-agent"] && brand
+                    ? h("span", { class: "brand" }, brand)
+                    : brand,
+                  rest,
+                ),
+                note ? h("small", { class: "note" }, note) : null,
+                plan ? h("small", { class: "plan" }, plan) : null,
+              ],
+        );
+      }
+      // The models to choose from, in groups. Newest first, and older Claude models at the end.
+      function menu(value, outside) {
+        const names = new Set(),
+          groups = {},
+          id = (m) => `${m.providerID}/${m.id}`,
+          kind = (m) => m.name.replace(/\s*\d.*$/, "");
+        // Some models appear twice under one name. Keep the short one, and always the chosen one.
+        for (const m of [...state.models].sort(
+          (a, b) => a.id.length - b.id.length,
+        )) {
+          if (names.has(m.providerID + m.name) && id(m) !== value) continue;
+          names.add(m.providerID + m.name);
+          (groups[m.providerID] ||= []).push(m);
+        }
+        const kinds = ["Claude Opus", "Claude Sonnet", "Claude Haiku"],
+          rank = (m) => (kinds.indexOf(kind(m)) + 9) % 9,
+          newest = new Set();
+        const byName = (a, b) =>
+          rank(a) - rank(b) ||
+          kind(a).localeCompare(kind(b)) ||
+          b.name.localeCompare(a.name, "en", { numeric: true });
+        // The names without a number in their id are the ones Claude itself uses now.
+        const now = (m) => {
+          const first = !newest.has(kind(m));
+          newest.add(kind(m));
+          return first || !/\d/.test(m.id);
+        };
+        const line = (m) =>
+          choice(
+            id(m),
+            m.providerID === "opencode"
+              ? m.name.replace(/\s+free$/i, "")
+              : m.name,
+            {
+              plan: PLAN[m.providerID] || m.providerID,
+              note: m.status === "beta" ? "beta" : "",
+            },
+          );
+        const order = Object.keys(PLANS),
+          out = [];
+        if (outside)
+          out.push([
+            PLANS.google,
+            state.gemini.length
+              ? state.gemini.map((g) =>
+                  choice("gemini:" + g.id, g.name, { plan: PLAN.google }),
+                )
+              : [choice("-", "Loading Google’s models…", { disabled: true })],
+          ]);
+        for (const [p, list] of Object.entries(groups).sort(
+          (a, b) => order.indexOf(a[0]) - order.indexOf(b[0]),
+        )) {
+          if (p !== "claude-agent") {
+            out.push([
+              PLANS[p] || p,
+              list
+                .sort(
+                  (a, b) => (b.time?.released || 0) - (a.time?.released || 0),
+                )
+                .map(line),
+            ]);
+            continue;
+          }
+          const current = [],
+            older = [];
+          for (const m of list.sort(byName))
+            (now(m) ? current : older).push(line(m));
+          out.push([PLANS[p], current]);
+          if (older.length)
+            out.push(["Older Claude models, on your plan", older]);
+        }
+        // Free models come before the older ones.
+        return out.sort(
+          (a, b) => a[0].startsWith("Older") - b[0].startsWith("Older"),
+        );
+      }
       // One row: the job, its model, and its effort.
       function seat(id, name, job, { gemini, off, agent, spare }) {
         const now = agentModel(agent),
@@ -3290,20 +3559,6 @@
               : now
                 ? `${now.providerID}/${now.id}`
                 : "";
-        const names = new Set(),
-          groups = {};
-        // Some models appear twice under one name. Keep the short one, and always the chosen one.
-        [...state.models]
-          .sort((a, b) => a.id.length - b.id.length)
-          .forEach((m) => {
-            const k = m.providerID + m.name,
-              v = `${m.providerID}/${m.id}`;
-            if (names.has(k) && v !== value) return;
-            names.add(k);
-            (groups[m.providerID] ||= []).push(
-              h("option", { value: v }, m.name),
-            );
-          });
         const levels = off
           ? []
           : gemini
@@ -3362,15 +3617,10 @@
                 ...(v ? { variant: v } : {}),
               }),
         );
-        const all = Object.values(groups)
-            .flat()
-            .map((o) => o.value),
-          missing =
-            value &&
-            value !== "off" &&
-            (gemini
-              ? !state.gemini.some((x) => x.id === gemini.id)
-              : !all.includes(value));
+        const groups = menu(value, outside),
+          found = groups.some(([, list]) =>
+            list.some((o) => o.value === value),
+          );
         const sel = h(
           "select",
           {
@@ -3378,34 +3628,34 @@
             "aria-label": `Model for: ${label}`,
             "data-seat": id,
             onchange: pick,
+            // Space and the arrow keys open the menu already. People expect Enter to do it too.
+            onkeydown: (e) => {
+              if (e.key !== "Enter" || e.target !== sel || !STYLED) return;
+              e.preventDefault();
+              sel.showPicker();
+            },
           },
+          STYLED ? h("button", { type: "button" }, h("selectedcontent")) : null,
           !value
-            ? h("option", { value: "" }, "Choose a model")
-            : missing
-              ? h(
-                  "option",
-                  { value },
-                  `${gemini?.id || now.id} (${gemini && !state.gemini.length ? "loading…" : "not available"})`,
-                )
+            ? choice("", "Choose a model")
+            : value !== "off" && !found
+              ? choice(value, gemini?.id || now.id, {
+                  plan:
+                    gemini && !state.gemini.length
+                      ? "loading…"
+                      : "not available",
+                })
               : null,
-          outside && state.gemini.length
-            ? h(
-                "optgroup",
-                { label: "Google, on your plan" },
-                state.gemini.map((x) =>
-                  h("option", { value: "gemini:" + x.id }, x.name),
-                ),
-              )
-            : null,
-          Object.entries(groups)
-            .sort(
-              (a, b) =>
-                Object.keys(PLANS).indexOf(a[0]) -
-                Object.keys(PLANS).indexOf(b[0]),
-            )
-            .map(([p, o]) => h("optgroup", { label: PLANS[p] || p }, o)),
+          groups.map(([title, list]) =>
+            h(
+              "optgroup",
+              STYLED ? {} : { label: title },
+              STYLED ? h("legend", {}, title) : null,
+              list,
+            ),
+          ),
           outside
-            ? h("option", { value: "off" }, "Nobody, skip this job")
+            ? choice("off", "Nobody, skip this job", { off: true })
             : null,
         );
         sel.value = value;
