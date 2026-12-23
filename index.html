@@ -811,11 +811,22 @@
         margin-top: 0;
       }
       #guide-page h3 {
-        margin: 1.1rem 0 0.2rem;
-        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-size: 1.05rem;
       }
-      #guide-page li {
-        margin-bottom: 0.45rem;
+      #guide-page li li {
+        margin-bottom: 0.2rem;
+      }
+      .more details {
+        padding: 0.6rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .more summary {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .more details > :nth-child(2) {
+        margin-top: 0.6rem;
       }
       .steps {
         list-style: none;
@@ -862,7 +873,15 @@
         border-radius: 16px;
         background: var(--well);
       }
-      .copy code {
+      .copy:has(pre) {
+        align-items: start;
+      }
+      .copy pre {
+        margin: 0.5rem 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      .copy > :first-child {
         flex: 1;
         min-width: 0;
         overflow-wrap: anywhere;
@@ -1552,12 +1571,114 @@
     <template id="guide">
       <section class="glass pane" style="background: var(--sheet)">
         <h1>Set up the AI Team</h1>
-        <p>Do these steps once on each computer.</p>
-        <h3>What you need</h3>
-        <ul>
+        <p>Do this once on each computer. Choose one of the two ways.</p>
+      </section>
+      <section class="glass pane" style="background: var(--sheet)">
+        <h2>Easy: let an AI agent do it</h2>
+        <p>
+          Open an AI agent that can run commands on your computer, such as
+          Claude Code. Copy this text, paste it there, and answer its questions.
+        </p>
+        <div class="copy">
+          <pre>
+Set up the AI Team on this computer for me.
+
+1. <span data-files>Download it: git clone <span data-repo>(the address of the repo on GitHub)</span> ~/ai-team
+   If Git is missing, help me install it first.
+   If GitHub wants a sign-in, help me do that in my browser.
+   If the folder is already there, run git pull in it.</span>
+2. Read docs/SETUP-AGENT.md in that folder and follow it step by step.
+
+Use short, simple words. Ask me before you install anything.
+Never ask me for a password, a key or a token.</pre>
+        </div>
+        <p class="soft">
+          A normal chat in the browser cannot do this, because it cannot install
+          programs on your computer.
+        </p>
+      </section>
+      <section class="glass pane" style="background: var(--sheet)">
+        <h2>Or do it yourself</h2>
+        <ol class="steps">
           <li>
-            A Mac. Linux should work too, but nobody has tested it yet. On
-            Windows, install
+            <h3>Install</h3>
+            <p>
+              Open Terminal: press ⌘ and Space, type <strong>Terminal</strong>,
+              press Enter. Paste this line, press Enter, and click Install. You
+              get Git and Python. The other programs come in step 3.
+            </p>
+            <div class="copy"><code>xcode-select --install</code></div>
+          </li>
+          <li>
+            <h3>Download</h3>
+            <div class="copy">
+              <code
+                >git clone
+                <span data-repo>(the address of the repo on GitHub)</span>
+                ~/ai-team</code
+              >
+            </div>
+            <p>
+              Does GitHub ask for a password? Then use
+              <a
+                href="https://desktop.github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub Desktop</a
+              >: sign in, and choose File, Clone Repository, ai-team. After
+              that, choose Repository, Open in Terminal, and type only
+              <strong>./setup.sh</strong> in step 3.
+            </p>
+          </li>
+          <li>
+            <h3>Set up</h3>
+            <div class="copy"><code>cd ~/ai-team && ./setup.sh</code></div>
+            <p>
+              Type <strong>y</strong> and press Enter for each question. Your
+              browser opens, so you can sign in to your plans. It downloads
+              about 600 MB and installs:
+            </p>
+            <ul>
+              <li><strong>OpenCode</strong> runs the team.</li>
+              <li><strong>Claude Code</strong> is for your Claude plan.</li>
+              <li>
+                <strong>Antigravity</strong> is for Gemini on your Google plan.
+              </li>
+              <li>
+                <strong>uv and graphify</strong> make the map of your code.
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>Open</h3>
+            <p>
+              Double-click <strong>AI Team.command</strong> in the ai-team
+              folder. Do the same each time, also after a reload.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section class="glass pane live" style="background: var(--sheet)">
+        <h2>Check this computer</h2>
+        <p>See what works and what is missing. This changes nothing.</p>
+        <div class="row">
+          <button class="main" id="check">Check now</button>
+        </div>
+        <pre id="checked" aria-live="polite" hidden></pre>
+      </section>
+      <section class="glass pane more" style="background: var(--sheet)">
+        <h2>More help</h2>
+        <details>
+          <summary>Linux and Windows</summary>
+          <p>
+            Linux should work, but nobody has tested it yet. In step 1, use this
+            line (Ubuntu or Debian):
+          </p>
+          <div class="copy"><code>sudo apt install git python3 curl</code></div>
+          <p>In step 4, run this in the ai-team folder:</p>
+          <div class="copy"><code>./"AI Team.command"</code></div>
+          <p>
+            On Windows, install
             <a
               href="https://learn.microsoft.com/windows/wsl/install"
               target="_blank"
@@ -1565,170 +1686,69 @@
               >WSL</a
             >
             and follow the Linux steps inside it. This is not tested either.
-          </li>
-          <li>
-            The plans you already pay for. Claude Pro is the best choice for the
-            lead, ChatGPT Plus for the code, and Google AI Pro for research and
-            review. One plan is enough to start. The other jobs can use free
-            models.
-          </li>
-        </ul>
-      </section>
-      <section class="glass pane" style="background: var(--sheet)">
-        <ol class="steps">
-          <li>
-            <h2>Install Git and Python</h2>
-            <p>
-              On a Mac, open Terminal: press ⌘ and Space, type
-              <strong>Terminal</strong>, and press Enter. Paste this line, press
-              Enter, and click Install in the new window. If it says that the
-              tools are already installed, go to step 2.
-            </p>
-            <div class="copy"><code>xcode-select --install</code></div>
-            <p>On Linux (Ubuntu or Debian):</p>
-            <div class="copy">
-              <code>sudo apt install git python3 curl</code>
-            </div>
-          </li>
-          <li>
-            <h2>Get the files</h2>
-            <p>
-              Choose a place where the folder can stay, because the setup points
-              to it.
-            </p>
-            <div class="copy">
-              <code
-                >git clone
-                <span data-repo>(the address of the repo on GitHub)</span>
-                ai-team</code
-              >
-            </div>
-            <p>
-              The repo is private, so GitHub asks who you are. It does not
-              accept your normal password here. The easy way on a Mac is
-              <a
-                href="https://desktop.github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                >GitHub Desktop</a
-              >: sign in, choose File, then Clone Repository, and pick ai-team.
-            </p>
-          </li>
-          <li>
-            <h2>Run the setup</h2>
-            <p>
-              Go into the folder and start it. With GitHub Desktop, choose
-              Repository, then Open in Terminal, and paste only the second line.
-            </p>
-            <div class="copy"><code>cd ai-team</code></div>
-            <div class="copy"><code>./setup.sh</code></div>
-            <ul>
-              <li>
-                It asks before it installs a program: OpenCode, Claude Code,
-                Antigravity (for Gemini), uv and graphify. Type
-                <strong>y</strong> and press Enter for yes. Only Enter means no.
-              </li>
-              <li>
-                Then your browser opens to sign in to your plans. You can skip
-                this and sign in later on the Team page.
-              </li>
-              <li>
-                At the end it shows what works. You can run it again at any
-                time.
-              </li>
-            </ul>
-          </li>
-          <li>
-            <h2>Open the page</h2>
-            <p>
-              Double-click <strong>AI Team.command</strong> in the folder, or
-              its shortcut on your Desktop. On Linux, run this in the folder:
-            </p>
-            <div class="copy"><code>./"AI Team.command"</code></div>
-            <p>
-              Always open the page this way, also after a reload. It gets a key
-              each time, and the key is never saved.
-            </p>
-          </li>
-          <li>
-            <h2>Choose your team</h2>
-            <p>
-              On the Team page, sign in to your plans and choose a model for
-              each job. The first choices are fine to start with.
-            </p>
-            <div class="row live">
-              <button data-go="team">Open Team</button>
-            </div>
-          </li>
-          <li>
-            <h2>Try a small task</h2>
-            <p>
-              On the Work page, choose a folder and write, for example, “Make a
-              small to-do web page”. Answer the yellow cards. The new code is on
-              its own Git branch, so your old code is safe. Type
-              <strong>/</strong> to see all commands.
-            </p>
-            <div class="row live">
-              <button data-go="work">Open Work</button>
-            </div>
-          </li>
-        </ol>
-      </section>
-      <section class="glass pane live" style="background: var(--sheet)">
-        <h2>Check this computer</h2>
-        <p>
-          See what works and what is missing. For each missing thing you get the
-          command that fixes it. This changes nothing.
-        </p>
-        <div class="row">
-          <button class="main" id="check">Check now</button>
-        </div>
-        <pre id="checked" aria-live="polite" hidden></pre>
-      </section>
-      <section class="glass pane" style="background: var(--sheet)">
-        <h2>Get a newer version</h2>
-        <p>In the ai-team folder, run these two lines:</p>
-        <div class="copy"><code>git pull</code></div>
-        <div class="copy"><code>./setup.sh</code></div>
-        <h2 style="margin-top: 1.6rem">Use it in one project only</h2>
-        <p>
-          Then the team works in that project and nowhere else. Run these two
-          lines inside the project folder:
-        </p>
-        <div class="copy">
-          <code
-            >git clone
-            <span data-repo>(the address of the repo on GitHub)</span>
-            .opencode</code
-          >
-        </div>
-        <div class="copy"><code>.opencode/setup.sh</code></div>
-      </section>
-      <section class="glass pane" style="background: var(--sheet)">
-        <h2>When something does not work</h2>
-        <h3>The page says it needs a key</h3>
-        <p>
-          Close the page and double-click AI Team.command. A reload removes the
-          key, so this is normal.
-        </p>
-        <h3>GitHub says “Repository not found”</h3>
-        <p>
-          You are not signed in to GitHub, or you use another account. Sign in
-          with the account that owns the repo.
-        </p>
-        <h3>The Mac does not want to open AI Team.command</h3>
-        <p>
-          This happens when you download the files as a ZIP. Get them with step
-          2 instead.
-        </p>
-        <h3>A model is “not available”</h3>
-        <p>
-          Look on the Team page if you are still signed in, or choose another
-          model. After you sign in to Claude, its models can take half a minute
-          to appear.
-        </p>
-        <h3>You moved or deleted the ai-team folder</h3>
-        <p>Run ./setup.sh again in the new place.</p>
+          </p>
+        </details>
+        <details>
+          <summary>Which plans do I need?</summary>
+          <p>
+            One is enough to start. Claude Pro is the best choice for the lead,
+            ChatGPT Plus for the code, and Google AI Pro for research and
+            review. The other jobs can use free models.
+          </p>
+        </details>
+        <details>
+          <summary>Get a newer version</summary>
+          <div class="copy">
+            <code
+              >cd <span data-here>~/ai-team</span> && git pull &&
+              ./setup.sh</code
+            >
+          </div>
+        </details>
+        <details>
+          <summary>Use the team in one project only</summary>
+          <p>Run this inside the project folder:</p>
+          <div class="copy">
+            <code
+              >git clone
+              <span data-repo>(the address of the repo on GitHub)</span>
+              .opencode && .opencode/setup.sh</code
+            >
+          </div>
+        </details>
+        <details>
+          <summary>The page says it needs a key</summary>
+          <p>
+            Close the page and double-click AI Team.command. A reload removes
+            the key, so this is normal.
+          </p>
+        </details>
+        <details>
+          <summary>GitHub says “Repository not found”</summary>
+          <p>
+            You are not signed in to GitHub, or you use another account. Sign in
+            with the account that owns the repo.
+          </p>
+        </details>
+        <details>
+          <summary>The Mac does not want to open AI Team.command</summary>
+          <p>
+            This happens when you download the files as a ZIP. Get them with
+            step 2 instead.
+          </p>
+        </details>
+        <details>
+          <summary>A model is “not available”</summary>
+          <p>
+            Look on the Team page if you are still signed in, or choose another
+            model. After you sign in to Claude, its models can take half a
+            minute to appear.
+          </p>
+        </details>
+        <details>
+          <summary>I moved the ai-team folder</summary>
+          <p>Run ./setup.sh again in the new place.</p>
+        </details>
       </section>
     </template>
     <!-- "AI Team.command" fills this in when it hands the page over. The file on disk never holds a key. -->
@@ -2167,7 +2187,9 @@
               onclick: async () => {
                 try {
                   await navigator.clipboard.writeText(
-                    code.textContent.replace(/\s+/g, " ").trim(),
+                    code.tagName === "PRE"
+                      ? code.textContent.trim()
+                      : code.textContent.replace(/\s+/g, " ").trim(),
                   );
                   button.textContent = "Copied";
                   setTimeout(() => (button.textContent = "Copy"), 1500);
@@ -2181,6 +2203,10 @@
           box.append(button);
         }
         if (!live) el.querySelectorAll(".live").forEach((x) => x.remove());
+        // Opened as a file: then the download is done, and the folder is known.
+        if (location.protocol === "file:")
+          el.querySelector("[data-files]").textContent =
+            `The files are already in ${decodeURI(location.pathname).replace(/\/[^/]*$/, "")}`;
         return el;
       }
       async function showGuide() {
@@ -2189,8 +2215,6 @@
         const el = guide(true);
         view.replaceChildren(el);
         scrollTo(0, 0);
-        for (const b of el.querySelectorAll("[data-go]"))
-          b.onclick = () => $("go-" + b.dataset.go).click();
         const out = $("checked");
         $("check").onclick = act(async () => {
           out.hidden = false;
@@ -2203,6 +2227,8 @@
             throw e;
           }
         });
+        if (!/["$`\\]/.test(link.here || '"'))
+          el.querySelector("[data-here]").textContent = `"${link.here}"`;
         // The real address of this copy. A name or key inside the address is never shown.
         const r = await result("git remote get-url origin", link.here),
           url = r.output.trim().replace(/\/\/[^/@]*@/, "//");

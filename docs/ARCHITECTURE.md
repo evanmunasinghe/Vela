@@ -36,7 +36,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 ## Decisions and why
 
 - **The page is served once, not opened as a file.** OpenCode refuses pages opened from disk, and the key must never be saved in a file.
-- **The setup guide is inside `index.html`.** Someone who sets up a new computer can open the file before anything is installed, and it still shows. When a step in `setup.sh` changes, change the guide too (`<template id="guide">`).
+- **The setup guide is inside `index.html`.** Someone who sets up a new computer can open the file before anything is installed, and it still shows. When a step in `setup.sh` changes, change the guide too (`<template id="guide">`), and `docs/SETUP-AGENT.md`, which AI agents follow.
 - **No outside code in the page.** It holds the key, so it may load nothing from the internet. That is why it does not show graphify's own HTML pages.
 - **Gemini cannot be the lead.** Google allows other programs to give its `agy` tool a job, but not to use it as a plain model behind their own agent. That needs the AI Ultra plan or an API key. So the Team screen shows Google's models for the lead, but greyed out.
 - **The lead commits Gemini's code.** Google's sandbox keeps `.git` closed, and that is a good limit to keep.

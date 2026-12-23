@@ -14,7 +14,11 @@ If a teammate is not available, a backup steps in. You choose all of them on the
 
 ## Set up
 
-**New to this?** Open `index.html` in your browser. It shows a guide with every step, also when nothing is installed yet. Later you find it on the page under **Guide**, together with a button that checks your computer.
+**Easy: let an AI agent do it.** Give this text to an agent that can run commands on your computer, such as Claude Code:
+
+> Download `<this repo>` to `~/ai-team` with git clone. Then read `docs/SETUP-AGENT.md` in that folder and follow it step by step. Ask me before you install anything, and never ask me for a password, a key or a token.
+
+**Or do it yourself**, with the lines below. `index.html` shows the same steps with more help. You can open it in your browser before anything is installed, and later you find it on the page under **Guide**.
 
 **For every project on this computer:**
 

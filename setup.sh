@@ -4,21 +4,22 @@
 #   .opencode/setup.sh     the team for one project (this folder is <project>/.opencode)
 #   ./setup.sh --global    the team for every project on this computer
 #   ./setup.sh --check     changes nothing, only shows what works
+#   ./setup.sh --yes       installs what is missing without asking. Sign in later, on the Team page
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P) || exit 1
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 backup="$conf/backup-$(date +%Y%m%d-%H%M%S)"
-check='' global=''
+check='' global='' all='' auto=''
 for a in "$@"; do case $a in
-  --check) check=1 ;; --global) global=1 ;;
-  *) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2 ;;
+  --check) check=1 ;; --global) global=1 ;; --yes) all=1 ;;
+  *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac; done
 [ "$(basename "$here")" = .opencode ] || global=1
 if [ -n "$global" ]; then place=$HOME; else place=$(dirname "$here"); fi
 
 has() { command -v "$1" >/dev/null 2>&1; }
-yes() { local a=; read -rp "$1 [y/N] " a || echo; [[ $a == [yY]* ]]; }
+yes() { local a=; [ -z "$auto" ] || return 0; read -rp "$1 [y/N] " a || echo; [[ $a == [yY]* ]]; }
 title() { printf '\n%s\n' "$1"; }
 oc2() { opencode --version 2>/dev/null | grep -qE '(^|[ v])2\.'; }
 claude_in() { has claude && claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; }
@@ -71,6 +72,9 @@ report() {
 if [ -n "$check" ]; then report; exit; fi
 
 # ---------------------------------------------------------------- programs
+# With --yes, only the programs and the shortcut get a yes. Sign-ins need a person, so they are skipped.
+[ -z "$all" ] || exec </dev/null
+auto=$all
 offer() { # name, reason, address
   printf '\n%s is not installed. %s\nIt comes from %s\n' "$1" "$2" "$3"
   yes "Install it now?" && curl -fsSL "$3" | bash
@@ -90,6 +94,7 @@ if ! has graphify; then
   ! has uv || { yes "Install graphify now? It makes the map of your code, so the team reads less and uses fewer tokens." && uv tool install graphifyy==0.9.129; }
 fi
 echo "Done."
+auto=
 
 # ---------------------------------------------------------------- settings
 title "Settings"
@@ -167,5 +172,6 @@ fi
 report; result=$?
 title "To start"
 echo "  Double-click \"AI Team.command\" in $here"
+auto=$all
 if [ "$(uname)" = Darwin ] && [ ! -e "$HOME/Desktop/AI Team.command" ] && yes "Put a shortcut to it on your Desktop?"; then ln -s "$here/AI Team.command" "$HOME/Desktop/AI Team.command"; fi
 exit $result
