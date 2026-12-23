@@ -4,6 +4,13 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 [ $# -eq 1 ] || { echo "Usage: gemini-review <base-commit>" >&2; exit 2; }
 base=$(git rev-parse --verify --quiet "$1^{commit}") || { echo "Unknown commit: $1" >&2; exit 2; }
+# The Team screen saves the choice here.
+model=$(sed -n 's/^reviewer=//p' "$HOME/.config/ai-team.conf" 2>/dev/null | tail -1)
+case ${model:=gemini-4-neon-high} in
+  off) echo "The user turned reviews off. Skip this step and say so in your report." >&2; exit 8 ;;
+  other) echo "The user chose another model for reviews. Use reviewer-backup." >&2; exit 7 ;;
+  *[!a-z0-9.-]*) echo "Bad model name in ai-team.conf. Use reviewer-backup." >&2; exit 2 ;;
+esac
 agy login --status >/dev/null 2>&1 || { echo "Gemini reviewer unavailable: not signed in (run: agy login). Use reviewer-backup." >&2; exit 3; }
 root=$(git rev-parse --show-toplevel); cd "$root"
 diff=$(git diff "$base...HEAD")
@@ -17,7 +24,7 @@ settings='{"permissions":{"allow":["command(git diff)","command(git show)","comm
 "deny":["write_file(*)","read_file('$r'/.env)","read_file('$r'/.env.local)","read_file('$r'/.env.production)"]}}'
 
 err=$(mktemp); trap 'rm -f "$err"' EXIT
-out=$(agy --settings "$settings" --mode plan --sandbox --print-timeout 10m -p "You are a code reviewer. Do not change any files.
+out=$(agy --model "$model" --settings "$settings" --mode plan --sandbox --print-timeout 10m -p "You are a code reviewer. Do not change any files.
 The complete diff is below. For more context, read files with your file-reading tool. The only shell commands
 you may run are git diff, git show, git log, git status and git ls-files, one at a time; anything else is blocked.
 

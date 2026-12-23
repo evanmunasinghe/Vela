@@ -1,15 +1,16 @@
 # AI Team
 
-A small team of AI models that works in the folder you choose. The lead asks you questions, shows a plan, and waits for your yes. Then the coder writes the code and Gemini reviews it.
+A small team of AI models that works in the folder you choose. The lead asks you questions, shows a plan, and waits for your yes. Then the coder writes the code and Gemini reviews it. You can also ask for research only: Gemini searches the web and you get an answer with its sources.
 
 | Role | Job | Model at the start |
 | --- | --- | --- |
 | Lead | Questions, plan, handing out work | Claude, on your plan |
-| Coder | Writes and fixes code | A free model, or ChatGPT once connected |
-| Reviewer | Checks the code, cannot change files | Gemini, on your Google plan |
+| Researcher | Finds facts on the web, cannot see your files | Gemini Neon, on your Google plan |
+| Coder | Writes and fixes code | A free model. ChatGPT is a good choice once connected |
+| Reviewer | Checks the code, cannot change files | Gemini Neon, on your Google plan |
 | Helper | Finds files, writes documentation | A free model |
 
-If the coder or the reviewer is not available, a Claude backup steps in.
+If the researcher, the coder or the reviewer is not available, a backup steps in. You choose all of them on the Team page.
 
 ## Set up
 
@@ -37,18 +38,24 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 Finished code is on its own Git branch. The team never merges or pushes unless you ask.
 
-To change models, click **Team** on the page. The choice is saved on this computer, not in this repo.
+## The Team page
+
+- **Accounts:** sign in to Claude, ChatGPT and Google, and see how much of each plan is left. ChatGPT does not share this number, so you see the tokens the team used instead.
+- **Who does what:** choose the model and the effort for each job. More effort gives better answers, but is slower and uses more of your plan. Research and review can also be turned off.
+
+Your choices are saved on this computer, not in this repo. The page is locked while a task runs.
 
 ## When something does not work
 
 Run `./setup.sh --check`. It shows what is missing and the command that fixes it.
 
 - **The page says it needs a key:** close it and double-click AI Team again. The key is never saved, so a reload clears it.
-- **A model is "not available":** choose another one under Team.
+- **A model is "not available":** choose another one on the Team page.
 - **Update the team:** run `git pull` in this folder, then `setup.sh`.
 
 ## Good to know
 
+- Research questions go to Google and to websites. The lead is told never to put secrets or private code in them.
 - This repo has no passwords or sign-ins. Each computer signs in by itself.
 - Free models may keep what you send them. For private work, add this to the project's own `opencode.json`. It switches the free models off there, so choose other models for the coder and the helper:
 
@@ -61,4 +68,4 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Files
 
-`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/gemini-review` runs the review.
+`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's reviews and research.

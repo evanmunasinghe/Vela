@@ -11,69 +11,98 @@
 <style>
 :root {
   color-scheme: light dark;
-  --ground: #e6eaf4; --sheet: #fafbff; --ink: #1d2247; --soft: #555b82; --line: #c9d0e4;
-  --lead: #3450d4; --coder: #0c7a5f; --reviewer: #a62c78; --helper: #875700;
-  --you: #ffd447; --on-you: #1d2247; --add: #d8f1e6; --del: #f9dde6; --bad: #b0213f;
+  --ground: #dfe8f4; --ink: #14203d; --soft: #44527a; --line: rgb(20 32 61 / .14);
+  --glass: rgb(255 255 255 / .5); --sheet: rgb(255 255 255 / .8); --field: rgb(255 255 255 / .72); --well: rgb(20 32 61 / .08);
+  --shine: rgb(255 255 255 / .95); --rim: rgb(255 255 255 / .55); --shade: rgb(24 44 96 / .16);
+  --lead: #2f55d4; --researcher: #0a6687; --coder: #0a694c; --reviewer: #a62c78; --helper: #855500;
+  --you: #ffd447; --on-you: #14203d; --add: #d3efe2; --del: #f9dae4; --bad: #b0213f;
+  --bands: .3; --thumb: rgb(255 255 255 / .92); --light: .55;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #171a2e; --sheet: #20243d; --ink: #e8eaf8; --soft: #a6acd0; --line: #3a4066;
-    --lead: #8fa2ff; --coder: #4cc9a4; --reviewer: #f08bc6; --helper: #e0ae55;
-    --add: #1d4038; --del: #4d2637; --bad: #ff8fa6;
+    --ground: #0e1530; --ink: #eef2ff; --soft: #b4c0e4; --line: rgb(214 224 255 / .16);
+    --glass: rgb(58 74 128 / .38); --sheet: rgb(20 28 58 / .82); --field: rgb(12 18 42 / .6); --well: rgb(0 0 0 / .3);
+    --shine: rgb(255 255 255 / .34); --rim: rgb(255 255 255 / .13); --shade: rgb(0 0 0 / .4);
+    --lead: #aebeff; --researcher: #5cc8ee; --coder: #4cd0a8; --reviewer: #f9b0da; --helper: #e6b55c;
+    --add: #17443a; --del: #55263a; --bad: #ffb0c0; --bands: .3; --thumb: rgb(150 172 255 / .3); --light: .16;
   }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 "Avenir Next", "Nunito Sans", Ubuntu, "Segoe UI", system-ui, sans-serif; }
+html { background: var(--ground); }
+body { margin: 0; color: var(--ink); font: 16px/1.5 "Avenir Next", "Nunito Sans", Ubuntu, "Segoe UI", system-ui, sans-serif; }
+/* The team's five colours as broad currents. They give the glass something to bend. */
+#currents { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: var(--bands); }
+#currents path { fill: none; stroke-width: 104; stroke-linecap: round; }
+#currents .light { stroke: #fff; stroke-width: 14; opacity: var(--light); transform: translateY(-27px); }
+
 button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px; padding: .45rem .9rem; font-weight: 600; }
-button:hover:not(:disabled) { border-color: var(--ink); }
-button:disabled { opacity: .5; cursor: not-allowed; }
-button.main { background: var(--ink); color: var(--ground); border-color: var(--ink); }
-button.plain { border-color: transparent; background: none; padding-inline: .5rem; }
-:focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
-h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .4rem; font-weight: 700; letter-spacing: -.01em; }
-h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .4rem; font-weight: 700; letter-spacing: -.015em; }
+h2 { font-size: 1.2rem; margin: 0 0 .7rem; }
 p { margin: 0 0 .7rem; }
 code, pre, .cmd { font-family: ui-monospace, "SF Mono", Menlo, "Ubuntu Mono", monospace; font-size: .86em; }
 .soft { color: var(--soft); }
 .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+:focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
 
-header { display: flex; align-items: center; gap: .5rem; padding: .7rem 1.4rem; flex-wrap: wrap; }
-header strong { font-size: 1.05rem; }
-header .where { flex: 1; min-width: 0; }
-header .where button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#alert { margin: 0 1.4rem .8rem; padding: .6rem 1rem; border-left: 5px solid var(--bad); background: var(--sheet); display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); border-radius: 26px;
+  box-shadow: inset 0 1.5px 1px -.5px var(--shine), inset 0 -1px 1px -.5px var(--rim), inset 0 0 0 1px var(--rim), 0 10px 34px -8px var(--shade); }
+/* Chrome can bend the picture at the edges as real glass does. Other browsers show the blur only. */
+.lens .bend { backdrop-filter: url(#lens) blur(5px) saturate(1.6); }
+button { cursor: pointer; border: 0; border-radius: 99px; padding: .5rem 1.05rem; font-weight: 600; background: var(--field);
+  box-shadow: inset 0 1.5px 1px -.5px var(--shine), inset 0 0 0 1px var(--line); transition: transform .12s ease-out; }
+button:hover:not(:disabled) { box-shadow: inset 0 1.5px 1px -.5px var(--shine), inset 0 0 0 1.5px var(--ink); }
+button:active:not(:disabled) { transform: scale(.96); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.main { background: var(--ink); color: var(--ground); }
+button.plain { background: none; box-shadow: none; padding-inline: .6rem; }
+button.plain:hover:not(:disabled) { text-decoration: underline; box-shadow: none; }
+textarea, input[type=text], select { width: 100%; border: 0; background: var(--field); border-radius: 16px; padding: .7rem .95rem; box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 3px var(--well); }
+select { padding: .55rem .8rem; border-radius: 99px; text-overflow: ellipsis; }
+select:disabled { opacity: .6; }
+textarea { resize: vertical; min-height: 5.6rem; }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: var(--ground); --sheet: var(--ground); --field: var(--ground); --bands: .12; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 
-.narrow { max-width: 44rem; margin: 5vh auto; padding: 0 1.4rem 4rem; }
-.list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--line); }
-.list li { border-bottom: 1.5px solid var(--line); }
-.list button { display: flex; gap: 1rem; width: 100%; border: 0; border-radius: 0; background: none; text-align: left; padding: .7rem .4rem; justify-content: space-between; align-items: baseline; }
-.list button:hover { background: var(--sheet); }
+header { position: sticky; top: .8rem; z-index: 5; display: flex; align-items: center; gap: .5rem; margin: .8rem 1.2rem; padding: .5rem .6rem .5rem 1.3rem; border-radius: 99px !important; }
+header strong { font-size: 1.05rem; margin-right: .4rem; }
+#folder { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gap { flex: 1; }
+nav { display: flex; padding: .2rem; border-radius: 99px; background: var(--well); }
+nav button { background: none; box-shadow: none; padding: .35rem 1.1rem; }
+nav button[aria-current=page] { background: var(--thumb); box-shadow: inset 0 1.5px 1px -.5px var(--shine), 0 2px 8px -2px var(--shade); }
+#left { display: flex; gap: 1rem; font-weight: 500; font-size: .9rem; padding: .4rem .9rem; background: none; box-shadow: none; }
+#left span { display: flex; gap: .45rem; align-items: center; }
+#left .tube { width: 2.4rem; height: .55rem; }
+#alert { margin: 0 1.2rem .8rem; padding: .6rem 1.2rem; background: var(--sheet); display: flex; gap: 1rem; align-items: center; justify-content: space-between; border-radius: 18px; box-shadow: inset 5px 0 0 var(--bad); }
+
+/* A tube of liquid: work over time, or how much of a plan is left. */
+.tube { position: relative; display: block; height: .95rem; border-radius: 99px; background: var(--well); box-shadow: inset 0 1px 2px var(--shade), inset 0 -1px 0 var(--rim); overflow: hidden; }
+.tube i { position: absolute; inset: 2px auto 2px 2px; min-width: .5rem; border-radius: 99px; background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 62%, white) 0 18%, var(--c) 48%); }
+
+.narrow { max-width: 46rem; margin: 4vh auto; padding: 0 1.2rem 4rem; }
+.pane { padding: 1.6rem 1.8rem; margin-bottom: 1.4rem; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li + li { border-top: 1px solid var(--line); }
+.list button { display: flex; gap: 1rem; width: 100%; border-radius: 14px; background: none; box-shadow: none; text-align: left; padding: .7rem .8rem; justify-content: space-between; align-items: baseline; }
+.list button:hover:not(:disabled) { background: var(--field); box-shadow: none; }
 .list small { font-weight: 400; color: var(--soft); flex: none; }
 .list .path { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); flex: 1; text-align: right; font-size: .85rem; }
-textarea, input[type=text] { width: 100%; border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px; padding: .65rem .8rem; }
-textarea { resize: vertical; min-height: 5.2rem; }
 
-/* The relay: one lane per person, drawn as pen strokes. Yellow means it is your turn. */
-#relay { margin: 0 1.4rem 1rem; }
-.lane { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; align-items: center; min-height: 2.1rem; border-top: 1.5px solid var(--line); }
-.lane:last-child { border-bottom: 1.5px solid var(--line); }
-.lane .who { font-weight: 600; color: var(--c); }
-.lane .track { position: relative; height: 1.15rem; }
-.lane i { position: absolute; top: .27rem; height: .6rem; min-width: .5rem; border-radius: 1rem; background: var(--c); }
-.lane .now { position: absolute; left: 0; right: 0; top: -.12rem; font-size: .88rem; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lane i.live { animation: work 1.4s ease-in-out infinite alternate; }
-@keyframes work { from { opacity: .55; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .lane i.live { animation: none; } }
+#relay { margin: 0 1.2rem 1rem; padding: .9rem 1.4rem .5rem; }
+.lane { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: center; min-height: 1.75rem; }
+.lane .who { font-weight: 600; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane .who small { font-weight: 400; color: var(--soft); margin-left: .45rem; }
+.lane .tube i.live { animation: work 1.4s ease-in-out infinite alternate; }
+@keyframes work { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 .lane.you { --c: var(--ink); }
-.lane.you i { background: var(--you); outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
-#status { display: flex; gap: 1rem; align-items: center; min-height: 2.9rem; margin-top: .4rem; }
-#doing { margin: 0; }
+.lane.you i { background: var(--you); box-shadow: 0 0 0 1px var(--on-you); }
+#status { display: flex; gap: 1rem; align-items: center; min-height: 2.9rem; }
+#doing { margin: 0; } #spent { margin: 0 0 0 auto; color: var(--soft); font-size: .9rem; }
 
-#work { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.4rem; padding: 0 1.4rem 1.4rem; }
-#talk { background: var(--sheet); border-radius: 12px; display: flex; flex-direction: column; }
-#feed { padding: 1.2rem 1.4rem .4rem; flex: 1; min-height: 5rem; overflow-y: auto; overflow-wrap: anywhere; }
+#work { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.2rem; padding: 0 1.2rem 1.2rem; }
+#talk { background: var(--sheet); display: flex; flex-direction: column; overflow: hidden; }
+#feed { padding: 1.4rem 1.6rem .4rem; flex: 1; min-height: 5rem; overflow-y: auto; overflow-wrap: anywhere; }
 #feed > * { max-width: 44rem; margin-bottom: 1rem; }
 .mine { border-left: 5px solid var(--you); padding-left: .9rem; white-space: pre-wrap; font-weight: 600; }
 .asked { font-weight: 400; color: var(--soft); white-space: normal; }
@@ -85,61 +114,109 @@ details .md { margin-top: .5rem; padding-left: .9rem; border-left: 3px solid var
 .md > :last-child { margin-bottom: 0; }
 .md ul, .md ol { margin: 0 0 .7rem; padding-left: 1.4rem; }
 .md h3 { font-size: 1rem; margin: .9rem 0 .3rem; }
-.md pre { background: var(--ground); padding: .7rem .9rem; border-radius: 6px; overflow-x: auto; }
-.md :not(pre) > code { background: var(--ground); padding: .08em .35em; border-radius: 4px; }
+.md pre { background: var(--well); padding: .7rem .9rem; border-radius: 12px; overflow-x: auto; }
+.md :not(pre) > code { background: var(--well); padding: .08em .35em; border-radius: 6px; }
+.md a { color: var(--lead); }
+.table { overflow-x: auto; margin: 0 0 .8rem; }
+table { border-collapse: collapse; font-size: .92em; }
+th, td { text-align: left; vertical-align: top; padding: .4rem .9rem .4rem 0; border-bottom: 1px solid var(--line); }
 .error { color: var(--bad); }
 
 #turns { overflow-y: auto; max-height: 72%; flex: none; }
-.turn { color-scheme: light; background: var(--you); color: var(--on-you); margin: 0 .7rem .7rem; padding: 1rem 1.1rem; border-radius: 10px; --ground: #ffe79a; --sheet: #fff6d6; --line: #b99516; --ink: #1d2247; --soft: #4b4620; --lead: #1d2247; }
+.turn { color-scheme: light; background: var(--you); color: var(--on-you); margin: 0 .7rem .7rem; padding: 1.1rem 1.2rem; border-radius: 20px;
+  --ground: #fff6d6; --sheet: #fff6d6; --field: #fff6d6; --well: rgb(20 32 61 / .08); --line: #a8850c; --ink: #14203d; --soft: #4b4620; --lead: #14203d; --shine: transparent; }
 .turn h2 { font-size: 1.25rem; }
 .turn fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
 .turn legend { font-weight: 700; padding: 0; margin-bottom: .6rem; overflow-wrap: anywhere; }
 .turn legend .md > :not(:last-child) { font-weight: 400; }
-.turn label { display: flex; gap: .65rem; align-items: baseline; padding: .5rem .7rem; margin-bottom: .35rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--sheet); cursor: pointer; }
+.turn label { display: flex; gap: .65rem; align-items: baseline; padding: .55rem .8rem; margin-bottom: .35rem; border: 1.5px solid var(--line); border-radius: 14px; background: var(--sheet); cursor: pointer; }
 .turn label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .turn label b { display: block; font-weight: 600; }
 .turn label input { flex: none; accent-color: var(--ink); }
 .turn label input[type=text] { flex: 1; min-width: 0; }
 .turn .send { position: sticky; bottom: 0; background: var(--you); padding: .7rem 0; margin-bottom: -.7rem; }
-.turn button.main { color: #fff6d6; }
-.cmd { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); padding: .5rem .7rem; border-radius: 6px; margin-bottom: .4rem; max-height: 11rem; overflow-y: auto; }
+.cmd { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); padding: .5rem .7rem; border-radius: 10px; margin-bottom: .4rem; max-height: 11rem; overflow-y: auto; }
 
-#say { display: flex; gap: .6rem; padding: .7rem; border-top: 1.5px solid var(--line); align-items: end; }
+#say { display: flex; gap: .6rem; padding: .8rem; align-items: end; }
 #say textarea { min-height: 2.9rem; flex: 1; }
-#changes { min-width: 0; overflow-y: auto; }
+#changes { min-width: 0; overflow-y: auto; padding: 1.3rem 1.5rem; background: var(--sheet); }
 #changes summary { display: flex; gap: .7rem; align-items: baseline; padding: .5rem 0; color: var(--ink); overflow-wrap: anywhere; }
 #changes summary span:first-child { flex: 1; font-weight: 600; }
-#changes details { border-top: 1.5px solid var(--line); }
+#changes details { border-top: 1px solid var(--line); }
 .plus { color: var(--coder); } .minus { color: var(--bad); }
-.diff { margin: 0 0 .8rem; overflow: auto; max-height: 26rem; background: var(--sheet); border-radius: 6px; padding: .5rem 0; line-height: 1.45; }
+.diff { margin: 0 0 .8rem; overflow: auto; max-height: 26rem; background: var(--well); border-radius: 12px; padding: .5rem 0; line-height: 1.45; }
 .diff span { display: block; padding: 0 .8rem; white-space: pre; min-width: max-content; }
 .diff .a { background: var(--add); } .diff .d { background: var(--del); } .diff .h { color: var(--soft); }
 
-dialog { border: 0; border-radius: 14px; background: var(--ground); color: var(--ink); padding: 1.5rem; width: min(40rem, 94vw); max-height: 86vh; }
-dialog::backdrop { background: rgb(18 21 45 / .5); }
-.member { display: grid; grid-template-columns: 1fr minmax(0, 16rem); gap: .3rem 1rem; padding: .7rem 0; border-top: 1.5px solid var(--line); align-items: center; }
-.member p { margin: 0; font-size: .9rem; }
-.member select { width: 100%; padding: .45rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--sheet); }
+/* Team screen */
+.wide { max-width: 72rem; margin: 3vh auto; padding: 0 1.2rem 4rem; }
+#accounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 1.2rem 0; }
+.account { padding: 1.3rem 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+.account h3 { margin: 0; font-size: 1.15rem; display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; }
+.account h3 span { font-size: .9rem; font-weight: 500; color: var(--soft); }
+.account h3 .on { color: var(--coder); }
+.account p { margin: 0; font-size: .92rem; }
+.account .end { margin-top: auto; }
+.account a { color: var(--lead); font-weight: 600; }
+.meter > div { display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem; margin-bottom: .25rem; }
+.meter b { font-weight: 600; }
+.job { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem) minmax(0, 21rem); gap: .5rem 1.4rem; padding: 1rem 0; align-items: center; }
+.job + .job { border-top: 1px solid var(--line); }
+.job.spare { border-top: 0; padding-top: 0; margin-top: -.3rem; }
+.job p { margin: 0; font-size: .92rem; }
+.job .name { font-size: 1.08rem; }
+.effort { display: flex; border: 0; margin: 0; padding: .2rem; border-radius: 99px; background: var(--well); min-width: 0; }
+.effort label { flex: 1; text-align: center; padding: .32rem .3rem; border-radius: 99px; font-size: .86rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.effort input { position: absolute; opacity: 0; pointer-events: none; }
+.effort label:has(:checked) { background: var(--thumb); color: var(--c); box-shadow: inset 0 1.5px 1px -.5px var(--shine), 0 2px 8px -2px var(--shade); }
+.effort label:has(:focus-visible) { outline: 3px solid var(--lead); outline-offset: 1px; }
+.effort:disabled label { cursor: not-allowed; opacity: .6; }
+
+dialog { border: 0; border-radius: 26px; background: var(--ground); color: var(--ink); padding: 1.6rem; width: min(40rem, 94vw); max-height: 86vh; box-shadow: 0 24px 70px var(--shade); }
+dialog::backdrop { background: rgb(14 20 46 / .4); }
+#dirs { margin: .8rem 0; max-height: 46vh; overflow: auto; }
+
 /* On a computer the task fills the window, so your question and its buttons are always in view. */
-@media (min-width: 821px) {
+@media (min-width: 861px) {
   body:has(#work) { height: 100vh; display: flex; flex-direction: column; }
   body:has(#work) main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #work { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
   #talk { min-height: 0; }
 }
-@media (max-width: 820px) {
-  #work { grid-template-columns: minmax(0, 1fr); }
-  .lane { grid-template-columns: 5.6rem 1fr; }
-  .member { grid-template-columns: 1fr; }
+@media (max-width: 860px) {
+  #work, #accounts, .job { grid-template-columns: minmax(0, 1fr); }
+  header { flex-wrap: wrap; border-radius: 26px !important; }
+  #left { order: 9; width: 100%; justify-content: space-between; padding: .2rem .2rem .3rem; }
+  .lane { grid-template-columns: 6rem 1fr; } .lane .who small { display: none; }
+  .pane { padding: 1.2rem; }
 }
 </style>
 </head>
 <body>
-<header>
+<svg id="currents" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path stroke="#4d7bff" d="M-80 120C260 20 420 330 760 210S1240 40 1540 190"/>
+  <path stroke="#2fb9e6" d="M-80 330C220 470 460 170 800 330S1220 480 1540 330"/>
+  <path stroke="#27c08c" d="M-80 560C280 430 520 690 860 520S1300 470 1540 600"/>
+  <path stroke="#ee6fb6" d="M-80 760C240 880 560 640 880 740S1260 880 1540 760"/>
+  <path stroke="#ffc53d" d="M880 1000C960 800 1240 960 1540 880"/>
+  <path class="light" d="M-80 120C260 20 420 330 760 210S1240 40 1540 190"/>
+  <path class="light" d="M-80 330C220 470 460 170 800 330S1220 480 1540 330"/>
+  <path class="light" d="M-80 560C280 430 520 690 860 520S1300 470 1540 600"/>
+  <path class="light" d="M-80 760C240 880 560 640 880 740S1260 880 1540 760"/>
+  <path class="light" d="M880 1000C960 800 1240 960 1540 880"/>
+</svg>
+<!-- Bends what is behind the glass near its edges. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+  <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='100' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x'%3E%3Cstop stop-color='%23000'/%3E%3Cstop offset='.07' stop-color='%23800000'/%3E%3Cstop offset='.93' stop-color='%23800000'/%3E%3Cstop offset='1' stop-color='%23f00'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop stop-color='%23000'/%3E%3Cstop offset='.32' stop-color='%23008000'/%3E%3Cstop offset='.68' stop-color='%23008000'/%3E%3Cstop offset='1' stop-color='%230f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='100' fill='url(%23x)'/%3E%3Crect width='400' height='100' fill='url(%23y)' style='mix-blend-mode:screen'/%3E%3C/svg%3E"/>
+  <feDisplacementMap in="SourceGraphic" in2="map" scale=".12" xChannelSelector="R" yChannelSelector="G"/>
+</filter></svg>
+<header class="glass bend">
   <strong>AI Team</strong>
-  <div class="where"><button id="folder" hidden title="Choose another folder"></button></div>
+  <button id="folder" hidden></button>
+  <span class="gap"></span>
+  <button id="left" title="How much of each plan is left. Open the team." hidden></button>
   <button id="new" hidden>New task</button>
-  <button id="team" hidden>Team</button>
+  <nav aria-label="Pages"><button id="go-work">Work</button><button id="go-team">Team</button></nav>
 </header>
 <div id="alert" role="alert" hidden><span></span><button class="plain">Close</button></div>
 <main id="view"></main>
@@ -147,16 +224,9 @@ dialog::backdrop { background: rgb(18 21 45 / .5); }
 <dialog id="browse" aria-labelledby="browse-title">
   <h2 id="browse-title">Browse folders</h2>
   <div class="row"><button id="up">Up one folder</button><span id="at" class="soft"></span></div>
-  <ul class="list" id="dirs" style="margin:.8rem 0;max-height:46vh;overflow:auto"></ul>
+  <ul class="list" id="dirs"></ul>
   <div class="row"><button class="main" id="use">Use this folder</button><button class="shut">Cancel</button></div>
 </dialog>
-<dialog id="members" aria-labelledby="members-title">
-  <h2 id="members-title">Your team</h2>
-  <p class="soft" id="team-note"></p>
-  <div id="roster"></div>
-  <div class="row" style="margin-top:1rem"><button class="main shut">Done</button></div>
-</dialog>
-
 <!-- "AI Team.command" fills this in when it hands the page over. The file on disk never holds a key. -->
 <script id="link" type="application/json">null</script>
 <script>
@@ -168,7 +238,9 @@ const key = link.key || "", server = `http://127.0.0.1:${new URL(link.url || "ht
 
 const $ = id => document.getElementById(id);
 const view = $("view");
-const state = { folder: "", task: "", agents: [], models: [], home: "", running: false, timer: 0, tick: 0 };
+const state = { folder: "", task: "", back: "", agents: [], models: [], gemini: [], home: "", running: false, timer: 0, tick: 0,
+  acc: { claude: {}, openai: {}, google: {} }, used: {}, conf: { researcher: "gemini-4-neon-medium", reviewer: "gemini-4-neon-high" } };
+if (navigator.userAgentData && CSS.supports("backdrop-filter", "url(#lens)")) document.documentElement.classList.add("lens");
 
 // Everything shown goes through here as plain text, never as HTML.
 function h(tag, props, ...kids) {
@@ -184,14 +256,14 @@ function h(tag, props, ...kids) {
 }
 
 const auth = () => ({ Authorization: "Basic " + btoa("opencode:" + key) });
-async function api(method, path, { query, body, dir } = {}) {
+async function api(method, path, { query, body, raw, dir } = {}) {
   const q = new URLSearchParams(query);
   if (dir) q.set("location[directory]", dir);
   let r;
   try {
     r = await fetch(`${server}/api${path}${q.size ? "?" + q : ""}`, {
-      method, headers: { ...auth(), ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body && JSON.stringify(body),
+      method, headers: { ...auth(), ...(body ? { "Content-Type": "application/json" } : raw !== undefined ? { "Content-Type": "application/octet-stream" } : {}) },
+      body: raw ?? (body && JSON.stringify(body)),
     });
   } catch { throw new Error("OpenCode is not answering. Double-click “AI Team” to start it again."); }
   if (r.status === 401) throw new Error("The key is no longer valid. Close this page and double-click “AI Team”.");
@@ -212,16 +284,19 @@ const act = (fn) => async e => {
 /* ---------- words ---------- */
 const ROLES = {
   lead: { name: "Lead", c: "--lead", job: "Asks you questions, plans, and hands out the work." },
+  researcher: { name: "Researcher", c: "--researcher", job: "Finds current facts on the web, with sources." },
+  "researcher-backup": { name: "Researcher", c: "--researcher" },
   coder: { name: "Coder", c: "--coder", job: "Writes and fixes the code." },
-  "coder-backup": { name: "Backup coder", c: "--coder", job: "Steps in when the coder is not available." },
-  "reviewer-backup": { name: "Backup reviewer", c: "--reviewer", job: "Steps in when Gemini is not available." },
+  "coder-backup": { name: "Backup coder", c: "--coder" },
+  reviewer: { name: "Reviewer", c: "--reviewer", job: "Checks the code and cannot change files." },
+  "reviewer-backup": { name: "Reviewer", c: "--reviewer" },
   helper: { name: "Helper", c: "--helper", job: "Finds files and writes documentation." },
 };
-const LANES = [["Lead", "--lead", ["lead"]], ["Coder", "--coder", ["coder", "coder-backup"]],
-  ["Reviewer", "--reviewer", ["gemini", "reviewer-backup"]], ["Helper", "--helper", ["helper"]]];
+const LANES = [["lead", ["lead"]], ["researcher", ["researcher", "researcher-backup"]], ["coder", ["coder", "coder-backup"]], ["reviewer", ["reviewer", "reviewer-backup"]], ["helper", ["helper"]]];
 const role = id => ROLES[id] || { name: id ? id[0].toUpperCase() + id.slice(1) : "Agent", c: "--soft" };
 const base = p => p.replace(/\/+$/, "").split("/").pop() || p;
-const isReview = t => t.name === "shell" && /gemini-review\b/.test(t.state?.input?.command || "");
+// Gemini works through a command that the lead runs. This tells which job such a command does.
+const outside = t => { const m = t.name === "shell" && (t.state?.input?.command || "").match(/gemini-(review|research)\b/); return m ? m[1] + "er" : ""; };
 const cut = (s, n) => (s = String(s ?? "").replace(/\s+/g, " ").trim()).length > n ? s.slice(0, n - 1) + "…" : s;
 function ago(ms) {
   const m = Math.round((Date.now() - ms) / 60000);
@@ -232,23 +307,24 @@ function ago(ms) {
 }
 function step(t, now) {
   const i = t.state?.input || {}, file = base(i.path || i.filePath || "");
-  if (isReview(t)) return now ? "waiting for Gemini’s review" : "Asked Gemini for a review";
+  if (outside(t)) return outside(t) === "reviewer" ? "Asked for a review" : cut("Asked for research: " + ((i.command || "").match(/gemini-research\s+['"]?([^'"]+)/)?.[1] || ""), 160);
   const words = {
     read: ["reading", "Read", file || "a file"], write: ["writing", "Wrote", file || "a file"], edit: ["changing", "Changed", file || "a file"], patch: ["changing files", "Changed files", ""],
     shell: ["running", "Ran", cut(i.command, 90) || "a command"], glob: ["looking for files", "Looked for files", i.pattern], grep: ["searching for", "Searched for", i.pattern],
     question: ["waiting for your answer", "Asked you", ""], subagent: ["handing over to the", "Handed over to the", role(i.agent).name.toLowerCase()],
-    webfetch: ["reading a web page", "Read a web page", ""], websearch: ["searching the web for", "Searched the web for", i.query],
+    execute: ["checking details with a small script", "Checked details with a small script", ""], webfetch: ["reading a web page", "Read a web page", ""], websearch: ["searching the web for", "Searched the web for", i.query],
   }[t.name] || ["using " + t.name, "Used " + t.name, ""];
   return cut(`${words[now ? 0 : 1]} ${words[2] || ""}`, 120);
 }
 
 /* ---------- small Markdown reader: builds elements, never HTML ---------- */
 function inline(text) {
-  const out = [], re = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\([^)\s]*\)/g;
+  const out = [], re = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]*)\)|(https?:\/\/[^\s<>()"'`*]*[^\s<>()"'`*.,;:!?])/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
     out.push(text.slice(last, m.index));
-    out.push(m[1] ? h("code", {}, m[1]) : m[2] ? h("strong", {}, ...inline(m[2])) : m[3]);
+    const to = m[4] ?? m[5];
+    out.push(m[1] ? h("code", {}, m[1]) : m[2] ? h("strong", {}, ...inline(m[2])) : /^https?:\/\//.test(to) ? h("a", { href: to, title: to, target: "_blank", rel: "noopener noreferrer" }, m[3] || cut(to.replace(/^https?:\/\/(www\.)?/, ""), 34)) : m[3]);
     last = re.lastIndex;
   }
   return [...out, text.slice(last)];
@@ -263,6 +339,11 @@ function md(text) {
       flush(); list = null; const code = [];
       while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
       box.append(h("pre", {}, code.join("\n")));
+    } else if (/^\s*\|/.test(l) && /^\s*\|?[\s:|-]+$/.test(lines[i + 1] || "")) {
+      flush(); list = null; const cells = r => r.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map(c => inline(c.trim().replace(/\\\|/g, "|")));
+      const head = cells(l), rows = []; i++;
+      while (/^\s*\|/.test(lines[i + 1] || "")) rows.push(cells(lines[++i]));
+      box.append(h("div", { class: "table" }, h("table", {}, h("tr", {}, head.map(c => h("th", {}, c))), rows.map(r => h("tr", {}, r.map(c => h("td", {}, c)))))));
     } else if ((m = l.match(/^#{1,6}\s+(.*)/))) { flush(); list = null; box.append(h("h3", {}, inline(m[1]))); }
     else if ((m = l.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/))) {
       flush(); const tag = m[1] ? "UL" : "OL";
@@ -278,31 +359,33 @@ function md(text) {
 
 /* ---------- screens ---------- */
 function leave() { clearTimeout(state.timer); state.task = ""; state.running = state.waiting = false; document.title = "AI Team"; }
-function top_(folder) {
-  $("folder").hidden = $("new").hidden = $("team").hidden = !folder;
-  $("folder").textContent = folder ? base(folder) : ""; $("folder").title = folder ? `${folder}\nChoose another folder` : "";
+function page(name) {
+  $("folder").hidden = !state.folder; $("new").hidden = !state.folder || name !== "work";
+  $("folder").textContent = state.folder ? base(state.folder) : ""; $("folder").title = state.folder ? `${state.folder}\nChoose another folder` : "";
+  $("go-work").toggleAttribute("aria-current", false); $("go-team").toggleAttribute("aria-current", false);
+  if (name) $("go-" + name).setAttribute("aria-current", "page");
 }
 
 function showConnect(message) {
-  leave(); top_("");
-  view.replaceChildren(h("div", { class: "narrow" },
+  leave(); page(""); document.querySelector("nav").hidden = true;
+  view.replaceChildren(h("div", { class: "narrow glass pane" },
     h("h1", {}, "Open this with “AI Team”"),
     h("p", {}, message || "This page needs a key from OpenCode. Close it, then double-click “AI Team” in the same folder. It starts OpenCode and opens this page with the key."),
     h("p", { class: "soft" }, "The key is never saved, so do the same after you reload or close the page.")));
 }
 
 async function showFolders() {
-  leave(); top_(""); state.folder = "";
+  leave(); state.folder = state.back = ""; page("work");
   const all = await api("GET", "/project");
   const known = all.map(p => ({ path: p.canonical, at: p.time.active }))
-    .filter(p => p.path !== "/" && p.path !== state.home && !/\/\.|^\/(private\/)?(tmp|var)\//.test(p.path)).sort((a, b) => b.at - a.at);
-  view.replaceChildren(h("div", { class: "narrow" },
+    .filter(p => p.path !== "/" && p.path !== state.home && !/\/\.|^\/(private\/)?(tmp|var)\//.test(p.path)).sort((a, b) => b.at - a.at)
+    .filter((p, i, list) => list.findIndex(q => q.path === p.path) === i);
+  view.replaceChildren(h("div", { class: "narrow" }, h("div", { class: "glass pane" },
     h("h1", {}, "Which folder should the team work in?"),
     h("p", {}, "The team can read and change files in the folder you choose."),
-    h("div", { class: "row", style: "margin:1.2rem 0" }, h("button", { class: "main", onclick: act(() => browse(state.home)) }, "Browse folders")),
-    known.length ? h("h2", {}, "Recent") : null,
-    h("ul", { class: "list" }, known.map(p => h("li", {}, h("button", { onclick: act(() => showFolder(p.path)) },
-      h("span", {}, base(p.path)), h("span", { class: "path" }, p.path.replace(state.home, "~"))))))));
+    h("button", { class: "main", onclick: act(() => browse(state.home)) }, "Browse folders")),
+    known.length ? h("section", { class: "glass pane", style: "background:var(--sheet)" }, h("h2", {}, "Recent folders"), h("ul", { class: "list" }, known.map(p => h("li", {}, h("button", { onclick: act(() => showFolder(p.path)) },
+      h("span", {}, base(p.path)), h("span", { class: "path" }, p.path.replace(state.home, "~"))))))) : null));
 }
 
 let at = "";
@@ -319,22 +402,24 @@ $("up").onclick = act(() => browse(at.replace(/\/[^/]*$/, "") || "/"));
 $("use").onclick = act(async () => { await showFolder(at); $("browse").close(); });
 document.querySelectorAll(".shut").forEach(b => b.onclick = () => b.closest("dialog").close());
 
-async function loadTeam() {
+async function loadTeam(dir = state.folder) {
   // OpenCode needs a moment the first time it opens a folder.
   for (let i = 0; i < 12; i++) {
-    state.agents = await api("GET", "/agent", { dir: state.folder });
+    state.agents = await api("GET", "/agent", { dir });
     // A saved model alone makes a "lead" without instructions or safety rules. Only the real one counts.
     if (state.agents.some(a => a.id === "lead" && a.system)) return true;
-    await new Promise(r => setTimeout(r, 400));
+    await sleep(400);
   }
   return false;
 }
+async function loadModels(dir) { state.models = (await api("GET", "/model", { dir })).filter(m => m.capabilities?.tools !== false && (!m.type || m.type === "chat")); }
 
 async function showFolder(dir) {
-  leave(); state.folder = dir; top_(dir);
+  await api("GET", "/fs/list", { dir }).catch(() => { throw new Error(`“${base(dir)}” was moved or deleted. Choose another folder.`); });
+  leave(); state.folder = dir; state.back = ""; page("work");
   view.replaceChildren(h("div", { class: "narrow" }, h("p", { class: "soft" }, "Opening the folder…")));
   const [ready, tasks, active] = await Promise.all([loadTeam(),
-    api("GET", "/session", { query: { directory: dir, parentID: "null", limit: 40, order: "desc" } }), api("GET", "/session/active")]);
+    api("GET", "/session", { query: { directory: dir, parentID: "null", limit: 40, order: "desc" } }), api("GET", "/session/active"), loadModels(dir)]);
   if (state.folder !== dir || state.task) return;
   if (!ready) alertUser("The AI team is not set up for this folder. Run setup.sh, then open the folder again.");
   const box = h("textarea", { id: "task", rows: 4, placeholder: "For example: add a dark mode button to the home page" });
@@ -347,21 +432,23 @@ async function showFolder(dir) {
   }) }, "Start");
   box.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) start.click(); });
   const how = s => active[s.id] ? "Working now" : { succeeded: "Finished", failed: "Failed", interrupted: "Stopped" }[s.outcome] || "";
-  view.replaceChildren(h("div", { class: "narrow" },
+  view.replaceChildren(h("div", { class: "narrow" }, h("div", { class: "glass pane" },
     h("h1", {}, h("label", { for: "task" }, "What should the team do?")),
-    h("p", {}, "The lead asks you a few questions and shows a plan before any code is written."),
-    box, h("div", { class: "row", style: "margin:.7rem 0 2.4rem" }, start),
-    tasks.length ? h("h2", {}, "Earlier tasks") : null,
-    h("ul", { class: "list" }, tasks.map(s => h("li", {}, h("button", { onclick: act(() => showTask(s.id)) },
-      h("span", {}, s.title || "Untitled task"), h("small", {}, [how(s), ago(s.time.updated)].filter(Boolean).join(", "))))))));
+    h("p", {}, "Ask for code or for research. Before any code is written, the lead asks you a few questions and shows a plan."),
+    box, h("div", { class: "row", style: "margin-top:.8rem" }, start)),
+    tasks.length ? h("section", { class: "glass pane", style: "background:var(--sheet)" }, h("h2", {}, "Earlier tasks"), h("ul", { class: "list" }, tasks.map(s => h("li", {}, h("button", { onclick: act(() => showTask(s.id)) },
+      h("span", {}, s.title || "Untitled task"), h("small", {}, [how(s), ago(s.time.updated)].filter(Boolean).join(", "))))))) : null));
   box.focus();
 }
 
 async function showTask(id) {
-  leave(); state.task = id;
+  leave(); state.task = state.back = id; page("work");
   const say = h("textarea", { rows: 1, "aria-label": "Message to the lead", placeholder: "Write to the lead" });
   const send = h("button", { class: "main", onclick: act(async () => {
     const text = say.value.trim(); if (!text) { say.focus(); return; }
+    // A model or effort chosen on the Team screen counts from the next message.
+    const want = agentModel("lead"), has = state.crew?.[0]?.model;
+    if (want && !state.running && (want.id !== has?.id || want.providerID !== has?.providerID || (want.variant || "default") !== (has?.variant || "default"))) await api("POST", `/session/${id}/model`, { body: { model: want } });
     await api("POST", `/session/${id}/prompt`, { body: { text } }); say.value = ""; refresh(0);
   }) }, "Send");
   say.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } });
@@ -370,10 +457,10 @@ async function showTask(id) {
     refresh(0);
   }) }, "Stop");
   view.replaceChildren(
-    h("section", { id: "relay", "aria-label": "Who is working" }, h("div", { id: "lanes" }), h("div", { id: "status" }, h("p", { id: "doing", "aria-live": "polite" }), stop)),
+    h("section", { id: "relay", class: "glass", "aria-label": "Who is working" }, h("div", { id: "lanes" }), h("div", { id: "status" }, h("p", { id: "doing", "aria-live": "polite" }), stop, h("p", { id: "spent" }))),
     h("div", { id: "work" },
-      h("section", { id: "talk", "aria-label": "Conversation" }, h("div", { id: "feed" }), h("div", { id: "turns" }), h("div", { id: "say" }, say, send)),
-      h("section", { id: "changes", "aria-label": "Changes" }, h("h2", {}, "Changes"), h("div", { id: "files" }))));
+      h("section", { id: "talk", class: "glass", "aria-label": "Conversation" }, h("div", { id: "feed" }), h("div", { id: "turns" }), h("div", { id: "say" }, say, send)),
+      h("section", { id: "changes", class: "glass", "aria-label": "Changes" }, h("h2", {}, "Changes"), h("div", { id: "files" }))));
   await load(true);
 }
 
@@ -418,6 +505,7 @@ async function load(first) {
   $("say").hidden = waiting;   // answer the question first; "write your own" covers the rest
   document.title = waiting ? "● Your turn · AI Team" : state.running ? "Working · AI Team" : `${lead.title || "Task"} · AI Team`;
   drawRelay(parts, waiting);
+  $("spent").textContent = `This task used ${short(crew.reduce((n, s) => n + total(s.tokens), 0))} tokens`;
   const feed = $("feed"), low = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
   sync(feed, feedItems(parts));
   sync($("turns"), turnItems(parts));
@@ -442,16 +530,16 @@ function drawRelay(parts, waiting) {
       for (const t of m.content || []) {
         if (t.type !== "tool" || !t.time) continue;
         const a = t.time.ran || t.time.created, b = t.time.completed || (running ? now : a);
-        if (t.name !== "question" && !isReview(t)) continue;
+        if (t.name !== "question" && !outside(t)) continue;
         segs.push([who, from, a, false]);
-        if (t.name === "question") you.push([a, b, running && !t.time.completed]); else segs.push(["gemini", a, b, running && !t.time.completed]);
+        if (t.name === "question") you.push([a, b, running && !t.time.completed]); else segs.push([outside(t), a, b, running && !t.time.completed]);
         from = b;
       }
       if (end > from) segs.push([who, from, end, running]);
       if (running) {
         const t = (m.content || []).filter(c => c.type === "tool" && ["running", "pending", "streaming"].includes(c.state?.status)).pop();
-        const name = t && isReview(t) ? "Gemini" : role(who).name;
-        doing = `${name} is ${t ? (isReview(t) ? "reviewing the code" : step(t, true)) : "thinking"}.`;
+        const by = t && outside(t);
+        doing = by ? (by === "reviewer" ? "The reviewer is checking the code." : "The researcher is searching the web.") : `The ${role(who).name.toLowerCase()} is ${t ? step(t, true) : "thinking"}.`;
       }
     }
   }
@@ -471,9 +559,9 @@ function drawRelay(parts, waiting) {
     place.set(t, x);
   });
   const full = x || 1, bar = (a, b, live) => h("i", { class: live ? "live" : "", style: `left:${Math.min(place.get(a) / full * 100, 98.5)}%;width:${(place.get(b) - place.get(a)) / full * 100}%` });
-  const lane = (name, c, bars, cls = "") => h("div", { class: "lane " + cls, style: c ? `--c:var(${c})` : null }, h("span", { class: "who" }, name), h("div", { class: "track" }, bars));
+  const lane = (name, c, bars, cls = "", model = "") => h("div", { class: "lane " + cls, style: c ? `--c:var(${c})` : null }, h("span", { class: "who", title: model }, name, model ? h("small", {}, model) : null), h("div", { class: "tube" }, bars));
   $("lanes").replaceChildren(
-    ...LANES.map(([name, c, ids]) => lane(name, c, segs.filter(s => ids.includes(s[0])).map(s => bar(s[1], s[2], s[3])))),
+    ...LANES.map(([id, ids]) => lane(ROLES[id].name, ROLES[id].c, segs.filter(s => ids.includes(s[0])).map(s => bar(s[1], s[2], s[3])), "", modelOf(id))),
     lane("You", "", you.map(y => bar(...y)), "you"));
   $("doing").textContent = waiting ? "It is your turn. The team is waiting for your answer below." : state.running ? doing || "The team is working." :
     { failed: "This task stopped because of an error.", interrupted: "You stopped this task. Write to the lead to continue." }[parts[0].s.outcome] || "The team is ready for your next message.";
@@ -582,28 +670,199 @@ async function drawChanges(lead) {
   sync($("files"), items);
 }
 
-/* ---------- team ---------- */
-async function showTeam() {
-  const [models, active] = await Promise.all([api("GET", "/model", { dir: state.folder }), api("GET", "/session/active"), loadTeam()]);
-  const busy = Object.keys(active).length > 0, groups = {};
-  const label = { "claude-agent": "Claude, on your plan", openai: "ChatGPT, on your plan", opencode: "Free models" };
-  models.filter(m => m.capabilities?.tools !== false && (!m.type || m.type === "chat")).forEach(m => (groups[m.providerID] ||= []).push(m));
-  $("team-note").textContent = busy ? "A task is running, so the team is locked. Changing a model now would cancel questions that are waiting for you."
-    : "Choose a model for each job. The choice applies to every folder on this computer. Free models may keep what you send them, so avoid them for private work.";
-  $("roster").replaceChildren(...Object.entries(ROLES).filter(([id]) => state.agents.some(a => a.id === id)).flatMap(([id, r]) => {
-    const now = state.agents.find(a => a.id === id).model, value = now ? `${now.providerID}/${now.id}` : "";
-    const sel = h("select", { disabled: busy, "aria-label": `Model for ${r.name}`, onchange: act(async () => {
-      try { await api("PATCH", "/experimental/config", { body: { agents: { [id]: { model: sel.value } } } }); }
-      catch (e) { sel.value = value; throw e; }
-    }) },
-      value && !models.some(m => `${m.providerID}/${m.id}` === value) ? h("option", { value }, `${value} (not available)`) : value ? null : h("option", { value: "" }, "Not chosen"),
-      Object.entries(groups).map(([g, ms]) => h("optgroup", { label: label[g] || g }, ms.map(m => h("option", { value: `${m.providerID}/${m.id}` }, m.name)))));
-    sel.value = value;
-    const row = h("div", { class: "member", style: `--c:var(${r.c})` }, h("div", {}, h("span", { class: "name" }, r.name), h("p", { class: "soft" }, r.job)), sel);
-    if (id !== "coder-backup") return [row];
-    return [row, h("div", { class: "member", style: "--c:var(--reviewer)" }, h("div", {}, h("span", { class: "name" }, "Reviewer"), h("p", { class: "soft" }, "Checks the coder’s work and cannot change files.")), h("span", {}, "Gemini, on your Google plan"))];
+/* ---------- accounts ---------- */
+const ACCOUNTS = [["claude", "Claude", "Leads the work, and steps in when another model cannot."],
+  ["openai", "ChatGPT", "A strong choice for writing code."], ["google", "Google", "Gemini reviews the code and researches on the web."]];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const TOOLS = 'PATH="$HOME/.local/bin:$HOME/.opencode/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; cd "$HOME"; ';
+
+// Runs a fixed command on this computer. Text from agents or web pages must never go in here.
+async function run(command, minutes = 1) {
+  const dir = state.home, { id } = await api("POST", "/shell", { dir, body: { command: TOOLS + command, timeout: minutes * 60000 } });
+  const read = async () => ((await api("GET", `/shell/${id}/output`, { dir })).output || "").replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
+  const stop = () => api("DELETE", `/shell/${id}`, { dir }).catch(() => {});
+  const done = (async () => {
+    let now; do { await sleep(400); now = await api("GET", `/shell/${id}`, { dir }); } while (now.status === "running");
+    const output = await read(); stop(); return { exit: now.exit, output };
+  })();
+  done.catch(() => {});
+  return { read, stop, done };
+}
+const result = async (command) => (await run(command)).done;
+
+// The time if it is today, otherwise the day.
+const when = at => at.toLocaleString(undefined, at.toDateString() === new Date().toDateString() ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short" });
+// Claude writes "Dec 23 at 5:30pm" or "Dec 23 at 5pm".
+function claudeTime(text) {
+  const m = text.match(/^(\w+ \d+) at (\d+)(?::(\d+))?(am|pm)$/), at = m && new Date(`${m[1]} ${new Date().getFullYear()} ${m[2]}:${m[3] || "00"} ${m[4]}`);
+  return at && !isNaN(at) ? when(at) : text;
+}
+function claudeMeters(text) {
+  return [...text.matchAll(/^Current (session|week)(?: \(([^)]+)\))?: (\d+)% used(?:[^\n]*?resets ([^\n(]+))?/gm)].map(m => ({
+    label: m[1] === "session" ? "These 5 hours" : "This week" + (m[2] && m[2] !== "all models" ? `, ${m[2]}` : ""), left: 100 - m[3], reset: claudeTime((m[4] || "").trim()) }));
+}
+function googleMeters(text) {
+  const groups = JSON.parse(text.slice(text.indexOf("{"))).command.data.groups, other = /^(claude|gpt)/.test(state.conf.reviewer) || /^(claude|gpt)/.test(state.conf.researcher);
+  return groups.filter(g => /gemini/i.test(g.name) || other).flatMap(g => g.buckets.map(b => {
+    return { label: (/gemini/i.test(g.name) ? "" : g.name + ", ") + (b.window === "weekly" ? "This week" : "These 5 hours"), left: Math.round(b.remaining_fraction * 100), week: b.window === "weekly",
+      reset: b.reset_time ? when(new Date(b.reset_time)) : "" };
+  })).sort((a, b) => a.week - b.week);
+}
+
+async function checkAccounts() {
+  const set = (id, v) => { Object.assign(state.acc[id], v); drawAccounts(); };
+  const all = api("GET", "/integration", { dir: state.home }), linked = async id => !!(await all).find(i => i.id === id)?.connections.length;
+  await Promise.allSettled([
+    (async () => {
+      const on = await linked("claude-agent") && /"loggedIn":\s*true/.test((await result("claude auth status")).output); set("claude", { on });
+      if (!on) return;
+      const { output } = await result('claude -p "/usage" --no-session-persistence </dev/null'); set("claude", { meters: claudeMeters(output), ends: /sign-in ends/.test(output) });
+    })(),
+    (async () => set("openai", { on: await linked("openai") }))(),
+    (async () => {
+      const r = await result("agy login --status && agy usage --json"); let meters = [];
+      try { if (r.exit === 0) meters = googleMeters(r.output); } catch { /* signed in, but the numbers came in a new form */ }
+      set("google", { on: r.exit === 0, meters });
+    })()]);
+}
+
+function tube(left, text) {
+  const v = Math.max(0, Math.min(100, left));
+  return h("span", { class: "tube", role: "img", "aria-label": text, style: `--c:var(--${v <= 15 ? "bad" : "researcher"})` }, v ? h("i", { style: `width:calc(${v}% - 4px)` }) : null);
+}
+function drawAccounts() {
+  const known = ACCOUNTS.filter(([id]) => state.acc[id].meters?.length).map(([id, name]) => [name, Math.min(...state.acc[id].meters.map(m => m.left))]);
+  $("left").hidden = !known.length;
+  $("left").replaceChildren(...known.map(([name, left]) => h("span", {}, name, tube(left, `${left}% left`), `${left}%`)));
+  if (!$("accounts")) return;
+  $("accounts").replaceChildren(...ACCOUNTS.map(([id, name, job]) => {
+    const a = state.acc[id], b = a.busy, code = b?.paste && h("input", { type: "text", placeholder: "Paste the code or address here", "aria-label": "Code or address from the sign-in page" });
+    return h("section", { class: "glass account", "aria-label": name },
+      h("h3", {}, name, h("span", { class: a.on ? "on" : "" }, a.on === undefined ? "Checking…" : a.on ? "Connected" : "Not connected")),
+      b ? [h("p", {}, "Finish the sign-in in the browser tab that opened. This page then updates by itself."),
+          b.url ? h("p", {}, h("a", { href: b.url, target: "_blank", rel: "noopener noreferrer" }, "Open the sign-in page again")) : h("p", { class: "soft" }, "If no tab opens, cancel and run setup.sh instead."),
+          code ? h("details", {}, h("summary", {}, "The page shows a code or does not close"), h("div", { style: "margin-top:.5rem" }, code), h("button", { style: "margin-top:.5rem", onclick: act(async () => code.value.trim() && b.paste(code.value.trim())) }, "Use this code")) : null,
+          h("div", { class: "end" }, h("button", { onclick: act(b.stop) }, "Cancel"))]
+        : [h("p", { class: "soft" }, job),
+          ...(a.meters || []).map(m => h("div", { class: "meter" }, h("div", {}, h("b", {}, m.label), h("span", {}, `${m.left}% left`, m.reset ? h("span", { class: "soft" }, `, resets ${m.reset}`) : null)), tube(m.left, `${m.label}: ${m.left}% left`))),
+          a.on && id === "openai" ? h("p", { class: "soft" }, `${short(state.used.openai || 0)} tokens used by the team in 7 days. ChatGPT does not share how much of the plan is left.`) : null,
+          a.ends ? h("p", {}, "This sign-in ends within a few days. Sign in again to keep working.") : null,
+          a.on === false || a.ends ? h("div", { class: "end" }, h("button", { class: "main", onclick: act(() => signIn(id)) }, a.ends ? "Sign in again" : `Sign in to ${name}`)) : null]);
   }));
-  if (!$("members").open) $("members").showModal();
+}
+
+async function signIn(id) {
+  const a = state.acc[id], dir = state.home, name = ACCOUNTS.find(x => x[0] === id)[1]; let off = false;
+  const wait = v => { a.busy = v; drawAccounts(); };
+  try {
+    if (id === "openai") {
+      const t = await api("POST", "/integration/openai/connect/oauth", { dir, body: { methodID: "chatgpt-token-sharing" } }), path = `/integration/openai/connect/oauth/${encodeURIComponent(t.attemptID)}`;
+      if (!/^https:\/\//.test(t.url)) throw new Error("ChatGPT gave no sign-in page. Try again later.");
+      wait({ url: t.url, paste: t.paste || t.mode === "code" ? code => api("POST", path + "/complete", { dir, body: { code } }) : null, stop: () => { off = true; wait(null); return api("DELETE", path, { dir }); } });
+      window.open(t.url, "_blank", "noopener,noreferrer");
+      let s; do { await sleep(1500); if (off) return; s = await api("GET", path, { dir }); } while (s.status === "pending");
+      if (s.status !== "complete") throw new Error(s.status === "expired" ? "The sign-in was not finished in 10 minutes. Start it again." : s.message || "The sign-in did not work. Start it again.");
+    } else {
+      const tool = id === "claude" ? "claude" : "agy", job = await run(`command -v ${tool} >/dev/null || exit 127; ${tool} ${id === "claude" ? "auth login" : "login"}`, 10);
+      wait({ stop: () => { off = true; wait(null); return job.stop(); } });
+      const r = await job.done.catch(() => null);
+      if (off) return;
+      if (r?.exit === 127) throw new Error(`The ${name} program is not installed on this computer. Run setup.sh once, then try again.`);
+      if (r?.exit !== 0) throw new Error("The sign-in was not finished. Start it again.");
+      if (id === "claude" && !(await api("GET", "/integration", { dir })).find(i => i.id === "claude-agent")?.connections.length) await api("POST", "/integration/claude-agent/connect/external", { dir, body: { methodID: "claude-login" } });
+    }
+  } finally { if (!off) wait(null); }
+  await checkAccounts(); if ($("jobs")) await showTeam();
+}
+
+/* ---------- team ---------- */
+const JOBS = [["lead"], ["researcher", "researcher-backup"], ["coder", "coder-backup"], ["reviewer", "reviewer-backup"], ["helper"]];
+const LEVELS = { none: "None", minimal: "Minimal", low: "Low", medium: "Medium", high: "High", xhigh: "Extra", max: "Max" };
+const PLANS = { "claude-agent": "Claude, on your plan", openai: "ChatGPT, on your plan", opencode: "Free models" };
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
+const total = t => t ? (t.input || 0) + (t.output || 0) + (t.reasoning || 0) + (t.cache?.write || 0) : 0;
+const agentModel = id => state.agents.find(a => a.id === id)?.model;
+
+// Gemini works outside OpenCode, so its choices are in a small file that the two gemini commands read.
+async function loadGemini() {
+  const { output } = await result('cat "$HOME/.config/ai-team.conf" 2>/dev/null; echo "@@"; agy models 2>/dev/null </dev/null'), [conf, list = ""] = output.split("@@"), found = {};
+  state.conf = { ...state.conf, ...Object.fromEntries([...conf.matchAll(/^(reviewer|researcher)=([a-z0-9.-]+)$/gm)].map(m => [m[1], m[2]])) };
+  for (const [, id, level, name] of list.matchAll(/^([a-z0-9.-]+)-(low|medium|high|xhigh|max)\t(.+?) \([^)]*\)\s*$/gm)) (found[id] ||= { id, name, levels: [] }).levels.push(level);
+  state.gemini = Object.values(found); state.gemini.forEach(g => g.levels.sort((a, b) => Object.keys(LEVELS).indexOf(a) - Object.keys(LEVELS).indexOf(b)));
+}
+const geminiPick = v => { const m = (v || "").match(/^(.+)-(low|medium|high|xhigh|max)$/); return m ? { id: m[1], level: m[2] } : null; };
+async function saveGemini(job, value) {
+  const next = { ...state.conf, [job]: value };
+  if (!Object.values(next).every(v => /^[a-z0-9.-]+$/.test(v))) throw new Error("This model name cannot be saved.");
+  await api("POST", "/experimental/fs/write", { dir: state.home, query: { path: state.home + "/.config/ai-team.conf" }, raw: Object.entries(next).map(([k, v]) => `${k}=${v}\n`).join("") });
+  state.conf = next;
+}
+async function saveAgent(id, model) {
+  await api("PATCH", "/experimental/config", { body: { agents: { [id]: { model: `${model.providerID}/${model.id}${model.variant ? "#" + model.variant : ""}` } } } });
+  const a = state.agents.find(x => x.id === id); if (a) a.model = model;
+}
+// The name people know: who does this job now, and how hard it thinks.
+function modelOf(job) {
+  const g = geminiPick(state.conf[job]);
+  if (state.conf[job] === "off") return "turned off";
+  const m = g ? state.gemini.find(x => x.id === g.id) || { name: g.id } : (x => x && (state.models.find(y => y.id === x.id && y.providerID === x.providerID) || { name: x.id }))(agentModel(job in state.conf ? job + "-backup" : job));
+  const level = g ? g.level : agentModel(job in state.conf ? job + "-backup" : job)?.variant;
+  return m ? m.name + (LEVELS[level] ? `, ${LEVELS[level].toLowerCase()}` : "") : "";
+}
+
+async function showTeam() {
+  leave(); page("team"); const dir = state.folder || state.home;
+  if (!$("jobs")) view.replaceChildren(h("div", { class: "wide" }, h("h1", {}, "Your team"), h("p", {}, "Sign in to your plans, then choose who does each job and how hard they think."),
+    h("div", { id: "accounts" }), h("section", { class: "glass pane", id: "jobs", style: "background:var(--sheet)" }, h("p", { class: "soft" }, "Loading the team…"))));
+  drawAccounts();
+  const week = Date.now() - 7 * 86400000, [ready, , , active, recent] = await Promise.all([loadTeam(dir), loadModels(dir), loadGemini(), api("GET", "/session/active"),
+    api("GET", "/session", { query: { limit: 200, order: "desc" } })]);
+  if (!$("jobs")) return;
+  // ponytail: counts the newest 200 tasks; a very busy week would show a little less than was used
+  state.used = {}; for (const s of recent) if (s.time.updated > week) { state.used[s.agent] = (state.used[s.agent] || 0) + total(s.tokens); if (s.model) state.used[s.model.providerID] = (state.used[s.model.providerID] || 0) + total(s.tokens); }
+  state.locked = Object.keys(active).length > 0;
+  if (!ready) return $("jobs").replaceChildren(h("h2", {}, "The team is not set up here"), h("p", {}, "Open a folder that has the team, or run setup.sh to use it in every folder."));
+  drawAccounts(); drawJobs();
+}
+function drawJobs() {
+  $("jobs").replaceChildren(h("h2", {}, "Who does what"),
+    h("p", { class: state.locked ? "error" : "soft" }, state.locked ? "A task is running, so the team is locked. A change now would cancel questions that wait for you." : "Work goes from top to bottom. Your choices apply to every folder on this computer. More effort gives better answers, but is slower and uses more of your plan."),
+    ...JOBS.flatMap(([id, spare]) => {
+      const outside = id in state.conf, g = outside && geminiPick(state.conf[id]), off = state.conf[id] === "off", used = (state.used[id] || 0) + (spare ? state.used[spare] || 0 : 0);
+      const note = g ? "Counts toward your Google plan." : off ? "" : `${short(used)} tokens in 7 days.`;
+      return [seat(id, ROLES[id].name, `${ROLES[id].job} ${note}`, outside ? { gemini: g, off, agent: spare } : { agent: id }),
+        spare && (!outside || g) ? seat(spare, "", `If ${g ? "Gemini" : "that model"} is not available:`, { agent: spare, spare: true }) : ""];
+    }),
+    h("p", { class: "soft", style: "margin-top:1rem" }, `The free models used ${short(state.used.opencode || 0)} tokens in 7 days. They cost nothing, but may keep what you send, so avoid them for private work.`));
+}
+// One row: the job, its model, and its effort.
+function seat(id, name, job, { gemini, off, agent, spare }) {
+  const now = agentModel(agent), outside = id in state.conf, value = off ? "off" : gemini ? "gemini:" + gemini.id : now ? `${now.providerID}/${now.id}` : "";
+  const names = new Set(), groups = {};
+  // Some models appear twice under one name. Keep the short one, and always the chosen one.
+  [...state.models].sort((a, b) => a.id.length - b.id.length).forEach(m => { const k = m.providerID + m.name, v = `${m.providerID}/${m.id}`; if (names.has(k) && v !== value) return; names.add(k); (groups[m.providerID] ||= []).push(h("option", { value: v }, m.name)); });
+  const levels = off ? [] : gemini ? state.gemini.find(x => x.id === gemini.id)?.levels || [gemini.level] : state.models.find(m => m.id === now?.id && m.providerID === now?.providerID)?.variants?.map(v => v.id) || [];
+  const level = gemini ? gemini.level : levels.includes(now?.variant) ? now.variant : "", label = name || `Backup for the ${id.replace("-backup", "")}`;
+  const save = fn => act(async e => { try { await fn(e.currentTarget?.value ?? e.target.value); } finally { if ($("jobs")) { drawJobs(); $("jobs").querySelector(`[data-seat="${id}"]`)?.focus(); } } });
+  const pick = save(async v => {
+    if (v === "off") return saveGemini(id, "off");
+    if (v.startsWith("gemini:")) { const g = state.gemini.find(x => x.id === v.slice(7)), keep = gemini?.level; return saveGemini(id, `${g.id}-${g.levels.includes(keep) ? keep : g.levels.includes("medium") ? "medium" : g.levels[0]}`); }
+    const m = state.models.find(x => `${x.providerID}/${x.id}` === v), keep = m.variants?.some(x => x.id === now?.variant) ? now.variant : undefined;
+    await saveAgent(agent, { providerID: m.providerID, id: m.id, ...(keep ? { variant: keep } : {}) }); if (outside) await saveGemini(id, "other");
+  });
+  const think = save(v => gemini ? saveGemini(id, `${gemini.id}-${v}`) : saveAgent(agent, { providerID: now.providerID, id: now.id, ...(v ? { variant: v } : {}) }));
+  const all = Object.values(groups).flat().map(o => o.value), missing = value && value !== "off" && (gemini ? !state.gemini.some(x => x.id === gemini.id) : !all.includes(value));
+  const sel = h("select", { disabled: state.locked, "aria-label": `Model for: ${label}`, "data-seat": id, onchange: pick },
+    !value ? h("option", { value: "" }, "Choose a model") : missing ? h("option", { value }, `${gemini?.id || now.id} (not available)`) : null,
+    outside && state.gemini.length ? h("optgroup", { label: "Google, on your plan" }, state.gemini.map(x => h("option", { value: "gemini:" + x.id }, x.name))) : null,
+    Object.entries(groups).sort((a, b) => Object.keys(PLANS).indexOf(a[0]) - Object.keys(PLANS).indexOf(b[0])).map(([p, o]) => h("optgroup", { label: PLANS[p] || p }, o)),
+    outside ? h("option", { value: "off" }, "Nobody, skip this job") : null);
+  sel.value = value;
+  const radio = (v, text) => h("label", {}, h("input", { type: "radio", name: "effort-" + id, value: v, checked: level === v, onchange: think }), text);
+  return h("div", { class: "job" + (spare ? " spare" : ""), style: `--c:var(${(ROLES[id] || ROLES[agent]).c})` },
+    h("div", {}, name ? h("span", { class: "name" }, name) : null, h("p", { class: "soft" }, job)), sel,
+    levels.length ? h("fieldset", { class: "effort", disabled: state.locked, "aria-label": `Effort for: ${label}` }, gemini ? null : radio("", "Auto"), levels.map(v => radio(v, LEVELS[v] || v)))
+      : h("p", { class: "soft" }, off ? "" : "This model has no effort setting."));
 }
 
 /* ---------- live updates ---------- */
@@ -623,7 +882,8 @@ async function listen() {
 
 $("folder").onclick = act(showFolders);
 $("new").onclick = act(() => showFolder(state.folder));
-$("team").onclick = act(showTeam);
+$("go-team").onclick = $("left").onclick = act(showTeam);
+$("go-work").onclick = act(() => state.back ? showTask(state.back) : state.folder ? showFolder(state.folder) : showFolders());
 
 (async () => {
   if (!key) return showConnect();
@@ -632,6 +892,8 @@ $("team").onclick = act(showTeam);
     if (!r.ok) return showConnect("OpenCode did not accept the key. Close this page and double-click “AI Team” again.");
     state.home = (await r.json()).location.directory.match(/^(\/Users\/[^/]+|\/home\/[^/]+|\/root)/)?.[0] || "/";
     await showFolders(); listen();
+    loadGemini().catch(() => {}); checkAccounts();
+    setInterval(() => document.hidden || checkAccounts(), 10 * 60000);
   } catch { showConnect("OpenCode is not answering. Close this page and double-click “AI Team” to start it."); }
 })();
 </script>

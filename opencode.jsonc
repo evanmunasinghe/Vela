@@ -5,6 +5,9 @@
   // Models are not set here: each computer keeps its own (see README).
   "default_agent": "lead",
 
+  // Search used by researcher-backup. It counts toward the Claude plan.
+  "websearch": { "provider": "claude-agent" },
+
   // Last matching rule wins. Anything not listed below asks you first:
   // deleting, installing packages, pushing, downloading, sudo, and so on.
   "permissions": [

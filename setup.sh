@@ -34,7 +34,7 @@ ask_team() {
 import json, sys
 for a in json.load(sys.stdin)["data"]:
     # Saved models alone make empty members without instructions, so "system" must be there.
-    if a.get("system") and a["id"] in ("lead", "coder", "coder-backup", "reviewer-backup", "helper"):
+    if a.get("system") and a["id"] in ("lead", "coder", "coder-backup", "reviewer-backup", "researcher-backup", "helper"):
         m = a.get("model"); print(a["id"], m["providerID"] + "/" + m["id"] if m else "-")' 2>/dev/null
 }
 
@@ -53,13 +53,13 @@ report() {
   claude_in && ok "Claude is signed in" || no "Claude" "Run: claude auth login"
   accounts | grep -qiE 'openai|chatgpt' && ok "ChatGPT is connected" || no "ChatGPT" "Run: opencode auth login openai --method chatgpt-token-sharing"
   gemini_in && ok "Gemini is signed in" || no "Gemini" "Run: agy login"
-  [ -x "$HOME/.local/bin/gemini-review" ] && ok "Gemini reviewer command" || no "Gemini reviewer command" "Run setup.sh without --check"
+  [ -x "$HOME/.local/bin/gemini-review" ] && [ -x "$HOME/.local/bin/gemini-research" ] && ok "Gemini review and research commands" || no "Gemini review and research commands" "Run setup.sh without --check"
   title "Who uses which model"
   list=$(models)
   while read -r who m; do
     [ -n "$who" ] || continue
     if [ "$m" = - ]; then m="not chosen yet, so OpenCode picks one"; elif ! grep -qxF "$m" <<<"$list"; then m="$m (not available right now)"; [ "$who" != lead ] || bad=1; fi
-    printf '  %-16s %s\n' "$who" "$m"
+    printf '  %-18s %s\n' "$who" "$m"
   done <<<"$t"
   return $bad
 }
@@ -95,11 +95,13 @@ if [ -n "$global" ]; then
   if [ -f "$conf/opencode.json" ] && [ ! -L "$conf/opencode.json" ] && [ ! -e "$conf/opencode.jsonc" ]; then mv "$conf/opencode.json" "$conf/opencode.jsonc"; fi
   put "$here/opencode.jsonc" "$conf/opencode.json"
   for f in "$here"/agents/*.md; do put "$f" "$conf/agents/$(basename "$f")"; done
-  put "$here/bin/gemini-review" "$HOME/.local/bin/gemini-review"
+  for f in gemini-review gemini-research; do put "$here/bin/$f" "$HOME/.local/bin/$f"; done
   echo "The team is ready for every project on this computer."
 else
-  # A project folder can be deleted, so the shared command is a copy, not a link.
-  [ -e "$HOME/.local/bin/gemini-review" ] && [ -L "$HOME/.local/bin/gemini-review" ] || { rm -f "$HOME/.local/bin/gemini-review"; cp "$here/bin/gemini-review" "$HOME/.local/bin/gemini-review"; }
+  # A project folder can be deleted, so the shared commands are copies, not links.
+  for f in gemini-review gemini-research; do
+    [ -L "$HOME/.local/bin/$f" ] && [ -e "$HOME/.local/bin/$f" ] || { rm -f "$HOME/.local/bin/$f"; cp "$here/bin/$f" "$HOME/.local/bin/$f"; }
+  done
   if ex=$(cd "$place" && git rev-parse --git-path info/exclude 2>/dev/null); then
     line="/$(cd "$place" && git rev-parse --show-prefix).opencode/"
     (cd "$place" && mkdir -p "$(dirname "$ex")" && { grep -qxF "$line" "$ex" 2>/dev/null || echo "$line" >> "$ex"; })
