@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may talk to OpenCode on this computer and to nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://127.0.0.1:*; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>AI Team</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg stroke-width='3' stroke-linecap='round'%3E%3Cpath stroke='%233450d4' d='M2 3h6'/%3E%3Cpath stroke='%230c7a5f' d='M6 8h7'/%3E%3Cpath stroke='%23e0ad00' d='M10 13h4'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: #e6eaf4; --sheet: #fafbff; --ink: #1d2247; --soft: #555b82; --line: #c9d0e4;
+  --lead: #3450d4; --coder: #0c7a5f; --reviewer: #a62c78; --helper: #875700;
+  --you: #ffd447; --on-you: #1d2247; --add: #d8f1e6; --del: #f9dde6; --bad: #b0213f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #171a2e; --sheet: #20243d; --ink: #e8eaf8; --soft: #a6acd0; --line: #3a4066;
+    --lead: #8fa2ff; --coder: #4cc9a4; --reviewer: #f08bc6; --helper: #e0ae55;
+    --add: #1d4038; --del: #4d2637; --bad: #ff8fa6;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 "Avenir Next", "Nunito Sans", Ubuntu, "Segoe UI", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px; padding: .45rem .9rem; font-weight: 600; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.main { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+button.plain { border-color: transparent; background: none; padding-inline: .5rem; }
+:focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .4rem; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+p { margin: 0 0 .7rem; }
+code, pre, .cmd { font-family: ui-monospace, "SF Mono", Menlo, "Ubuntu Mono", monospace; font-size: .86em; }
+.soft { color: var(--soft); }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+
+header { display: flex; align-items: center; gap: .5rem; padding: .7rem 1.4rem; flex-wrap: wrap; }
+header strong { font-size: 1.05rem; }
+header .where { flex: 1; min-width: 0; }
+header .where button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#alert { margin: 0 1.4rem .8rem; padding: .6rem 1rem; border-left: 5px solid var(--bad); background: var(--sheet); display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+
+.narrow { max-width: 44rem; margin: 5vh auto; padding: 0 1.4rem 4rem; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--line); }
+.list li { border-bottom: 1.5px solid var(--line); }
+.list button { display: flex; gap: 1rem; width: 100%; border: 0; border-radius: 0; background: none; text-align: left; padding: .7rem .4rem; justify-content: space-between; align-items: baseline; }
+.list button:hover { background: var(--sheet); }
+.list small { font-weight: 400; color: var(--soft); flex: none; }
+.list .path { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); flex: 1; text-align: right; font-size: .85rem; }
+textarea, input[type=text] { width: 100%; border: 1.5px solid var(--line); background: var(--sheet); border-radius: 8px; padding: .65rem .8rem; }
+textarea { resize: vertical; min-height: 5.2rem; }
+
+/* The relay: one lane per person, drawn as pen strokes. Yellow means it is your turn. */
+#relay { margin: 0 1.4rem 1rem; }
+.lane { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; align-items: center; min-height: 2.1rem; border-top: 1.5px solid var(--line); }
+.lane:last-child { border-bottom: 1.5px solid var(--line); }
+.lane .who { font-weight: 600; color: var(--c); }
+.lane .track { position: relative; height: 1.15rem; }
+.lane i { position: absolute; top: .27rem; height: .6rem; min-width: .5rem; border-radius: 1rem; background: var(--c); }
+.lane .now { position: absolute; left: 0; right: 0; top: -.12rem; font-size: .88rem; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane i.live { animation: work 1.4s ease-in-out infinite alternate; }
+@keyframes work { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lane i.live { animation: none; } }
+.lane.you { --c: var(--ink); }
+.lane.you i { background: var(--you); outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+#status { display: flex; gap: 1rem; align-items: center; min-height: 2.9rem; margin-top: .4rem; }
+#doing { margin: 0; }
+
+#work { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.4rem; padding: 0 1.4rem 1.4rem; }
+#talk { background: var(--sheet); border-radius: 12px; display: flex; flex-direction: column; }
+#feed { padding: 1.2rem 1.4rem .4rem; flex: 1; min-height: 5rem; overflow-y: auto; overflow-wrap: anywhere; }
+#feed > * { max-width: 44rem; margin-bottom: 1rem; }
+.mine { border-left: 5px solid var(--you); padding-left: .9rem; white-space: pre-wrap; font-weight: 600; }
+.asked { font-weight: 400; color: var(--soft); white-space: normal; }
+.asked .md > :last-child { margin: 0; }
+.name { font-weight: 700; color: var(--c); }
+details > summary { cursor: pointer; color: var(--soft); }
+details ul { margin: .3rem 0 0; padding-left: 1.2rem; color: var(--soft); }
+details .md { margin-top: .5rem; padding-left: .9rem; border-left: 3px solid var(--c, var(--line)); }
+.md > :last-child { margin-bottom: 0; }
+.md ul, .md ol { margin: 0 0 .7rem; padding-left: 1.4rem; }
+.md h3 { font-size: 1rem; margin: .9rem 0 .3rem; }
+.md pre { background: var(--ground); padding: .7rem .9rem; border-radius: 6px; overflow-x: auto; }
+.md :not(pre) > code { background: var(--ground); padding: .08em .35em; border-radius: 4px; }
+.error { color: var(--bad); }
+
+#turns { overflow-y: auto; max-height: 72%; flex: none; }
+.turn { color-scheme: light; background: var(--you); color: var(--on-you); margin: 0 .7rem .7rem; padding: 1rem 1.1rem; border-radius: 10px; --ground: #ffe79a; --sheet: #fff6d6; --line: #b99516; --ink: #1d2247; --soft: #4b4620; --lead: #1d2247; }
+.turn h2 { font-size: 1.25rem; }
+.turn fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
+.turn legend { font-weight: 700; padding: 0; margin-bottom: .6rem; overflow-wrap: anywhere; }
+.turn legend .md > :not(:last-child) { font-weight: 400; }
+.turn label { display: flex; gap: .65rem; align-items: baseline; padding: .5rem .7rem; margin-bottom: .35rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--sheet); cursor: pointer; }
+.turn label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.turn label b { display: block; font-weight: 600; }
+.turn label input { flex: none; accent-color: var(--ink); }
+.turn label input[type=text] { flex: 1; min-width: 0; }
+.turn .send { position: sticky; bottom: 0; background: var(--you); padding: .7rem 0; margin-bottom: -.7rem; }
+.turn button.main { color: #fff6d6; }
+.cmd { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); padding: .5rem .7rem; border-radius: 6px; margin-bottom: .4rem; max-height: 11rem; overflow-y: auto; }
+
+#say { display: flex; gap: .6rem; padding: .7rem; border-top: 1.5px solid var(--line); align-items: end; }
+#say textarea { min-height: 2.9rem; flex: 1; }
+#changes { min-width: 0; overflow-y: auto; }
+#changes summary { display: flex; gap: .7rem; align-items: baseline; padding: .5rem 0; color: var(--ink); overflow-wrap: anywhere; }
+#changes summary span:first-child { flex: 1; font-weight: 600; }
+#changes details { border-top: 1.5px solid var(--line); }
+.plus { color: var(--coder); } .minus { color: var(--bad); }
+.diff { margin: 0 0 .8rem; overflow: auto; max-height: 26rem; background: var(--sheet); border-radius: 6px; padding: .5rem 0; line-height: 1.45; }
+.diff span { display: block; padding: 0 .8rem; white-space: pre; min-width: max-content; }
+.diff .a { background: var(--add); } .diff .d { background: var(--del); } .diff .h { color: var(--soft); }
+
+dialog { border: 0; border-radius: 14px; background: var(--ground); color: var(--ink); padding: 1.5rem; width: min(40rem, 94vw); max-height: 86vh; }
+dialog::backdrop { background: rgb(18 21 45 / .5); }
+.member { display: grid; grid-template-columns: 1fr minmax(0, 16rem); gap: .3rem 1rem; padding: .7rem 0; border-top: 1.5px solid var(--line); align-items: center; }
+.member p { margin: 0; font-size: .9rem; }
+.member select { width: 100%; padding: .45rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--sheet); }
+/* On a computer the task fills the window, so your question and its buttons are always in view. */
+@media (min-width: 821px) {
+  body:has(#work) { height: 100vh; display: flex; flex-direction: column; }
+  body:has(#work) main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #work { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  #talk { min-height: 0; }
+}
+@media (max-width: 820px) {
+  #work { grid-template-columns: minmax(0, 1fr); }
+  .lane { grid-template-columns: 5.6rem 1fr; }
+  .member { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <strong>AI Team</strong>
+  <div class="where"><button id="folder" hidden title="Choose another folder"></button></div>
+  <button id="new" hidden>New task</button>
+  <button id="team" hidden>Team</button>
+</header>
+<div id="alert" role="alert" hidden><span></span><button class="plain">Close</button></div>
+<main id="view"></main>
+
+<dialog id="browse" aria-labelledby="browse-title">
+  <h2 id="browse-title">Browse folders</h2>
+  <div class="row"><button id="up">Up one folder</button><span id="at" class="soft"></span></div>
+  <ul class="list" id="dirs" style="margin:.8rem 0;max-height:46vh;overflow:auto"></ul>
+  <div class="row"><button class="main" id="use">Use this folder</button><button class="shut">Cancel</button></div>
+</dialog>
+<dialog id="members" aria-labelledby="members-title">
+  <h2 id="members-title">Your team</h2>
+  <p class="soft" id="team-note"></p>
+  <div id="roster"></div>
+  <div class="row" style="margin-top:1rem"><button class="main shut">Done</button></div>
+</dialog>
+
+<!-- "AI Team.command" fills this in when it hands the page over. The file on disk never holds a key. -->
+<script id="link" type="application/json">null</script>
+<script>
+"use strict";
+/* ---------- connection ---------- */
+const link = JSON.parse(document.getElementById("link").textContent) || {};
+document.getElementById("link").remove();
+const key = link.key || "", server = `http://127.0.0.1:${new URL(link.url || "http://127.0.0.1:49374").port}`;
+
+const $ = id => document.getElementById(id);
+const view = $("view");
+const state = { folder: "", task: "", agents: [], models: [], home: "", running: false, timer: 0, tick: 0 };
+
+// Everything shown goes through here as plain text, never as HTML.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style" || k.includes("-") || k === "for" || k === "role") el.setAttribute(k, v);
+    else el[k === "class" ? "className" : k] = v;
+  }
+  el.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
+  return el;
+}
+
+const auth = () => ({ Authorization: "Basic " + btoa("opencode:" + key) });
+async function api(method, path, { query, body, dir } = {}) {
+  const q = new URLSearchParams(query);
+  if (dir) q.set("location[directory]", dir);
+  let r;
+  try {
+    r = await fetch(`${server}/api${path}${q.size ? "?" + q : ""}`, {
+      method, headers: { ...auth(), ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body && JSON.stringify(body),
+    });
+  } catch { throw new Error("OpenCode is not answering. Double-click “AI Team” to start it again."); }
+  if (r.status === 401) throw new Error("The key is no longer valid. Close this page and double-click “AI Team”.");
+  const text = await r.text();
+  let data; try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!r.ok) throw new Error(data?.message || data?.data?.message || `OpenCode refused this (${r.status}).`);
+  return data && !Array.isArray(data) && "data" in data ? data.data : data;
+}
+function alertUser(message) { $("alert").hidden = !message; $("alert").firstElementChild.textContent = message || ""; }
+$("alert").lastElementChild.onclick = () => alertUser("");
+// Runs an action, blocks double clicks, and shows any problem.
+const act = (fn) => async e => {
+  const b = e?.currentTarget; if (b) b.disabled = true;
+  try { alertUser(""); await fn(e); } catch (x) { alertUser(x.message); }
+  finally { if (b?.isConnected) b.disabled = false; }
+};
+
+/* ---------- words ---------- */
+const ROLES = {
+  lead: { name: "Lead", c: "--lead", job: "Asks you questions, plans, and hands out the work." },
+  coder: { name: "Coder", c: "--coder", job: "Writes and fixes the code." },
+  "coder-backup": { name: "Backup coder", c: "--coder", job: "Steps in when the coder is not available." },
+  "reviewer-backup": { name: "Backup reviewer", c: "--reviewer", job: "Steps in when Gemini is not available." },
+  helper: { name: "Helper", c: "--helper", job: "Finds files and writes documentation." },
+};
+const LANES = [["Lead", "--lead", ["lead"]], ["Coder", "--coder", ["coder", "coder-backup"]],
+  ["Reviewer", "--reviewer", ["gemini", "reviewer-backup"]], ["Helper", "--helper", ["helper"]]];
+const role = id => ROLES[id] || { name: id ? id[0].toUpperCase() + id.slice(1) : "Agent", c: "--soft" };
+const base = p => p.replace(/\/+$/, "").split("/").pop() || p;
+const isReview = t => t.name === "shell" && /gemini-review\b/.test(t.state?.input?.command || "");
+const cut = (s, n) => (s = String(s ?? "").replace(/\s+/g, " ").trim()).length > n ? s.slice(0, n - 1) + "…" : s;
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} h ago`;
+  return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+function step(t, now) {
+  const i = t.state?.input || {}, file = base(i.path || i.filePath || "");
+  if (isReview(t)) return now ? "waiting for Gemini’s review" : "Asked Gemini for a review";
+  const words = {
+    read: ["reading", "Read", file || "a file"], write: ["writing", "Wrote", file || "a file"], edit: ["changing", "Changed", file || "a file"], patch: ["changing files", "Changed files", ""],
+    shell: ["running", "Ran", cut(i.command, 90) || "a command"], glob: ["looking for files", "Looked for files", i.pattern], grep: ["searching for", "Searched for", i.pattern],
+    question: ["waiting for your answer", "Asked you", ""], subagent: ["handing over to the", "Handed over to the", role(i.agent).name.toLowerCase()],
+    webfetch: ["reading a web page", "Read a web page", ""], websearch: ["searching the web for", "Searched the web for", i.query],
+  }[t.name] || ["using " + t.name, "Used " + t.name, ""];
+  return cut(`${words[now ? 0 : 1]} ${words[2] || ""}`, 120);
+}
+
+/* ---------- small Markdown reader: builds elements, never HTML ---------- */
+function inline(text) {
+  const out = [], re = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\([^)\s]*\)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    out.push(text.slice(last, m.index));
+    out.push(m[1] ? h("code", {}, m[1]) : m[2] ? h("strong", {}, ...inline(m[2])) : m[3]);
+    last = re.lastIndex;
+  }
+  return [...out, text.slice(last)];
+}
+function md(text) {
+  const box = h("div", { class: "md" }), lines = String(text).split("\n");
+  let para = [], list = null;
+  const flush = () => { if (para.length) box.append(h("p", {}, inline(para.join(" ")))); para = []; };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]; let m;
+    if (/^\s*```/.test(l)) {
+      flush(); list = null; const code = [];
+      while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
+      box.append(h("pre", {}, code.join("\n")));
+    } else if ((m = l.match(/^#{1,6}\s+(.*)/))) { flush(); list = null; box.append(h("h3", {}, inline(m[1]))); }
+    else if ((m = l.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/))) {
+      flush(); const tag = m[1] ? "UL" : "OL";
+      if (list?.tagName !== tag) box.append(list = h(tag));
+      list.append(h("li", {}, inline(m[2])));
+    } else if (!l.trim()) { flush(); if (!/^\s*([-*•]|\d+[.)])\s/.test(lines[i + 1] || "")) list = null; }
+    else if (list && /^\s+/.test(l)) list.lastChild.append(" ", ...inline(l.trim()));
+    else { list = null; para.push(l.trim()); }
+  }
+  flush();
+  return box;
+}
+
+/* ---------- screens ---------- */
+function leave() { clearTimeout(state.timer); state.task = ""; state.running = state.waiting = false; document.title = "AI Team"; }
+function top_(folder) {
+  $("folder").hidden = $("new").hidden = $("team").hidden = !folder;
+  $("folder").textContent = folder ? base(folder) : ""; $("folder").title = folder ? `${folder}\nChoose another folder` : "";
+}
+
+function showConnect(message) {
+  leave(); top_("");
+  view.replaceChildren(h("div", { class: "narrow" },
+    h("h1", {}, "Open this with “AI Team”"),
+    h("p", {}, message || "This page needs a key from OpenCode. Close it, then double-click “AI Team” in the same folder. It starts OpenCode and opens this page with the key."),
+    h("p", { class: "soft" }, "The key is never saved, so do the same after you reload or close the page.")));
+}
+
+async function showFolders() {
+  leave(); top_(""); state.folder = "";
+  const all = await api("GET", "/project");
+  const known = all.map(p => ({ path: p.canonical, at: p.time.active }))
+    .filter(p => p.path !== "/" && p.path !== state.home && !/\/\.|^\/(private\/)?(tmp|var)\//.test(p.path)).sort((a, b) => b.at - a.at);
+  view.replaceChildren(h("div", { class: "narrow" },
+    h("h1", {}, "Which folder should the team work in?"),
+    h("p", {}, "The team can read and change files in the folder you choose."),
+    h("div", { class: "row", style: "margin:1.2rem 0" }, h("button", { class: "main", onclick: act(() => browse(state.home)) }, "Browse folders")),
+    known.length ? h("h2", {}, "Recent") : null,
+    h("ul", { class: "list" }, known.map(p => h("li", {}, h("button", { onclick: act(() => showFolder(p.path)) },
+      h("span", {}, base(p.path)), h("span", { class: "path" }, p.path.replace(state.home, "~"))))))));
+}
+
+let at = "";
+async function browse(dir) {
+  const items = await api("GET", "/fs/list", { dir });
+  at = dir; $("at").textContent = dir; $("up").disabled = dir === "/";
+  const names = items.filter(i => i.type === "directory").map(i => i.path.replace(/\/$/, "")).filter(n => !n.startsWith(".")).sort((a, b) => a.localeCompare(b));
+  $("dirs").replaceChildren(...(names.length ? names.map(n => h("li", {}, h("button", { onclick: act(() => browse(`${dir === "/" ? "" : dir}/${n}`)) }, n)))
+    : [h("li", { style: "padding:.7rem .4rem" }, "There are no folders inside this one.")]));
+  $("dirs").scrollTop = 0;
+  if (!$("browse").open) $("browse").showModal();
+}
+$("up").onclick = act(() => browse(at.replace(/\/[^/]*$/, "") || "/"));
+$("use").onclick = act(async () => { await showFolder(at); $("browse").close(); });
+document.querySelectorAll(".shut").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+async function loadTeam() {
+  // OpenCode needs a moment the first time it opens a folder.
+  for (let i = 0; i < 12; i++) {
+    state.agents = await api("GET", "/agent", { dir: state.folder });
+    // A saved model alone makes a "lead" without instructions or safety rules. Only the real one counts.
+    if (state.agents.some(a => a.id === "lead" && a.system)) return true;
+    await new Promise(r => setTimeout(r, 400));
+  }
+  return false;
+}
+
+async function showFolder(dir) {
+  leave(); state.folder = dir; top_(dir);
+  view.replaceChildren(h("div", { class: "narrow" }, h("p", { class: "soft" }, "Opening the folder…")));
+  const [ready, tasks, active] = await Promise.all([loadTeam(),
+    api("GET", "/session", { query: { directory: dir, parentID: "null", limit: 40, order: "desc" } }), api("GET", "/session/active")]);
+  if (state.folder !== dir || state.task) return;
+  if (!ready) alertUser("The AI team is not set up for this folder. Run setup.sh, then open the folder again.");
+  const box = h("textarea", { id: "task", rows: 4, placeholder: "For example: add a dark mode button to the home page" });
+  const start = h("button", { class: "main", disabled: !ready, onclick: act(async () => {
+    const text = box.value.trim(); if (!text) { box.focus(); return; }
+    const lead = state.agents.find(a => a.id === "lead");
+    const s = await api("POST", "/session", { body: { agent: "lead", ...(lead.model ? { model: lead.model } : {}), location: { directory: dir } } });
+    await api("POST", `/session/${s.id}/prompt`, { body: { text } });
+    await showTask(s.id);
+  }) }, "Start");
+  box.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) start.click(); });
+  const how = s => active[s.id] ? "Working now" : { succeeded: "Finished", failed: "Failed", interrupted: "Stopped" }[s.outcome] || "";
+  view.replaceChildren(h("div", { class: "narrow" },
+    h("h1", {}, h("label", { for: "task" }, "What should the team do?")),
+    h("p", {}, "The lead asks you a few questions and shows a plan before any code is written."),
+    box, h("div", { class: "row", style: "margin:.7rem 0 2.4rem" }, start),
+    tasks.length ? h("h2", {}, "Earlier tasks") : null,
+    h("ul", { class: "list" }, tasks.map(s => h("li", {}, h("button", { onclick: act(() => showTask(s.id)) },
+      h("span", {}, s.title || "Untitled task"), h("small", {}, [how(s), ago(s.time.updated)].filter(Boolean).join(", "))))))));
+  box.focus();
+}
+
+async function showTask(id) {
+  leave(); state.task = id;
+  const say = h("textarea", { rows: 1, "aria-label": "Message to the lead", placeholder: "Write to the lead" });
+  const send = h("button", { class: "main", onclick: act(async () => {
+    const text = say.value.trim(); if (!text) { say.focus(); return; }
+    await api("POST", `/session/${id}/prompt`, { body: { text } }); say.value = ""; refresh(0);
+  }) }, "Send");
+  say.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } });
+  const stop = h("button", { id: "stop", hidden: true, onclick: act(async () => {
+    for (const s of state.crew || []) await api("POST", `/session/${s.id}/interrupt`).catch(() => {});
+    refresh(0);
+  }) }, "Stop");
+  view.replaceChildren(
+    h("section", { id: "relay", "aria-label": "Who is working" }, h("div", { id: "lanes" }), h("div", { id: "status" }, h("p", { id: "doing", "aria-live": "polite" }), stop)),
+    h("div", { id: "work" },
+      h("section", { id: "talk", "aria-label": "Conversation" }, h("div", { id: "feed" }), h("div", { id: "turns" }), h("div", { id: "say" }, say, send)),
+      h("section", { id: "changes", "aria-label": "Changes" }, h("h2", {}, "Changes"), h("div", { id: "files" }))));
+  await load(true);
+}
+
+/* ---------- live task ---------- */
+function refresh(wait = 500) {
+  if (!state.task) return;
+  clearTimeout(state.timer);
+  state.timer = setTimeout(() => load().catch(e => { alertUser(e.message); refresh(5000); }), wait);
+}
+
+// Reuses what is already on screen, so open details and half-typed answers survive an update.
+function sync(box, items) {
+  const old = new Map([...box.children].map(n => [n.dataset.key, n]));
+  items.forEach((it, i) => {
+    let n = old.get(it.key);
+    if (!n || n.dataset.sig !== it.sig) {
+      const open = n?.tagName === "DETAILS" && n.open, fresh = it.make();
+      fresh.dataset.key = it.key; fresh.dataset.sig = it.sig; if (open) fresh.open = true;
+      if (n) n.replaceWith(fresh); n = fresh;
+    }
+    old.delete(it.key);
+    if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null);
+  });
+  old.forEach(n => n.remove());
+}
+
+async function load(first) {
+  const id = state.task, mine = ++state.tick;
+  const [lead, kids, active] = await Promise.all([api("GET", `/session/${id}`),
+    api("GET", "/session", { query: { parentID: id, limit: 50, order: "asc" } }), api("GET", "/session/active")]);
+  const crew = [lead, ...kids];
+  const parts = await Promise.all(crew.map(async s => {
+    const [msgs, forms, asks] = await Promise.all([
+      api("GET", `/session/${s.id}/message`, { query: { limit: 200, order: "desc" } }),
+      api("GET", `/session/${s.id}/form`), api("GET", `/session/${s.id}/permission`)]);
+    return { s, msgs: msgs.reverse(), forms, asks, live: !!active[s.id] };
+  }));
+  if (state.task !== id || state.tick !== mine) return;
+  state.crew = crew; state.running = parts.some(p => p.live);
+  const waiting = parts.some(p => p.forms.length || p.asks.length);
+  $("stop").hidden = !state.running;
+  $("say").hidden = waiting;   // answer the question first; "write your own" covers the rest
+  document.title = waiting ? "● Your turn · AI Team" : state.running ? "Working · AI Team" : `${lead.title || "Task"} · AI Team`;
+  drawRelay(parts, waiting);
+  const feed = $("feed"), low = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+  sync(feed, feedItems(parts));
+  sync($("turns"), turnItems(parts));
+  if (first || low) feed.scrollTop = feed.scrollHeight;
+  // On a phone the page scrolls, so bring a new question into view.
+  if (waiting && !state.waiting) $("turns").firstElementChild?.scrollIntoView({ block: "nearest" });
+  state.waiting = waiting;
+  await drawChanges(lead);
+  // Live events do most of the work; this is the safety net.
+  refresh(state.running ? 4000 : 20000);
+}
+
+function drawRelay(parts, waiting) {
+  const now = Date.now(), you = [];
+  let doing = "", segs = [];
+  for (const p of parts) {
+    const who = p.s.agent;
+    for (const m of p.msgs) {
+      if (m.type !== "assistant") continue;
+      const running = p.live && !m.time.completed, end = m.time.completed || (running ? now : m.time.streamed || m.time.created);
+      let from = m.time.created;
+      for (const t of m.content || []) {
+        if (t.type !== "tool" || !t.time) continue;
+        const a = t.time.ran || t.time.created, b = t.time.completed || (running ? now : a);
+        if (t.name !== "question" && !isReview(t)) continue;
+        segs.push([who, from, a, false]);
+        if (t.name === "question") you.push([a, b, running && !t.time.completed]); else segs.push(["gemini", a, b, running && !t.time.completed]);
+        from = b;
+      }
+      if (end > from) segs.push([who, from, end, running]);
+      if (running) {
+        const t = (m.content || []).filter(c => c.type === "tool" && ["running", "pending", "streaming"].includes(c.state?.status)).pop();
+        const name = t && isReview(t) ? "Gemini" : role(who).name;
+        doing = `${name} is ${t ? (isReview(t) ? "reviewing the code" : step(t, true)) : "thinking"}.`;
+      }
+    }
+  }
+  if (waiting && !you.some(y => y[2])) you.push([now - 1, now, true]);
+  // Short pauses between steps belong to the same stretch of work.
+  const last = new Map();
+  segs.sort((a, b) => a[1] - b[1]).forEach(s => {
+    const p = last.get(s[0]);
+    if (p && s[1] - p[2] < 2500) { p[2] = Math.max(p[2], s[2]); p[3] ||= s[3]; s.gone = true; } else last.set(s[0], s);
+  });
+  segs = segs.filter(s => !s.gone);
+  // Long waits are squeezed, so the strip shows work and not your coffee break.
+  const times = [...new Set([...segs.flatMap(s => [s[1], s[2]]), ...you.flatMap(y => [y[0], y[1]])])].sort((a, b) => a - b), place = new Map();
+  let x = 0;
+  times.forEach((t, i) => {
+    if (i) { const a = times[i - 1], busy = segs.some(s => s[1] <= a && s[2] >= t); x += busy ? t - a : Math.min(t - a, 6000); }
+    place.set(t, x);
+  });
+  const full = x || 1, bar = (a, b, live) => h("i", { class: live ? "live" : "", style: `left:${Math.min(place.get(a) / full * 100, 98.5)}%;width:${(place.get(b) - place.get(a)) / full * 100}%` });
+  const lane = (name, c, bars, cls = "") => h("div", { class: "lane " + cls, style: c ? `--c:var(${c})` : null }, h("span", { class: "who" }, name), h("div", { class: "track" }, bars));
+  $("lanes").replaceChildren(
+    ...LANES.map(([name, c, ids]) => lane(name, c, segs.filter(s => ids.includes(s[0])).map(s => bar(s[1], s[2], s[3])))),
+    lane("You", "", you.map(y => bar(...y)), "you"));
+  $("doing").textContent = waiting ? "It is your turn. The team is waiting for your answer below." : state.running ? doing || "The team is working." :
+    { failed: "This task stopped because of an error.", interrupted: "You stopped this task. Write to the lead to continue." }[parts[0].s.outcome] || "The team is ready for your next message.";
+}
+
+function feedItems(parts) {
+  const names = new Map(parts.map(p => [p.s.id, p.s.agent])), out = [];
+  const say = (k, who, text) => out.push({ key: k, sig: text, make: () => h("div", { style: `--c:var(${role(who).c})` }, h("span", { class: "name" }, role(who).name), md(text)) });
+  let steps = null;
+  for (const m of parts[0].msgs) {
+    if (m.type === "user") { steps = null; out.push({ key: m.id, sig: m.text, make: () => h("div", { class: "mine" }, m.text) }); }
+    else if (m.type === "synthetic") {
+      const r = m.text.match(/<background-result[^>]*sessionID="(\w+)"[^>]*>([\s\S]*?)(<\/background-result>|$)/);
+      if (!r) continue;
+      steps = null; const who = role(names.get(r[1])), body = r[2].trim();
+      out.push({ key: m.id, sig: body, make: () => h("details", { style: `--c:var(${who.c})` }, h("summary", {}, h("span", { class: "name" }, who.name), " reported back"), md(body)) });
+    } else if (m.type === "assistant") {
+      (m.content || []).forEach((c, i) => {
+        const k = m.id + ":" + i;
+        if (c.type === "text" && c.text.trim()) { steps = null; say(k, m.agent, c.text); }
+        if (c.type !== "tool") return;
+        if (c.name === "question") {
+          const got = c.state.metadata?.answers;
+          if (got) { steps = null; out.push({ key: k, sig: JSON.stringify(got), make: () => h("div", { class: "mine" }, (c.state.input.questions || []).map((q, n) =>
+            h("div", {}, h("div", { class: "asked" }, md(q.question || "")), (got[n] || []).join(", ") || "No answer"))) }); }
+          return;
+        }
+        if (!steps) { steps = { key: "s" + k, lines: [] }; const s = steps;
+          out.push({ key: s.key, get sig() { return s.lines.join("\n"); }, make: () => s.lines.length === 1 ? h("p", { class: "soft" }, s.lines[0]) : h("details", {}, h("summary", {}, `${s.lines.length} steps`), h("ul", {}, s.lines.map(l => h("li", {}, l)))) }); }
+        steps.lines.push(step(c, false) + (c.state?.status === "error" ? " (did not work)" : ""));
+      });
+      if (m.error) { steps = null; const t = m.error.type === "aborted" ? "Stopped here." : m.error.message || "Something went wrong."; out.push({ key: m.id + "e", sig: t, make: () => h("p", { class: "error" }, t) }); }
+    }
+  }
+  return out;
+}
+
+/* ---------- your turn ---------- */
+function turnItems(parts) {
+  return parts.flatMap(p => [
+    ...p.forms.map(f => ({ key: f.id, sig: f.id, make: () => questionCard(p.s, f) })),
+    ...p.asks.map(a => ({ key: a.id, sig: a.id, make: () => permissionCard(p.s, a) }))]);
+}
+
+function questionCard(s, f) {
+  const answer = {}, send = h("button", { class: "main", disabled: true }, "Send answers");
+  const fields = f.fields.filter(q => !q.hidden), boxes = [];
+  const shown = q => (q.when || []).every(w => (answer[w.key] === w.value) === (w.op === "eq"));
+  const filled = v => v !== undefined && v !== "" && !(Array.isArray(v) && !v.length) && !Number.isNaN(v);
+  const check = () => { boxes.forEach(([q, el]) => el.hidden = !shown(q)); send.disabled = !fields.every(q => !shown(q) || q.required === false || filled(answer[q.key])); };
+  for (const q of fields) {
+    const many = q.type === "multiselect", group = f.id + q.key, picks = [], el = h("fieldset", {}, h("legend", {}, md(q.description || q.title || "Question")));
+    const opts = q.options || (q.type === "boolean" ? [{ label: "Yes", value: true }, { label: "No", value: false }] : []);
+    const other = h("input", { type: "text", placeholder: opts.length ? "Write your own answer" : q.placeholder || "", "aria-label": "Your own answer" });
+    const read = () => {
+      const own = other.value.trim(), on = picks.filter(x => x.input.checked && x.value !== undefined).map(x => x.value), mineOn = !opts.length || picks.some(x => x.input.checked && x.value === undefined);
+      if (many) answer[q.key] = [...on, ...(mineOn && own ? [own] : [])];
+      else answer[q.key] = on.length ? on[0] : mineOn && own ? (q.type === "number" || q.type === "integer" ? Number(own) : own) : undefined;
+      check();
+    };
+    const pick = (value, ...text) => { const input = h("input", { type: many ? "checkbox" : "radio", name: group, onchange: read }); picks.push({ input, value }); return h("label", {}, input, ...text); };
+    opts.forEach(o => el.append(pick(o.value ?? o.label, h("span", {}, h("b", {}, o.label), o.description !== o.label ? o.description : ""))));
+    if (!opts.length) el.append(other);
+    else if (q.custom) { el.append(pick(undefined, other)); other.onfocus = () => { picks[picks.length - 1].input.checked = true; read(); }; }
+    other.oninput = other.onfocus || read;   // typing chooses your own answer
+    boxes.push([q, el]);
+  }
+  send.onclick = act(async () => {
+    const out = Object.fromEntries(fields.filter(q => shown(q) && filled(answer[q.key])).map(q => [q.key, answer[q.key]]));
+    await api("POST", `/session/${s.id}/form/${f.id}/reply`, { body: { answer: out } }); refresh(0);
+  });
+  const skip = h("button", { class: "plain", onclick: act(async () => { await api("DELETE", `/session/${s.id}/form/${f.id}`); refresh(0); }) }, "Skip");
+  check();
+  return h("section", { class: "turn", "aria-label": "Your turn" }, h("h2", {}, fields.length > 1 ? "The lead has some questions" : "The lead has a question"), boxes.map(b => b[1]), h("div", { class: "row send" }, send, skip));
+}
+
+function permissionCard(s, a) {
+  const who = role(s.agent).name.toLowerCase(), what = { shell: "run a command", external_directory: "use a folder outside this project", edit: "change a file", read: "open a protected file", webfetch: "open a web page" }[a.action] || `use “${a.action}”`;
+  const why = h("input", { type: "text", placeholder: "Say why, or what to do instead (optional)", "aria-label": "Reason" });
+  const reply = decision => act(async () => {
+    await api("POST", `/session/${s.id}/permission/${a.id}/reply`, { body: { decision, ...(decision === "reject" && why.value.trim() ? { message: why.value.trim() } : {}) } }); refresh(0);
+  });
+  const saves = [...new Set(a.save || [])];
+  return h("section", { class: "turn", "aria-label": "Your turn" },
+    h("h2", {}, `The ${who} wants to ${what}`), a.message ? h("p", {}, a.message) : null,
+    a.resources.map(r => h("span", { class: "cmd" }, r)),
+    saves.length ? h("p", { class: "soft" }, `“Always allow here” covers, in this project: ${saves.join(", ")}`) : null, why,
+    h("div", { class: "row send" }, h("button", { class: "main", onclick: reply("once") }, "Allow once"),
+      saves.length ? h("button", { onclick: reply("always") }, "Always allow here") : null, h("button", { onclick: reply("reject") }, "No")));
+}
+
+/* ---------- changes ---------- */
+async function drawChanges(lead) {
+  const dir = lead.location.directory;
+  let files = [];
+  // Everything on this branch, or unsaved work when there is no main branch to compare with.
+  for (const mode of ["branch", "working"]) {
+    files = await api("GET", "/vcs/diff", { dir, query: { mode } }).catch(() => []);
+    if (files.length) break;
+  }
+  if (state.task !== lead.id || !$("files")) return;
+  const items = files.map(f => ({ key: f.file, sig: f.patch.length + ":" + f.additions + ":" + f.deletions + f.patch.slice(-80), make: () => h("details", {},
+    h("summary", {}, h("span", {}, f.file), h("span", { class: "soft" }, { added: "New", deleted: "Deleted", modified: "Changed" }[f.status] || ""), f.additions ? h("span", { class: "plus" }, "+" + f.additions) : null, f.deletions ? h("span", { class: "minus" }, "−" + f.deletions) : null),
+    h("pre", { class: "diff" }, f.patch.split("\n").filter(l => !/^(diff |index |(new|deleted) file mode |--- |\+\+\+ |Index: |={5,})/.test(l)).slice(0, 1500).map(l => h("span", { class: l[0] === "+" ? "a" : l[0] === "-" ? "d" : l[0] === "@" ? "h" : "" }, l || " ")))) }));
+  if (!items.length) items.push({ key: "-", sig: "-", make: () => h("p", { class: "soft" }, "No changes to show. Files appear here when the coder writes them.") });
+  sync($("files"), items);
+}
+
+/* ---------- team ---------- */
+async function showTeam() {
+  const [models, active] = await Promise.all([api("GET", "/model", { dir: state.folder }), api("GET", "/session/active"), loadTeam()]);
+  const busy = Object.keys(active).length > 0, groups = {};
+  const label = { "claude-agent": "Claude, on your plan", openai: "ChatGPT, on your plan", opencode: "Free models" };
+  models.filter(m => m.capabilities?.tools !== false && (!m.type || m.type === "chat")).forEach(m => (groups[m.providerID] ||= []).push(m));
+  $("team-note").textContent = busy ? "A task is running, so the team is locked. Changing a model now would cancel questions that are waiting for you."
+    : "Choose a model for each job. The choice applies to every folder on this computer. Free models may keep what you send them, so avoid them for private work.";
+  $("roster").replaceChildren(...Object.entries(ROLES).filter(([id]) => state.agents.some(a => a.id === id)).flatMap(([id, r]) => {
+    const now = state.agents.find(a => a.id === id).model, value = now ? `${now.providerID}/${now.id}` : "";
+    const sel = h("select", { disabled: busy, "aria-label": `Model for ${r.name}`, onchange: act(async () => {
+      try { await api("PATCH", "/experimental/config", { body: { agents: { [id]: { model: sel.value } } } }); }
+      catch (e) { sel.value = value; throw e; }
+    }) },
+      value && !models.some(m => `${m.providerID}/${m.id}` === value) ? h("option", { value }, `${value} (not available)`) : value ? null : h("option", { value: "" }, "Not chosen"),
+      Object.entries(groups).map(([g, ms]) => h("optgroup", { label: label[g] || g }, ms.map(m => h("option", { value: `${m.providerID}/${m.id}` }, m.name)))));
+    sel.value = value;
+    const row = h("div", { class: "member", style: `--c:var(${r.c})` }, h("div", {}, h("span", { class: "name" }, r.name), h("p", { class: "soft" }, r.job)), sel);
+    if (id !== "coder-backup") return [row];
+    return [row, h("div", { class: "member", style: "--c:var(--reviewer)" }, h("div", {}, h("span", { class: "name" }, "Reviewer"), h("p", { class: "soft" }, "Checks the coder’s work and cannot change files.")), h("span", {}, "Gemini, on your Google plan"))];
+  }));
+  if (!$("members").open) $("members").showModal();
+}
+
+/* ---------- live updates ---------- */
+async function listen() {
+  const types = ["session.created", "session.step.started", "session.step.ended", "session.step.failed", "session.tool.called", "session.tool.success", "session.tool.failed", "session.text.ended",
+    "session.execution.started", "session.execution.succeeded", "session.execution.failed", "session.execution.interrupted", "form.created", "form.replied", "form.cancelled", "permission.asked", "permission.replied"];
+  for (let wait = 1000; ; wait = Math.min(wait * 2, 15000)) {
+    try {
+      const r = await fetch(`${server}/api/event?` + new URLSearchParams(types.map(t => ["types", t])), { headers: auth() });
+      if (!r.ok) throw new Error();
+      const reader = r.body.getReader(); wait = 1000;
+      while (!(await reader.read()).done) if (state.task) refresh(300);
+    } catch { /* try again below; load() tells the user if OpenCode is really gone */ }
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+
+$("folder").onclick = act(showFolders);
+$("new").onclick = act(() => showFolder(state.folder));
+$("team").onclick = act(showTeam);
+
+(async () => {
+  if (!key) return showConnect();
+  try {
+    const r = await fetch(`${server}/api/agent`, { headers: auth() });
+    if (!r.ok) return showConnect("OpenCode did not accept the key. Close this page and double-click “AI Team” again.");
+    state.home = (await r.json()).location.directory.match(/^(\/Users\/[^/]+|\/home\/[^/]+|\/root)/)?.[0] || "/";
+    await showFolders(); listen();
+  } catch { showConnect("OpenCode is not answering. Close this page and double-click “AI Team” to start it."); }
+})();
+</script>
+</body>
+</html>

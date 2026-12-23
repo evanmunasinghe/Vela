@@ -1,0 +1,50 @@
+#!/bin/bash
+# Double-click on a Mac, or run ./"AI Team.command" on Linux.
+# Starts OpenCode if needed, hands the page to your browser once, then exits.
+set -euo pipefail
+me=$0; [ ! -L "$me" ] || me=$(readlink "$me")   # works from the Desktop shortcut too
+cd "$(dirname "$me")"
+export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+stop() { echo; echo "$1"; echo "To fix the setup, run ./setup.sh in this folder."; read -rp "Press Enter to close. " _ || true; exit 1; }
+
+command -v opencode >/dev/null || stop "OpenCode is not installed."
+command -v python3 >/dev/null || stop "Python 3 is not installed."
+why=$(opencode service start 2>&1) || stop "OpenCode did not start: $(grep -m2 '^Error' <<<"$why" || true)"
+
+python3 -I - <<'PY' || stop "The page did not open."
+import http.server, json, os, pathlib, secrets, sys, time, webbrowser
+
+state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "opencode/service.json"
+info = json.loads(state.read_text())
+link = json.dumps({"url": info["url"], "key": info["password"]}).replace("<", "\\u003c")
+page = pathlib.Path("index.html").read_text("utf-8").replace('type="application/json">null<', f'type="application/json">{link}<', 1).encode()
+path, given = "/" + secrets.token_urlsafe(24), []
+
+class Once(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        # The page holds the key, so only the secret one-time link gets it.
+        ok = self.path == path and self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+        self.send_response(200 if ok else 404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        if ok:
+            self.wfile.write(page)
+            given.append(time.monotonic())
+    def log_message(self, *args): pass
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Once)
+server.timeout = 0.5
+webbrowser.open(f"http://127.0.0.1:{server.server_port}{path}")
+end = time.monotonic() + 40
+# Browsers sometimes ask twice, so stay two seconds after the first delivery.
+while time.monotonic() < (given[0] + 2 if given else end):
+    server.handle_request()
+sys.exit(0 if given else 1)
+PY
+
+# Close the Terminal window that the double-click opened.
+if [ "${TERM_PROGRAM:-}" = Apple_Terminal ]; then
+  osascript -e 'tell application "Terminal" to close (every window whose name contains "AI Team.command") saving no' >/dev/null 2>&1 &
+fi

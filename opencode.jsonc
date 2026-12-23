@@ -1,0 +1,45 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // The lead runs every task and hands work to the others. See agents/*.md.
+  // Models are not set here: each computer keeps its own (see README).
+  "default_agent": "lead",
+
+  // Last matching rule wins. Anything not listed below asks you first:
+  // deleting, installing packages, pushing, downloading, sudo, and so on.
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    // OpenCode's own temporary folder, where agents keep test scripts
+    { "action": "external_directory", "resource": "/private/var/folders/*/T/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+    // The team asks before it changes its own rules or instructions.
+    { "action": "edit", "resource": "*opencode.json*", "effect": "ask" },
+    { "action": "edit", "resource": "*agents/*.md", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "pwd", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "cat *", "effect": "allow" },
+    { "action": "shell", "resource": "head *", "effect": "allow" },
+    { "action": "shell", "resource": "tail *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "mkdir *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --show-current", "effect": "allow" },
+    { "action": "shell", "resource": "git switch -c *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "allow" },
+    { "action": "shell", "resource": "git commit *", "effect": "allow" },
+    { "action": "shell", "resource": "npm test *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run *", "effect": "allow" },
+    // Lets agents run their own test scripts. Remove this line to approve each run yourself.
+    { "action": "shell", "resource": "node *", "effect": "allow" },
+    // Keep last: any command that mentions a secrets file asks first.
+    { "action": "shell", "resource": "*.env*", "effect": "ask" }
+  ]
+}
