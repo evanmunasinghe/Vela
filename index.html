@@ -3892,7 +3892,7 @@
             "div",
             { class: "doc" },
             head,
-            md(text.slice(0, 400000).replace(/<!--[\s\S]*?-->/g, ""), 1),
+            md(text.slice(0, 400000).replace(/<!-{2}[\s\S]*?-{2}>/g, ""), 1),
           ),
         );
         scrollTo(0, 0);
