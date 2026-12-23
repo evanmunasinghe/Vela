@@ -18,21 +18,21 @@ The name comes from Velusumana, one of the ten great warriors of King Dutugemunu
 
 **Easy: let an AI agent do it.** Give this text to an agent that can run commands on your computer, such as Claude Code:
 
-> Download `<this repo>` to `~/vela` with git clone. Then read `docs/SETUP-AGENT.md` in that folder and follow it step by step. Ask me before you install anything, and never ask me for a password, a key or a token.
+> Download https://github.com/evanmunasinghe/Vela.git to `~/vela` with git clone. Then read `docs/SETUP-AGENT.md` in that folder and follow it step by step. Ask me before you install anything, and never ask me for a password, a key or a token.
 
 **Or do it yourself**, with the lines below. `index.html` shows the same steps with more help. You can open it in your browser before anything is installed, and later you find it on the page under **Guide**.
 
 **For every project on this computer:**
 
 ```bash
-git clone <this repo> vela
+git clone https://github.com/evanmunasinghe/Vela.git vela
 ./vela/setup.sh
 ```
 
 **For one project only**, run this inside the project:
 
 ```bash
-git clone <this repo> .opencode
+git clone https://github.com/evanmunasinghe/Vela.git .opencode
 .opencode/setup.sh
 ```
 
@@ -117,3 +117,7 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 ## Files
 
 `index.html` is the page, `Vela.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
+
+## Licence
+
+Vela is free to use, change and share under the [MIT licence](LICENSE). The ponytail skill is by DietrichGebert, also under MIT, see [LICENSE-ponytail](LICENSE-ponytail).
