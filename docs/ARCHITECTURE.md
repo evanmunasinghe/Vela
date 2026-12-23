@@ -28,7 +28,9 @@ AI Team lets one person run several AI models as a team on their own computer. O
 4. The `/` menu gets its commands and skills from OpenCode each time it opens. What the terminal does by itself, such as `/undo` or `/rename`, is written again in the page (`ACTIONS`) with OpenCode's API.
 5. API keys go from the Team screen to OpenCode, which saves them (`/integration/{id}/connect/key`). The page then asks the cheapest model for one word, and removes the key again when the service refuses it.
 6. Limits come from three places: the plans' own programs, `bin/key-limits` for OpenRouter, and the error that OpenCode saves in a task when a model has reached its limit (`provider.free-limit` and similar, with the waiting time). Other services do not tell their limits, so the page links to theirs.
-7. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
+7. **Run** starts the project as an OpenCode shell without a time limit (`POST /shell`), marked with `metadata.aiTeam`. So the page finds it again after a reload. It ends with **Stop it**, or when OpenCode stops. A start command that the person typed is in `~/.config/ai-team.runs.json`, by folder.
+8. The Git buttons run `git` in the project folder, through `run()`. The state comes from one command (`LOOK`) and from OpenCode's list of changed files. The page reads it again after each button, when you come back to the window, and about every 10 seconds while a task runs. GitHub itself is only reached through Git, with the sign-in of this computer.
+9. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
 
 ## Where settings are
 
@@ -49,6 +51,10 @@ AI Team lets one person run several AI models as a team on their own computer. O
 - **No invented limits.** OpenCode does not publish the limits of its free models and does not tell how much is left. The page shows the use, and the time when a reached limit ends.
 - **An OpenAI key is not the ChatGPT plan.** Both have the name `openai` in OpenCode. The page and `setup.sh` look at the kind of connection, and the page does not allow both, so the team never spends money by mistake.
 - **The code map is not in Git.** `project-map` can make it again in seconds, so it adds `graphify-out/` to `.git/info/exclude`. If a project already has its own map in Git, the team uses a private copy in `.git/ai-team-map`.
+- **The page asks Git, not GitHub's API.** So it needs no GitHub sign-in or token of its own, and it works with every Git project. What only GitHub can do, such as a pull request, opens on GitHub.
+- **A commit takes exactly the files with a tick.** The command names each one, so a file that appears later, or that was already added, stays out. Files that often hold passwords (`SECRET`) start without a tick.
+- **The Git buttons never leave a half merge.** When both sides changed the same lines, the page takes the merge back and says so. It has no button that throws away changes, because that cannot be undone.
+- **No other branch while the team works.** Switching, merging, pulling and undoing wait until no task runs in the folder. A commit is possible while the lead waits for an answer, because its first question is often about changes that are not committed.
 - **The team is locked while a task runs.** A change of settings reloads OpenCode, which cancels questions that wait for an answer.
 
 ## Rules that must not be broken
@@ -56,7 +62,8 @@ AI Team lets one person run several AI models as a team on their own computer. O
 - No keys, passwords or personal details in this repo.
 - Text from models, files and the web goes on the page as plain text, never as HTML.
 - The page never reads saved keys. Only `bin/key-limits` does, and it sends the key to OpenRouter alone.
-- `run()` in the page runs fixed commands only. Never put other text into them.
+- `run()` in the page runs fixed commands. The only other text in them is what the person typed or chose, and names of files and branches, and it always goes through `word()`, which makes it one harmless word. The start command of a project is the exception: it is a command, so the page shows it before it runs.
+- An address from a program's output becomes a link only when it is on this computer.
 - Keep the last line of the permissions in `opencode.jsonc` last. It makes commands with secrets files ask first.
 
 ## Check a change

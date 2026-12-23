@@ -42,7 +42,17 @@ Setup asks before it installs anything, moves old settings with the same name to
 2. Choose a folder and write what you want.
 3. Answer the yellow cards. Deleting, installing, downloading and pushing ask you first.
 
-Finished code is on its own Git branch. The team never merges or pushes unless you ask.
+Finished code is on its own Git branch. The team never merges or pushes unless you ask. The buttons for that are at the top of the Work page.
+
+## Run it, and Git
+
+- **Run** starts your project on this computer. The page finds the command, for example `npm run dev`, and shows it next to the button. Click the command to choose another one or type your own. When the project tells its address, you get a button that opens it. If it stops with an error, one click puts the error into the text box for the team.
+- **Branch:** the menu shows the branch you are on. Choose another one to switch, or make a new one.
+- **Commit** shows every changed file. Tick what you want to keep, say what you changed, and commit. Files that may hold passwords start without a tick.
+- **Publish, Push or Pull:** the button next to it shows the one that is needed now.
+- **More:** merge a branch into the main one, make a pull request, undo the last commit, see the last commits, or connect a project to GitHub.
+
+GitHub works with the sign-in that this computer already has, for example from GitHub Desktop or VS Code. You cannot switch or merge while the team works in the folder. You can commit when the lead waits for your answer.
 
 ## Commands: type /
 

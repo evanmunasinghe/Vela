@@ -535,6 +535,144 @@
         font-size: 0.85rem;
       }
 
+      /* Run and Git, above the task box and above a running task. */
+      #bar {
+        flex: none;
+        margin: 0 1.2rem 1rem;
+        padding: 0.6rem 0.8rem;
+      }
+      .narrow > #bar {
+        margin: 0 0 1.4rem;
+        background: var(--sheet);
+      }
+      #run-how {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 22rem;
+        white-space: nowrap;
+        font-weight: 400;
+        color: var(--soft);
+      }
+      #run-how::after {
+        content: " ▾";
+      }
+      #branch {
+        width: auto;
+        max-width: 14rem;
+      }
+      #branch::picker(select) {
+        min-width: 15rem;
+      }
+      #told {
+        margin: 0.6rem 0.6rem 0.2rem;
+      }
+      #bar a:not(.button) {
+        color: var(--lead);
+        font-weight: 600;
+      }
+      #bar-panel {
+        margin: 0.7rem 0 0;
+        padding: 1rem 0.6rem 0.4rem;
+        border-top: 1px solid var(--line);
+      }
+      #bar-panel h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1.1rem;
+      }
+      .line {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+      .line input {
+        flex: 1;
+        min-width: 0;
+      }
+      .line button {
+        flex: none;
+      }
+      /* Only the list scrolls, so the message and its button stay in view. */
+      .picks,
+      .log {
+        max-height: 40vh;
+        overflow: auto;
+      }
+      .picks {
+        margin-top: 0.8rem;
+      }
+      .picks .diff {
+        max-height: none;
+      }
+      #bar-panel .error {
+        margin: 0.7rem 0 0;
+      }
+      .pick {
+        display: flex;
+        gap: 0.7rem;
+        align-items: baseline;
+        border-top: 1px solid var(--line);
+      }
+      .pick input {
+        accent-color: var(--ink);
+      }
+      .pick details {
+        flex: 1;
+        min-width: 0;
+      }
+      .log {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .log li {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+        padding: 0.4rem 0;
+        border-top: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      .run {
+        margin-top: 0.6rem;
+        padding: 0.6rem 0.4rem 0 0.6rem;
+        border-top: 1px solid var(--line);
+      }
+      .run b {
+        overflow-wrap: anywhere;
+      }
+      .dot {
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 50%;
+        background: var(--soft);
+      }
+      .dot.on {
+        background: var(--coder);
+      }
+      .dot.failed {
+        background: var(--bad);
+      }
+      .out {
+        margin: 0.6rem 0 0.2rem;
+        padding: 0.7rem 0.9rem;
+        max-height: 14rem;
+        overflow: auto;
+        border-radius: 14px;
+        background: var(--well);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 0.85rem;
+      }
+      a.button {
+        padding: 0.5rem 1.05rem;
+        border-radius: 99px;
+        font-weight: 600;
+        text-decoration: none;
+        background: var(--ink);
+        color: var(--ground);
+      }
+
       #relay {
         margin: 0 1.2rem 1rem;
         padding: 0.9rem 1.4rem 0.5rem;
@@ -955,7 +1093,8 @@
         padding: 1.3rem 1.5rem;
         background: var(--sheet);
       }
-      #changes summary {
+      #changes summary,
+      .pick summary {
         display: flex;
         gap: 0.7rem;
         align-items: baseline;
@@ -963,7 +1102,8 @@
         color: var(--ink);
         overflow-wrap: anywhere;
       }
-      #changes summary span:first-child {
+      #changes summary span:first-child,
+      .pick summary span:first-child {
         flex: 1;
         font-weight: 600;
       }
@@ -1453,7 +1593,7 @@
         }
         #work {
           flex: 1;
-          min-height: 0;
+          min-height: 18rem;
           grid-template-rows: minmax(0, 1fr);
         }
         #talk {
@@ -1840,6 +1980,10 @@ Never ask me for a password, a key or a token.</pre>
         cost: {},
         limits: {},
         services: [],
+        runs: [],
+        ways: [],
+        saved: {},
+        how: "",
         conf: {
           researcher: "gemini-4-neon-medium",
           reviewer: "gemini-4-neon-high",
@@ -2940,6 +3084,7 @@ Never ask me for a password, a key or a token.</pre>
           h(
             "div",
             { class: "narrow" },
+            projectBar(),
             h(
               "div",
               { class: "glass pane" },
@@ -2998,6 +3143,7 @@ Never ask me for a password, a key or a token.</pre>
           ),
         );
         box.focus();
+        openBar();
       }
 
       async function showTask(id) {
@@ -3066,6 +3212,7 @@ Never ask me for a password, a key or a token.</pre>
           "Stop",
         );
         view.replaceChildren(
+          projectBar(),
           h(
             "section",
             { id: "relay", class: "glass", "aria-label": "Who is working" },
@@ -3097,6 +3244,7 @@ Never ask me for a password, a key or a token.</pre>
             ),
           ),
         );
+        openBar();
         await load(true);
       }
 
@@ -3195,6 +3343,8 @@ Never ask me for a password, a key or a token.</pre>
           $("turns").firstElementChild?.scrollIntoView({ block: "nearest" });
         state.waiting = waiting;
         await drawChanges(lead);
+        // The team commits while it works, so the numbers in the bar follow.
+        if (Date.now() - (state.looked || 0) > 10000) readGit().catch(() => {});
         // Live events do most of the work; this is the safety net.
         refresh(state.running ? 4000 : 20000);
       }
@@ -3727,6 +3877,59 @@ Never ask me for a password, a key or a token.</pre>
       }
 
       /* ---------- changes ---------- */
+      // One changed file, with its lines when you open it.
+      const changeCard = (f) =>
+        h(
+          "details",
+          {},
+          h(
+            "summary",
+            {},
+            h("span", {}, f.file),
+            h(
+              "span",
+              { class: "soft" },
+              { added: "New", deleted: "Deleted", modified: "Changed" }[
+                f.status
+              ] || "",
+            ),
+            f.additions
+              ? h("span", { class: "plus" }, "+" + f.additions)
+              : null,
+            f.deletions
+              ? h("span", { class: "minus" }, "−" + f.deletions)
+              : null,
+          ),
+          h(
+            "pre",
+            { class: "diff" },
+            f.patch
+              .split("\n")
+              .filter(
+                (l) =>
+                  !/^(diff |index |(new|deleted) file mode |--- |\+\+\+ |Index: |={5,})/.test(
+                    l,
+                  ),
+              )
+              .slice(0, 1500)
+              .map((l) =>
+                h(
+                  "span",
+                  {
+                    class:
+                      l[0] === "+"
+                        ? "a"
+                        : l[0] === "-"
+                          ? "d"
+                          : l[0] === "@"
+                            ? "h"
+                            : "",
+                  },
+                  l || " ",
+                ),
+              ),
+          ),
+        );
       async function drawChanges(lead) {
         const dir = lead.location.directory;
         let files = [];
@@ -3747,58 +3950,7 @@ Never ask me for a password, a key or a token.</pre>
             ":" +
             f.deletions +
             f.patch.slice(-80),
-          make: () =>
-            h(
-              "details",
-              {},
-              h(
-                "summary",
-                {},
-                h("span", {}, f.file),
-                h(
-                  "span",
-                  { class: "soft" },
-                  { added: "New", deleted: "Deleted", modified: "Changed" }[
-                    f.status
-                  ] || "",
-                ),
-                f.additions
-                  ? h("span", { class: "plus" }, "+" + f.additions)
-                  : null,
-                f.deletions
-                  ? h("span", { class: "minus" }, "−" + f.deletions)
-                  : null,
-              ),
-              h(
-                "pre",
-                { class: "diff" },
-                f.patch
-                  .split("\n")
-                  .filter(
-                    (l) =>
-                      !/^(diff |index |(new|deleted) file mode |--- |\+\+\+ |Index: |={5,})/.test(
-                        l,
-                      ),
-                  )
-                  .slice(0, 1500)
-                  .map((l) =>
-                    h(
-                      "span",
-                      {
-                        class:
-                          l[0] === "+"
-                            ? "a"
-                            : l[0] === "-"
-                              ? "d"
-                              : l[0] === "@"
-                                ? "h"
-                                : "",
-                      },
-                      l || " ",
-                    ),
-                  ),
-              ),
-            ),
+          make: () => changeCard(f),
         }));
         if (!items.length)
           items.push({
@@ -3812,6 +3964,1030 @@ Never ask me for a password, a key or a token.</pre>
               ),
           });
         sync($("files"), items);
+      }
+
+      /* ---------- run the project, and Git ---------- */
+      // Turns any text into one harmless word for the shell. Only for what the person typed or chose here,
+      // and for the names of files, folders and branches.
+      const word = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+
+      // The bar above the task box and above a running task.
+      function projectBar() {
+        return h(
+          "section",
+          { id: "bar", class: "glass", "aria-label": "Run and Git" },
+          h(
+            "div",
+            { class: "row" },
+            h(
+              "button",
+              { id: "go-run", class: "main", onclick: act(() => startIt()) },
+              "Run",
+            ),
+            h("button", {
+              id: "run-how",
+              class: "plain",
+              title: "Change how the project starts",
+              onclick: act(() => panel("how", howPanel)),
+            }),
+            h("span", { class: "gap" }),
+            h("div", { id: "git", class: "row" }),
+          ),
+          h("p", { id: "told", role: "status", hidden: true }),
+          h("div", { id: "bar-panel", hidden: true }),
+          h("div", { id: "runs" }),
+        );
+      }
+      async function openBar() {
+        const dir = state.folder;
+        state.git = null;
+        await Promise.all([
+          findWays()
+            .then(drawRun)
+            .catch(() => {}),
+          findRuns()
+            .then(watchRuns)
+            .catch(() => {}),
+          readGit().catch(() => {}),
+        ]);
+        // Looks once in 5 minutes if GitHub has something new. This changes no files.
+        const last = (state.asked ||= {});
+        if (
+          state.folder === dir &&
+          state.git?.url &&
+          !(Date.now() - last[dir] < 300000)
+        ) {
+          last[dir] = Date.now();
+          await git("git fetch --prune origin").catch(() => {});
+          await readGit().catch(() => {});
+        }
+      }
+      // One panel at a time. The same button closes it again.
+      async function panel(name, make) {
+        const p = $("bar-panel"),
+          close = !p.hidden && p.dataset.name === name;
+        p.hidden = true;
+        tell("");
+        if (close) return;
+        fill(p, await make());
+        p.dataset.name = name;
+        p.hidden = false;
+        p.querySelector("input[type=text]")?.focus();
+      }
+      function tell(text, ...more) {
+        if (!$("told")) return;
+        $("told").hidden = !text;
+        fill($("told"), text, ...more);
+      }
+
+      /* ----- run ----- */
+      // How projects usually start. The first one that fits is the suggestion.
+      const STARTS = [
+        [/^(docker-)?compose\.ya?ml$/, "docker compose up"],
+        [/^manage\.py$/, "python3 manage.py runserver"],
+        [/^(app|main)\.py$/, "python3 $&"],
+        [/^Cargo\.toml$/, "cargo run"],
+        [/^go\.mod$/, "go run ."],
+        [/\.csproj$/, "dotnet run"],
+        [/^pubspec\.yaml$/, "flutter run"],
+        // Port 0 takes any free port, and only this computer can open the page.
+        [/^index\.html$/, "python3 -m http.server 0 --bind 127.0.0.1"],
+      ];
+      const SKIP = /^(\.|node_modules$|venv$|dist$|build$|graphify-out$)/;
+      async function findWays() {
+        const dir = state.folder,
+          list = (path) =>
+            api("GET", "/fs/list", { dir, query: path ? { path } : {} }).catch(
+              () => [],
+            ),
+          top = await list(),
+          // ponytail: looks one folder deep, in the first 20 folders. Deeper projects need a typed command.
+          subs = top
+            .filter((i) => i.type === "directory")
+            .map((i) => i.path.replace(/\/$/, ""))
+            .filter((n) => !SKIP.test(n))
+            .slice(0, 20);
+        const look = async (sub, items) => {
+          const names = items.map((i) => base(i.path)),
+            has = (n) => names.includes(n),
+            go = sub ? `cd ${/^[\w.-]+$/.test(sub) ? sub : word(sub)} && ` : "",
+            out = [];
+          if (has("package.json")) {
+            let pkg = {};
+            try {
+              pkg = JSON.parse(
+                await readFile(dir, (sub ? sub + "/" : "") + "package.json"),
+              );
+            } catch {
+              /* a broken package.json has no start command to offer */
+            }
+            const tool = has("pnpm-lock.yaml")
+                ? "pnpm"
+                : has("yarn.lock")
+                  ? "yarn"
+                  : has("bun.lock") || has("bun.lockb")
+                    ? "bun"
+                    : "npm",
+              needs =
+                !has("node_modules") &&
+                (pkg.dependencies || pkg.devDependencies);
+            for (const s of ["dev", "start", "serve", "preview"])
+              if (pkg.scripts?.[s])
+                out.push(
+                  `${go}${needs ? tool + " install && " : ""}${tool} run ${s}`,
+                );
+          }
+          for (const [file, command] of STARTS) {
+            const hit = names.find((n) => file.test(n));
+            // A web project with its own start command does not need the plain file server.
+            if (hit && !(hit === "index.html" && out.length))
+              out.push(go + hit.replace(/^.*$/, command));
+          }
+          return out;
+        };
+        const found = (
+          await Promise.all([
+            look("", top),
+            ...subs.map(async (s) => look(s, await list(s))),
+          ])
+        ).flat();
+        let saved = {};
+        try {
+          saved = JSON.parse(
+            (await result('cat "$HOME/.config/ai-team.runs.json" 2>/dev/null'))
+              .output,
+          );
+        } catch {
+          /* nothing saved yet */
+        }
+        if (state.folder !== dir) return;
+        state.saved = saved;
+        state.ways = found;
+        state.how = saved[dir] || found[0] || "";
+      }
+      function howPanel() {
+        const box = h("input", {
+            type: "text",
+            "aria-label": "Start command",
+            placeholder: "For example: npm run dev",
+            value: state.how,
+          }),
+          save = h(
+            "button",
+            {
+              class: "main",
+              onclick: act(async () => {
+                const command = box.value.trim();
+                if (!command) return box.focus();
+                await api("POST", "/experimental/fs/write", {
+                  dir: state.home,
+                  query: { path: state.home + "/.config/ai-team.runs.json" },
+                  raw: JSON.stringify(
+                    { ...state.saved, [state.folder]: command },
+                    null,
+                    2,
+                  ),
+                });
+                state.saved = { ...state.saved, [state.folder]: command };
+                state.how = command;
+                await startIt(command);
+              }),
+            },
+            "Save and run",
+          );
+        box.spellcheck = false;
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.isComposing) save.click();
+        });
+        return h(
+          "div",
+          {},
+          h("h2", {}, "How does this project start?"),
+          h(
+            "p",
+            { class: "soft" },
+            state.ways.length
+              ? "Found in this folder. Click one, or type your own command."
+              : "No start command was found. Type the one you use in the terminal.",
+          ),
+          state.ways.length
+            ? h(
+                "div",
+                { class: "row", style: "margin-bottom:.8rem" },
+                state.ways.map((w) =>
+                  h(
+                    "button",
+                    {
+                      onclick: () => {
+                        box.value = w;
+                        box.focus();
+                      },
+                    },
+                    w,
+                  ),
+                ),
+              )
+            : null,
+          h("div", { class: "line" }, box, save),
+        );
+      }
+
+      const mine = () => state.runs.filter((r) => r.dir === state.folder);
+      // node_modules must never end up in a commit, also when the project forgot to say so. This note stays on this computer.
+      const PREPARE =
+        'if ex=$(git rev-parse --git-path info/exclude 2>/dev/null) && ! git check-ignore -q node_modules/x; then mkdir -p "$(dirname "$ex")"; echo node_modules/ >> "$ex"; fi; ';
+      async function startIt(command) {
+        if (!command) {
+          await findWays();
+          command = state.how;
+        }
+        if (!command) return panel("how", howPanel);
+        const old = mine().find((r) => r.command === command);
+        if (old) await stopIt(old);
+        const { id } = await api("POST", "/shell", {
+          dir: state.folder,
+          body: {
+            command:
+              TOOLS +
+              "export PYTHONUNBUFFERED=1; " +
+              (/\binstall\b/.test(command) ? PREPARE : "") +
+              command,
+            metadata: { aiTeam: command },
+          },
+        });
+        $("bar-panel").hidden = true;
+        state.runs.push({
+          id,
+          dir: state.folder,
+          command,
+          ...FRESH,
+          open: !$("relay"),
+        });
+        watchRuns();
+      }
+      const FRESH = { text: "", at: 0, live: true, open: true };
+      async function stopIt(r) {
+        await api("DELETE", `/shell/${r.id}`, { dir: r.dir }).catch(() => {});
+        state.runs = state.runs.filter((x) => x !== r);
+        drawRun();
+      }
+      // Programs keep running when the page is closed. This finds them again.
+      async function findRuns() {
+        const dir = state.folder;
+        for (const s of await api("GET", "/shell", { dir }))
+          if (s.metadata?.aiTeam && !state.runs.some((r) => r.id === s.id))
+            state.runs.push({
+              id: s.id,
+              dir,
+              command: String(s.metadata.aiTeam),
+              ...FRESH,
+              open: false,
+            });
+      }
+      // The address that the program tells. Only an address on this computer becomes a link.
+      function addressIn(text) {
+        const m = text.match(
+          /https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\])(:\d+)?(\/[^\s"'<>)\]]*)?/,
+        );
+        if (m)
+          return (
+            m[0].split("://")[0] + "://localhost" + (m[2] || "") + (m[3] || "/")
+          );
+        const port = text.match(
+          /(?:listening|running|started|serving|ready)\D{0,30}(?:port|on|:)\s*(\d{4,5})\b(?![-/.:]\d)/i,
+        );
+        return port ? `http://localhost:${port[1]}/` : "";
+      }
+      async function watchRuns() {
+        clearTimeout(state.watch);
+        if (!$("runs")) return;
+        await Promise.all(
+          mine()
+            .filter((r) => r.live && !r.busy)
+            .map(async (r) => {
+              r.busy = true;
+              try {
+                const now = await api("GET", `/shell/${r.id}`, { dir: r.dir });
+                for (let more = true; more; ) {
+                  const o = await api("GET", `/shell/${r.id}/output`, {
+                    dir: r.dir,
+                    query: { cursor: r.at },
+                  });
+                  more = o.cursor > r.at && o.cursor < o.size;
+                  r.at = o.cursor;
+                  r.text = (r.text + o.output)
+                    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
+                    .replace(/[^\n]*\r(?!\n)/g, "")
+                    .slice(-30000);
+                }
+                const url = r.url || addressIn(r.text);
+                r.url = URL.canParse(url) ? url : "";
+                if (now.status !== "running") {
+                  r.live = false;
+                  r.exit = now.exit ?? 1;
+                  r.open ||= r.exit !== 0;
+                }
+              } catch {
+                r.live = false; // OpenCode was restarted, and the program ended with it
+              }
+              r.busy = false;
+            }),
+        );
+        drawRun();
+        if (mine().some((r) => r.live))
+          state.watch = setTimeout(watchRuns, 1200);
+      }
+      function drawRun() {
+        if (!$("runs")) return;
+        const now = mine().find((r) => r.live && r.command === state.how);
+        $("go-run").textContent = now ? "Restart" : "Run";
+        $("run-how").textContent = state.how || "Choose how to start it";
+        sync(
+          $("runs"),
+          mine().map((r) => ({
+            key: r.id,
+            sig: [r.live, r.url, r.exit].join(),
+            make: () => runRow(r),
+          })),
+        );
+        for (const r of mine()) {
+          const row = $("runs").querySelector(`[data-key="${r.id}"]`),
+            pre = row.querySelector("pre"),
+            low = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+          pre.hidden = !r.open;
+          row.querySelector(".show").textContent = r.open
+            ? "Hide output"
+            : "Show output";
+          const text = r.text.trim() || (r.live ? "Starting…" : "No output.");
+          if (pre.textContent !== text) pre.textContent = text;
+          if (low) pre.scrollTop = pre.scrollHeight;
+        }
+      }
+      function runRow(r) {
+        return h(
+          "div",
+          { class: "run" },
+          h(
+            "div",
+            { class: "row" },
+            h("span", {
+              class:
+                "dot " + (r.live ? "on" : r.exit === 0 ? "done" : "failed"),
+            }),
+            h("b", {}, r.command),
+            h(
+              "span",
+              { class: "soft" },
+              r.live
+                ? "Running"
+                : r.exit === 0
+                  ? "Finished"
+                  : r.exit === undefined
+                    ? "Ended"
+                    : "Stopped with an error",
+            ),
+            h("span", { class: "gap" }),
+            r.live && r.url
+              ? h(
+                  "a",
+                  {
+                    class: "button",
+                    href: r.url,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  },
+                  `Open ${new URL(r.url).host}`,
+                )
+              : null,
+            !r.live && r.exit
+              ? h(
+                  "button",
+                  { class: "main", onclick: () => askToFix(r) },
+                  "Ask the team to fix it",
+                )
+              : null,
+            h("button", {
+              class: "show plain",
+              onclick: () => {
+                r.open = !r.open;
+                drawRun();
+              },
+            }),
+            h(
+              "button",
+              {
+                "aria-label": `${r.live ? "Stop" : "Close"} ${r.command}`,
+                onclick: act(() => stopIt(r)),
+              },
+              r.live ? "Stop it" : "Close",
+            ),
+          ),
+          h("pre", { class: "out", tabIndex: 0 }),
+        );
+      }
+      // Only fills in the text box, so the person sees what goes to the team before it is sent.
+      function askToFix(r) {
+        const box = $("task") || $("say")?.querySelector("textarea");
+        if (!box) return;
+        box.value = `I start the project with "${r.command}". It stops with the error below. Find the cause and fix it.\n\n${r.text.trim().split("\n").slice(-40).join("\n")}`;
+        box.focus();
+        box.scrollIntoView({ block: "center" });
+      }
+
+      /* ----- Git ----- */
+      // Git never waits for a password here. It uses the sign-in that is already on this computer.
+      const GIT =
+        'export GIT_TERMINAL_PROMPT=0 LC_MESSAGES=C GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-$(git config core.sshCommand || echo ssh)} -oBatchMode=yes"; ';
+      const git = (command) => result(GIT + command, state.folder);
+      const LOOK =
+        'git rev-parse --is-inside-work-tree 2>/dev/null; git status --porcelain=v2 --branch --untracked-files=no 2>/dev/null; git for-each-ref --sort=-committerdate --format="ref %(refname)" refs/heads refs/remotes/origin 2>/dev/null; echo "head $(git symbolic-ref -q --short refs/remotes/origin/HEAD)"; echo "url $(git remote get-url origin 2>/dev/null)"; echo "local $(git rev-list --count HEAD --not --remotes 2>/dev/null)"; echo "last $(git log -1 --format=%s 2>/dev/null)"; echo "merge $(git rev-parse -q --verify MERGE_HEAD)"';
+      async function readGit() {
+        const dir = state.folder,
+          [{ output }, files] = await Promise.all([
+            git(LOOK),
+            api("GET", "/vcs/status", { dir }).catch(() => []),
+          ]);
+        if (state.folder !== dir) return;
+        const get = (name) =>
+            output.match(new RegExp(`^${name} (.*)$`, "m"))?.[1].trim() || "",
+          refs = (at) =>
+            [...output.matchAll(new RegExp(`^ref ${at}/(.+)$`, "gm"))]
+              .map((m) => m[1])
+              .filter((n) => n !== "HEAD"),
+          ab = output.match(/^# branch\.ab \+(\d+) -(\d+)$/m),
+          head = get("# branch.head"),
+          here = refs("refs/heads"),
+          there = refs("refs/remotes/origin");
+        state.looked = Date.now();
+        state.git = /^true/.test(output)
+          ? {
+              branch: head === "(detached)" ? "" : head,
+              here,
+              there: there.filter((n) => !here.includes(n)),
+              main:
+                get("head").replace(/^origin\//, "") ||
+                ["main", "master"].find(
+                  (n) => here.includes(n) || there.includes(n),
+                ) ||
+                "",
+              url: get("url"),
+              // Without these numbers the branch is not on GitHub, or was deleted there.
+              known: !!ab,
+              ahead: +(ab?.[1] || 0),
+              behind: +(ab?.[2] || 0),
+              local: +get("local"),
+              last: get("last"),
+              merging: !!get("merge"),
+              empty: /^# branch\.oid \(initial\)$/m.test(output),
+              dirty: /^[12u] /m.test(output),
+              files,
+            }
+          : { none: true };
+        drawGit();
+      }
+      // The address of the project on github.com, without a name or password that may be in it.
+      function webOf(url) {
+        const m = url.match(/github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/);
+        return m ? "https://github.com/" + m[1] : "";
+      }
+      function drawGit() {
+        const box = $("git"),
+          g = state.git;
+        if (!box || !g) return;
+        try {
+          if (box.querySelector("select:open")) return; // never closes a menu that is open right now
+        } catch {
+          /* an older browser without :open */
+        }
+        if (g.none)
+          return sync(box, [
+            {
+              key: "none",
+              sig: "",
+              make: () =>
+                h(
+                  "button",
+                  {
+                    title: "Keeps every version of your files",
+                    onclick: act(async () => {
+                      await api("POST", "/vcs/init", { dir: state.folder });
+                      await readGit();
+                      tell("Git now keeps the versions of this project.");
+                    }),
+                  },
+                  "Start with Git",
+                ),
+            },
+          ]);
+        const n = g.files.length,
+          up = syncStep(g);
+        sync(box, [
+          {
+            key: "branch",
+            sig: JSON.stringify([g.branch, g.here, g.there]),
+            make: () => branchMenu(g),
+          },
+          {
+            key: "commit",
+            sig: String(n),
+            make: () =>
+              h(
+                "button",
+                {
+                  id: "commit",
+                  disabled: !n,
+                  onclick: act(() => panel("commit", commitPanel)),
+                },
+                n ? `Commit ${many(n, "file")}` : "Nothing to commit",
+              ),
+          },
+          ...(up
+            ? [
+                {
+                  key: "sync",
+                  sig: up[0],
+                  make: () =>
+                    h(
+                      "button",
+                      {
+                        title: up[2],
+                        onclick: act(async (e) => {
+                          const b = e.currentTarget || e.target;
+                          b.textContent = "One moment…";
+                          try {
+                            await up[1]();
+                          } finally {
+                            b.textContent = up[0];
+                          }
+                        }),
+                      },
+                      up[0],
+                    ),
+                },
+              ]
+            : []),
+          {
+            key: "more",
+            sig: "",
+            make: () =>
+              h(
+                "button",
+                {
+                  class: "plain",
+                  onclick: act(() => panel("more", morePanel)),
+                },
+                "More",
+              ),
+          },
+        ]);
+      }
+      // The one next step with GitHub: its name, what it does, and what it means.
+      function syncStep(g) {
+        if (!g.url || !g.branch || g.empty) return null;
+        if (!g.known)
+          return ["Publish branch", push, "Puts this branch on GitHub"];
+        if (g.behind)
+          return [`Pull ${g.behind}`, pull, "Gets new commits from GitHub"];
+        if (g.ahead)
+          return [`Push ${g.ahead}`, push, "Sends your commits to GitHub"];
+        return [
+          "Check GitHub",
+          async () => {
+            await change("git fetch --prune origin", { reads: true });
+            const { ahead, behind } = state.git;
+            tell(
+              behind
+                ? `GitHub has ${many(behind, "new commit")}.`
+                : ahead
+                  ? ""
+                  : "This branch is the same here and on GitHub.",
+            );
+          },
+          "Looks for new commits",
+        ];
+      }
+      // A new branch or new files under the hands of a working team would mix up its work.
+      // While it waits for an answer from you, a commit is fine.
+      async function quiet(commit) {
+        const [tasks, active] = await Promise.all([
+          api("GET", "/session", {
+            query: { directory: state.folder, limit: 100, order: "desc" },
+          }),
+          api("GET", "/session/active"),
+        ]);
+        if (tasks.some((t) => active[t.id]) && !(commit && state.waiting))
+          throw new Error(
+            "The team is working in this folder. Wait until it is finished, or stop it first.",
+          );
+      }
+      async function change(command, { commit, reads } = {}) {
+        tell("");
+        if (!reads) await quiet(commit);
+        const r = await git(command);
+        await readGit();
+        refresh(0);
+        if (r.exit !== 0) throw new Error(whyNot(r));
+        return r;
+      }
+      const UNFINISHED =
+        "if git rev-parse -q --verify MERGE_HEAD >/dev/null; then exit 9; fi; ";
+      function whyNot({ exit, output }) {
+        const has = (re) => re.test(output);
+        if (exit === 9)
+          return "An earlier merge in this folder is not finished. Finish it in your editor, or ask the team, then try again.";
+        if (exit === 7)
+          return "Some files still have the marks <<<<<<< and >>>>>>>. Choose what stays in these places first, then commit.";
+        if (exit === 8)
+          return "Both sides changed the same lines, so nothing was merged and your files are as before. You can ask the team to merge the two branches and solve the conflicts.";
+        if (has(/would be overwritten|commit your changes or stash/))
+          return "You have changes that would be lost. Commit them first, then try again.";
+        if (has(/not possible to fast-forward|diverging branches/i))
+          return "You and GitHub both have new commits. Commit your changes first, then pull.";
+        if (has(/\(fetch first\)|non-fast-forward/))
+          return "GitHub has newer commits. Click Pull first, then push again.";
+        if (
+          has(
+            /Authentication failed|could not read (Username|Password)|Permission denied|Repository not found|terminal prompts disabled/,
+          )
+        )
+          return "GitHub did not accept the sign-in of this computer, or your account may not change this project. Sign in with GitHub Desktop or VS Code, then try again.";
+        if (
+          has(
+            /Could not resolve host|unable to access|Connection (refused|timed out)/,
+          )
+        )
+          return "GitHub cannot be reached. Check your internet, then try again.";
+        if (has(/tell me who you are|empty ident/))
+          return 'Git does not know your name yet. Run this once in Terminal: git config --global user.name "Your Name" and git config --global user.email "you@example.com"';
+        if (has(/already exists/))
+          return "There is already a branch with this name.";
+        return (
+          output
+            .split("\n")
+            .filter((l) => l.trim() && !/^hint:/.test(l))
+            .slice(-4)
+            .join(" ") || "Git could not do this."
+        );
+      }
+      const push = async () => {
+        const { known, branch: b } = state.git;
+        // A branch that GitHub already has, but that is not tied to it yet, is tied first. Then Pull works too.
+        await change(
+          (known
+            ? ""
+            : `git fetch -q origin; git branch -q -u origin/${word(b)} 2>/dev/null; `) +
+            "git push -u origin HEAD",
+          { commit: true },
+        );
+        const web = webOf(state.git.url),
+          { branch, main } = state.git;
+        tell(
+          `${branch} is now on GitHub. `,
+          web && main && branch !== main ? pullRequest(web) : null,
+        );
+      };
+      const away = (href, text) =>
+        h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
+      const pathOf = (branch) =>
+        branch.split("/").map(encodeURIComponent).join("/");
+      const pullRequest = (web) =>
+        away(
+          `${web}/compare/${pathOf(state.git.main)}...${pathOf(state.git.branch)}?expand=1`,
+          "Create a pull request",
+        );
+      async function pull() {
+        // With changes that are not committed, only the safe kind of pull runs. It never mixes two versions.
+        await change(
+          UNFINISHED +
+            (state.git.dirty
+              ? "git pull --ff-only"
+              : "git pull --no-rebase --no-edit || { git rev-parse -q --verify MERGE_HEAD >/dev/null || exit 1; git merge --abort; exit 8; }"),
+        );
+        tell("You now have the newest version from GitHub.");
+      }
+      async function switchTo(name) {
+        const had = state.git.files.length;
+        await change("git switch " + word(name));
+        tell(
+          `You are now on ${name}.` +
+            (had && state.git.files.length
+              ? " Your changes that are not committed came with you."
+              : ""),
+        );
+      }
+      async function newBranch(text) {
+        const name = text.trim().replace(/\s+/g, "-");
+        if (
+          !/^[\p{L}\p{N}_][\p{L}\p{N}_./-]*$/u.test(name) ||
+          /\.\.|\/\/|[./]$|\.lock$|\/\./.test(name)
+        )
+          throw new Error(
+            "Use letters, numbers and hyphens for a branch name, for example dark-mode.",
+          );
+        await change("git switch -c " + word(name));
+        $("bar-panel").hidden = true;
+        tell(`You are now on the new branch ${name}.`);
+      }
+      function branchMenu(g) {
+        const group = (title, names) =>
+            names.length
+              ? h(
+                  "optgroup",
+                  STYLED ? {} : { label: title },
+                  STYLED ? h("legend", {}, title) : null,
+                  names.map((n) => choice(n, n, {})),
+                )
+              : null,
+          now = g.branch || "?",
+          sel = h(
+            "select",
+            {
+              id: "branch",
+              "aria-label": "Branch",
+              onchange: act(async () => {
+                const to = sel.value;
+                sel.value = now;
+                if (to === "+") return panel("more", morePanel);
+                sel.disabled = true;
+                try {
+                  await switchTo(to);
+                } finally {
+                  sel.disabled = false;
+                }
+              }),
+            },
+            STYLED
+              ? h("button", { type: "button" }, h("selectedcontent"))
+              : null,
+            g.here.includes(now)
+              ? null
+              : choice(now, g.branch || "No branch", {}),
+            group("On this computer", g.here),
+            group("Only on GitHub", g.there),
+            g.empty ? null : choice("+", "New branch…", {}),
+          );
+        sel.value = now;
+        return sel;
+      }
+
+      // Files that often hold passwords. They start without a tick.
+      const SECRET =
+        /(^|\/)(\.env(?!\.(example|sample|template)$)(\..+)?|id_(rsa|ed25519)|credentials(\.json)?|.*\.(pem|key|p12|pfx))$/i;
+      async function commitPanel() {
+        const files = await api("GET", "/vcs/diff", {
+          dir: state.folder,
+          query: { mode: "working" },
+        });
+        const boxes = files.map((f) =>
+            h("input", {
+              type: "checkbox",
+              checked: !SECRET.test(f.file),
+              "aria-label": `Commit ${f.file}`,
+            }),
+          ),
+          secrets = files.filter((f) => SECRET.test(f.file)).length,
+          text = h("input", {
+            type: "text",
+            "aria-label": "What did you change?",
+            placeholder: "What did you change? For example: Add dark mode",
+          }),
+          go = h(
+            "button",
+            {
+              class: "main",
+              onclick: act(async () => {
+                const message = text.value.trim(),
+                  picked = files.filter((_, i) => boxes[i].checked);
+                if (!picked.length)
+                  throw new Error("Tick at least one file first.");
+                if (!message) return text.focus();
+                const names = (list) => list.map((f) => word(f.file)).join(" "),
+                  fresh = picked.filter((f) => f.status === "added"),
+                  m = word(message);
+                let command = `cd "$(git rev-parse --show-toplevel)" && ${fresh.length ? `git --literal-pathspecs add -- ${names(fresh)} && ` : ""}git --literal-pathspecs commit -m ${m} -- ${names(picked)}`;
+                // Two cases need all files at once: the end of a merge, and a list that is too long for one command.
+                if (state.git.merging || command.length > 100000) {
+                  if (picked.length < files.length)
+                    throw new Error(
+                      state.git.merging
+                        ? "A merge is not finished yet. Tick all files to finish it."
+                        : "These are too many files to choose from. Tick all of them.",
+                    );
+                  command = `git diff --check | grep -q "leftover conflict marker" && exit 7; git add -A -- . && git commit -m ${m}`;
+                }
+                await change(command, { commit: true });
+                $("bar-panel").hidden = true;
+                tell(
+                  `Saved as a commit on ${state.git.branch}.` +
+                    (state.git.url
+                      ? " It is only on this computer until you push it."
+                      : ""),
+                );
+              }),
+            },
+            `Commit to ${state.git.branch || "no branch"}`,
+          );
+        text.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.isComposing) go.click();
+        });
+        return h(
+          "div",
+          {},
+          h("h2", {}, "Commit your changes"),
+          h("div", { class: "line" }, text, go),
+          secrets
+            ? h(
+                "p",
+                { class: "error" },
+                `${many(secrets, "file")} without a tick may hold passwords. Such files should stay on this computer.`,
+              )
+            : null,
+          h(
+            "div",
+            { class: "picks" },
+            files.map((f, i) =>
+              h("div", { class: "pick" }, boxes[i], changeCard(f)),
+            ),
+          ),
+        );
+      }
+
+      async function morePanel() {
+        const g = state.git,
+          web = webOf(g.url),
+          other = g.main && g.branch && g.branch !== g.main,
+          name = h("input", {
+            type: "text",
+            "aria-label": "Name of the new branch",
+            placeholder: "Name of the new branch",
+          }),
+          make = h(
+            "button",
+            {
+              onclick: act(() =>
+                name.value.trim() ? newBranch(name.value) : name.focus(),
+              ),
+            },
+            "Create branch",
+          );
+        name.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.isComposing) make.click();
+        });
+        const log = g.empty
+          ? []
+          : (await git('git log -12 --format="%h%x09%s%x09%an, %ar"')).output
+              .split("\n")
+              .filter((l) => l.includes("\t"))
+              .map((l) => l.split("\t"));
+        return h(
+          "div",
+          {},
+          g.empty
+            ? h(
+                "p",
+                {},
+                "Make a first commit. After that you can use branches and GitHub.",
+              )
+            : [
+                h("h2", {}, "New branch"),
+                h(
+                  "p",
+                  { class: "soft" },
+                  `It starts from ${g.branch || "here"}, so your work there stays as it is.`,
+                ),
+                h("div", { class: "line" }, name, make),
+              ],
+          other || web || g.local
+            ? h(
+                "div",
+                { class: "row", style: "margin-top:1rem" },
+                other
+                  ? h(
+                      "button",
+                      { onclick: act(() => mergeInto(g.branch, g.main)) },
+                      `Merge ${g.branch} into ${g.main}`,
+                    )
+                  : null,
+                g.local && !g.empty
+                  ? h(
+                      "button",
+                      { onclick: act(undoCommit) },
+                      "Undo the last commit",
+                    )
+                  : null,
+                other && web && g.known ? pullRequest(web) : null,
+                web
+                  ? away(
+                      g.known ? `${web}/tree/${pathOf(g.branch)}` : web,
+                      "Open on GitHub",
+                    )
+                  : null,
+              )
+            : null,
+          !g.url && !g.empty ? hubForm() : null,
+          log.length
+            ? [
+                h("h2", { style: "margin-top:1.2rem" }, "Last commits"),
+                h(
+                  "ul",
+                  { class: "log" },
+                  log.map(([id, text, who]) =>
+                    h(
+                      "li",
+                      {},
+                      h("span", {}, text),
+                      h("small", { class: "soft" }, `${who}, ${id}`),
+                    ),
+                  ),
+                ),
+              ]
+            : null,
+        );
+      }
+      async function mergeInto(from, to) {
+        if (state.git.dirty)
+          throw new Error("Commit your changes first, then merge.");
+        await change(
+          `${UNFINISHED}git switch ${word(to)} && { git merge --no-edit ${word(from)} || { git rev-parse -q --verify MERGE_HEAD >/dev/null && c=8 || c=1; git merge --abort; git switch ${word(from)}; exit $c; }; }`,
+        );
+        $("bar-panel").hidden = true;
+        tell(
+          `${from} is now part of ${to}, and you are on ${to}. `,
+          h(
+            "button",
+            {
+              class: "plain",
+              onclick: act(async () => {
+                await change("git branch -d " + word(from));
+                tell(
+                  `${from} is deleted on this computer. Its work is in ${to}.`,
+                );
+              }),
+            },
+            `Delete ${from}`,
+          ),
+        );
+      }
+      async function undoCommit() {
+        const { last } = state.git;
+        if (
+          !confirm(
+            `Undo the commit “${last}”? Your files stay as they are, and you can commit them again.`,
+          )
+        )
+          return;
+        await change(
+          "git rev-parse -q --verify HEAD~1 >/dev/null || { echo This is the first commit, so it stays.; exit 1; }; git reset --soft HEAD~1",
+        );
+        $("bar-panel").hidden = true;
+        tell(`The commit “${last}” is undone. Your files did not change.`);
+      }
+      // GitHub makes the empty project on its own page. Here it is only connected.
+      function hubForm() {
+        const box = h("input", {
+          type: "text",
+          "aria-label": "Address of the repository",
+          placeholder: "https://github.com/you/project.git",
+        });
+        return h(
+          "div",
+          { style: "margin-top:1.2rem" },
+          h("h2", {}, "Put it on GitHub"),
+          h(
+            "p",
+            { class: "soft" },
+            away(
+              "https://github.com/new?" +
+                new URLSearchParams({
+                  name: base(state.folder),
+                  visibility: "private",
+                }),
+              "Make an empty repository",
+            ),
+            ", then paste its address here.",
+          ),
+          h(
+            "div",
+            { class: "line" },
+            box,
+            h(
+              "button",
+              {
+                onclick: act(async () => {
+                  const url = box.value.trim();
+                  if (!/^(https:\/\/[\w.-]+\/|git@[\w.-]+:)[\w./-]+$/.test(url))
+                    throw new Error(
+                      "This is not the address of a repository. It looks like https://github.com/you/project.git",
+                    );
+                  await change("git remote add origin " + word(url));
+                  $("bar-panel").hidden = true;
+                  tell("Connected. Click Publish branch to send your work.");
+                }),
+              },
+              "Connect",
+            ),
+          ),
+        );
       }
 
       /* ---------- accounts ---------- */
@@ -6163,6 +7339,8 @@ Never ask me for a password, a key or a token.</pre>
         }
       }
 
+      // You may have changed something in your editor.
+      addEventListener("focus", () => $("bar") && readGit().catch(() => {}));
       $("folder").onclick = act(showFolders);
       $("new").onclick = act(() => showFolder(state.folder));
       $("go-docs").onclick = act(showDocs);
