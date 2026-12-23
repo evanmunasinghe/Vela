@@ -5,7 +5,7 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 [ $# -eq 1 ] && [ -n "$1" ] || { echo "Usage: gemini-research '<question>'" >&2; exit 2; }
 # The Team screen saves the choice here.
-model=$(sed -n 's/^researcher=//p' "$HOME/.config/ai-team.conf" 2>/dev/null | tail -1)
+model=$(sed -n 's/^researcher=//p' "$HOME/.config/ai-team.conf" 2>/dev/null | tail -1 || true)   # no file yet: use the model below
 case ${model:=gemini-4-neon-medium} in
   off) echo "The user turned research off. Skip this step and say so." >&2; exit 8 ;;
   other) echo "The user chose another model for research. Use researcher-backup." >&2; exit 7 ;;

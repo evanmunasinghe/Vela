@@ -5,7 +5,7 @@ export PATH="$HOME/.local/bin:$PATH"
 [ $# -eq 1 ] || { echo "Usage: gemini-review <base-commit>" >&2; exit 2; }
 base=$(git rev-parse --verify --quiet "$1^{commit}") || { echo "Unknown commit: $1" >&2; exit 2; }
 # The Team screen saves the choice here.
-model=$(sed -n 's/^reviewer=//p' "$HOME/.config/ai-team.conf" 2>/dev/null | tail -1)
+model=$(sed -n 's/^reviewer=//p' "$HOME/.config/ai-team.conf" 2>/dev/null | tail -1 || true)   # no file yet: use the model below
 case ${model:=gemini-4-neon-high} in
   off) echo "The user turned reviews off. Skip this step and say so in your report." >&2; exit 8 ;;
   other) echo "The user chose another model for reviews. Use reviewer-backup." >&2; exit 7 ;;

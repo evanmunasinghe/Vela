@@ -10,7 +10,7 @@ A small team of AI models that works in the folder you choose. The lead asks you
 | Reviewer | Checks the code, cannot change files | Gemini Neon, on your Google plan |
 | Helper | Finds files, writes documentation | A free model |
 
-If the researcher, the coder or the reviewer is not available, a backup steps in. You choose all of them on the Team page.
+If a teammate is not available, a backup steps in. You choose all of them on the Team page.
 
 ## Set up
 
@@ -52,7 +52,7 @@ The project must use Git. If it does not, the lead asks to set that up with your
 ## The Team page
 
 - **Accounts:** sign in to Claude, ChatGPT and Google, and see how much of each plan is left. ChatGPT does not share this number, so you see the tokens the team used instead.
-- **Who does what:** choose the model and the effort for each job. More effort gives better answers, but is slower and uses more of your plan. Research and review can also be turned off.
+- **Who does what:** choose the model and the effort for each job. More effort gives better answers, but is slower and uses more of your plan. Research and review can also be turned off. Every list shows every model. What you cannot choose for a job is grey, with the reason: Google's models cannot lead on Google AI Pro, because Google allows that only with its AI Ultra plan.
 
 Your choices are saved on this computer, not in this repo. The page is locked while a task runs.
 
@@ -66,6 +66,7 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Good to know
 
+- When Gemini codes, its commands run in Google's sandbox: no internet, no deleting, no commits. The lead checks the changes and commits them. As helper, Gemini only reads.
 - Research questions go to Google and to websites. The lead is told never to put secrets or private code in them.
 - This repo has no passwords or sign-ins. Each computer signs in by itself.
 - Free models may keep what you send them. For private work, add this to the project's own `opencode.json`. It switches the free models off there, so choose other models for the coder and the helper:
@@ -79,4 +80,4 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Files
 
-`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
+`index.html` is the page, `AI Team.command` opens it, `agents/` describes each role, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.

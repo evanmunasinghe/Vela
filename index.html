@@ -361,6 +361,8 @@
         }
         option:disabled {
           color: var(--soft);
+          font-weight: 400;
+          opacity: 0.75;
           cursor: default;
           background: none;
         }
@@ -1436,6 +1438,9 @@
         conf: {
           researcher: "gemini-4-neon-medium",
           reviewer: "gemini-4-neon-high",
+          coder: "other",
+          "coder-backup": "other",
+          helper: "other",
         },
       };
       if (
@@ -1581,8 +1586,10 @@
       const outside = (t) => {
         const m =
           t.name === "shell" &&
-          (t.state?.input?.command || "").match(/gemini-(review|research)\b/);
-        return m ? m[1] + "er" : "";
+          (t.state?.input?.command || "").match(
+            /gemini-(?:(review|research)\b|work\s+(coder-backup|coder|helper)\b)/,
+          );
+        return m ? m[2] || m[1] + "er" : "";
       };
       const cut = (s, n) =>
         (s = String(s ?? "")
@@ -1607,13 +1614,15 @@
         if (outside(t))
           return outside(t) === "reviewer"
             ? "Asked for a review"
-            : cut(
-                "Asked for research: " +
-                  ((i.command || "").match(
-                    /gemini-research\s+['"]?([^'"]+)/,
-                  )?.[1] || ""),
-                160,
-              );
+            : outside(t) === "researcher"
+              ? cut(
+                  "Asked for research: " +
+                    ((i.command || "").match(
+                      /gemini-research\s+['"]?([^'"]+)/,
+                    )?.[1] || ""),
+                  160,
+                )
+              : `Handed over to the ${role(outside(t)).name.toLowerCase()} (Gemini)`;
         const words = {
           read: ["reading", "Read", file || "a file"],
           write: ["writing", "Wrote", file || "a file"],
@@ -2303,9 +2312,11 @@
                 .pop();
               const by = t && outside(t);
               doing = by
-                ? by === "reviewer"
-                  ? "The reviewer is checking the code."
-                  : "The researcher is searching the web."
+                ? {
+                    reviewer: "The reviewer is checking the code.",
+                    researcher: "The researcher is searching the web.",
+                    helper: "The helper is looking through the files.",
+                  }[by] || `The ${role(by).name.toLowerCase()} is writing code.`
                 : `The ${role(who).name.toLowerCase()} is ${t ? step(t, true) : "thinking"}.`;
             }
           }
@@ -2893,9 +2904,9 @@
       function googleMeters(text) {
         const groups = JSON.parse(text.slice(text.indexOf("{"))).command.data
             .groups,
-          other =
-            /^(claude|gpt)/.test(state.conf.reviewer) ||
-            /^(claude|gpt)/.test(state.conf.researcher);
+          other = Object.values(state.conf).some((v) =>
+            /^(claude|gpt)/.test(v),
+          );
         return groups
           .filter((g) => /gemini/i.test(g.name) || other)
           .flatMap((g) =>
@@ -2948,6 +2959,7 @@
               /* signed in, but the numbers came in a new form */
             }
             set("google", { on: r.exit === 0, meters });
+            if (r.exit !== 0) await freshJobs();
           })(),
         ]);
       }
@@ -3245,9 +3257,12 @@
             (t.reasoning || 0) +
             (t.cache?.write || 0)
           : 0;
+      // Research and review have no agent of their own in OpenCode, only a backup. They can also be skipped.
+      const canSkip = (job) => job === "researcher" || job === "reviewer",
+        agentOf = (job) => (canSkip(job) ? job + "-backup" : job);
       const agentModel = (id) => state.agents.find((a) => a.id === id)?.model;
 
-      // Gemini works outside OpenCode, so its choices are in a small file that the two gemini commands read.
+      // Gemini works outside OpenCode, so its choices are in a small file that the gemini commands read.
       async function loadConf() {
         const { output } = await result(
           'cat "$HOME/.config/ai-team.conf" 2>/dev/null',
@@ -3255,9 +3270,9 @@
         state.conf = {
           ...state.conf,
           ...Object.fromEntries(
-            [...output.matchAll(/^(reviewer|researcher)=([a-z0-9.-]+)$/gm)].map(
-              (m) => [m[1], m[2]],
-            ),
+            [...output.matchAll(/^([a-z-]+)=([a-z0-9.-]+)$/gm)]
+              .filter((m) => m[1] in state.conf)
+              .map((m) => [m[1], m[2]]),
           ),
         };
       }
@@ -3268,34 +3283,51 @@
             found = {},
             first = !state.gemini.length,
             order = Object.keys(LEVELS);
-          for (const [, id, level, name] of output.matchAll(
-            /^([a-z0-9.-]+)-(low|medium|high|xhigh|max)\t(.+?) \([^)]*\)\s*$/gm,
-          ))
-            (found[id] ||= { id, name, levels: [] }).levels.push(level);
+          for (const [, full, name] of output.matchAll(
+            /^([a-z0-9.-]+)\t(.+?)\s*$/gm,
+          )) {
+            const { id, level } = geminiPick(full);
+            (found[id] ||= {
+              id,
+              name: level ? name.replace(/ \([^)]*\)$/, "") : name,
+              levels: [],
+            }).levels.push(...(level ? [level] : []));
+          }
           const list = Object.values(found);
           if (!list.length) return;
           list.forEach((g) =>
             g.levels.sort((a, b) => order.indexOf(a) - order.indexOf(b)),
           );
           state.gemini = list;
-          // Do not close a menu that is open right now.
-          const open = () => {
-            try {
-              return $("jobs")?.querySelector("select:open");
-            } catch {
-              return null;
-            }
-          };
-          while (first && open()) await sleep(300);
-          if (first && $("jobs")?.querySelector(".job")) drawJobs();
+          if (first) await freshJobs();
         })().finally(() => (state.asking = null)));
       }
+      // Draws the jobs again, but never closes a menu that is open right now.
+      async function freshJobs() {
+        const open = () => {
+          try {
+            return $("jobs")?.querySelector("select:open");
+          } catch {
+            return null;
+          }
+        };
+        while (open()) await sleep(300);
+        if ($("jobs")?.querySelector(".job")) drawJobs();
+      }
       const geminiPick = (v) => {
-        const m = (v || "").match(/^(.+)-(low|medium|high|xhigh|max)$/);
-        return m ? { id: m[1], level: m[2] } : null;
+        if (!v || v === "off" || v === "other") return null;
+        const m = v.match(/^(.+)-(low|medium|high|xhigh|max)$/);
+        return m ? { id: m[1], level: m[2] } : { id: v, level: "" };
       };
       async function saveGemini(job, value) {
         const next = { ...state.conf, [job]: value };
+        // A backup on the same plan would fail together with the first choice.
+        if (
+          job === "coder" &&
+          geminiPick(value) &&
+          geminiPick(next["coder-backup"])
+        )
+          next["coder-backup"] = "other";
         if (!Object.values(next).every((v) => /^[a-z0-9.-]+$/.test(v)))
           throw new Error("This model name cannot be saved.");
         await api("POST", "/experimental/fs/write", {
@@ -3330,12 +3362,8 @@
               x &&
               (state.models.find(
                 (y) => y.id === x.id && y.providerID === x.providerID,
-              ) || { name: x.id }))(
-              agentModel(job in state.conf ? job + "-backup" : job),
-            );
-        const level = g
-          ? g.level
-          : agentModel(job in state.conf ? job + "-backup" : job)?.variant;
+              ) || { name: x.id }))(agentModel(agentOf(job)));
+        const level = g ? g.level : agentModel(agentOf(job))?.variant;
         return m
           ? m.name + (LEVELS[level] ? `, ${LEVELS[level].toLowerCase()}` : "")
           : "";
@@ -3412,32 +3440,40 @@
               : "Work goes from top to bottom. Your choices apply to every folder on this computer. More effort gives better answers, but is slower and uses more of your plan.",
           ),
           ...JOBS.flatMap(([id, spare]) => {
-            const outside = id in state.conf,
-              g = outside && geminiPick(state.conf[id]),
+            const g = geminiPick(state.conf[id]),
               off = state.conf[id] === "off",
               used =
                 (state.used[id] || 0) + (spare ? state.used[spare] || 0 : 0);
             const note = g
-              ? "Counts toward your Google plan."
+              ? (id === "helper"
+                  ? "Gemini can only read here, so the coder saves documents. "
+                  : "") + "Counts toward your Google plan."
               : off
                 ? ""
                 : `${short(used)} tokens in 7 days.`;
-            return [
-              seat(
-                id,
-                ROLES[id].name,
-                `${ROLES[id].job} ${note}`,
-                outside ? { gemini: g, off, agent: spare } : { agent: id },
-              ),
-              spare && (!outside || g)
-                ? seat(
-                    spare,
-                    "",
-                    `If ${g ? "Gemini" : "that model"} is not available:`,
-                    { agent: spare, spare: true },
-                  )
-                : "",
+            const rows = [
+              seat(id, ROLES[id].name, `${ROLES[id].job} ${note}`, {
+                gemini: g,
+                off,
+                agent: agentOf(id),
+                closed: id === "lead" ? "needs the AI Ultra plan" : "",
+              }),
             ];
+            if (g || id === "coder")
+              rows.push(
+                seat(
+                  spare || id + "-backup",
+                  "",
+                  `If ${g ? "Gemini" : "that model"} is not available:`,
+                  {
+                    gemini: geminiPick(state.conf[spare]),
+                    agent: spare || id,
+                    spare: true,
+                    closed: g ? "already the first choice" : "",
+                  },
+                ),
+              );
+            return rows;
           }),
           h(
             "p",
@@ -3473,7 +3509,7 @@
         );
       }
       // The models to choose from, in groups. Newest first, and older Claude models at the end.
-      function menu(value, outside) {
+      function menu(value, closed) {
         const names = new Set(),
           groups = {},
           id = (m) => `${m.providerID}/${m.id}`,
@@ -3512,15 +3548,24 @@
           );
         const order = Object.keys(PLANS),
           out = [];
-        if (outside)
-          out.push([
-            PLANS.google,
-            state.gemini.length
-              ? state.gemini.map((g) =>
-                  choice("gemini:" + g.id, g.name, { plan: PLAN.google }),
-                )
-              : [choice("-", "Loading Google’s models…", { disabled: true })],
-          ]);
+        const wait = (text) => [choice("-", text, { disabled: true })];
+        out.push([
+          closed ? `Google, ${closed}` : PLANS.google,
+          state.gemini.length
+            ? state.gemini.map((g) =>
+                choice("gemini:" + g.id, g.name, {
+                  plan: PLAN.google,
+                  disabled: !!closed,
+                }),
+              )
+            : wait(
+                state.acc.google.on === false
+                  ? "Sign in above to see them"
+                  : "Loading Google’s models…",
+              ),
+        ]);
+        if (!groups.openai)
+          out.push([PLANS.openai, wait("Sign in above to see them")]);
         for (const [p, list] of Object.entries(groups).sort(
           (a, b) => order.indexOf(a[0]) - order.indexOf(b[0]),
         )) {
@@ -3543,15 +3588,14 @@
           if (older.length)
             out.push(["Older Claude models, on your plan", older]);
         }
-        // Free models come before the older ones.
-        return out.sort(
-          (a, b) => a[0].startsWith("Older") - b[0].startsWith("Older"),
-        );
+        // What you cannot choose here comes last, and just before it the older models.
+        const last = ([title, list]) =>
+          list.every((o) => o.disabled) ? 2 : title.startsWith("Older") ? 1 : 0;
+        return out.sort((a, b) => last(a) - last(b));
       }
       // One row: the job, its model, and its effort.
-      function seat(id, name, job, { gemini, off, agent, spare }) {
+      function seat(id, name, job, { gemini, off, agent, spare, closed }) {
         const now = agentModel(agent),
-          outside = id in state.conf,
           value = off
             ? "off"
             : gemini
@@ -3562,9 +3606,8 @@
         const levels = off
           ? []
           : gemini
-            ? state.gemini.find((x) => x.id === gemini.id)?.levels || [
-                gemini.level,
-              ]
+            ? state.gemini.find((x) => x.id === gemini.id)?.levels ||
+              [gemini.level].filter(Boolean)
             : state.models
                 .find(
                   (m) => m.id === now?.id && m.providerID === now?.providerID,
@@ -3592,10 +3635,10 @@
           if (v.startsWith("gemini:")) {
             const g = state.gemini.find((x) => x.id === v.slice(7)),
               keep = gemini?.level;
-            return saveGemini(
-              id,
-              `${g.id}-${g.levels.includes(keep) ? keep : g.levels.includes("medium") ? "medium" : g.levels[0]}`,
+            const level = [keep, "medium", g.levels[0]].find((x) =>
+              g.levels.includes(x),
             );
+            return saveGemini(id, level ? `${g.id}-${level}` : g.id);
           }
           const m = state.models.find((x) => `${x.providerID}/${x.id}` === v),
             keep = m.variants?.some((x) => x.id === now?.variant)
@@ -3606,7 +3649,7 @@
             id: m.id,
             ...(keep ? { variant: keep } : {}),
           });
-          if (outside) await saveGemini(id, "other");
+          if (gemini || off) await saveGemini(id, "other");
         });
         const think = save((v) =>
           gemini
@@ -3617,7 +3660,7 @@
                 ...(v ? { variant: v } : {}),
               }),
         );
-        const groups = menu(value, outside),
+        const groups = menu(value, closed),
           found = groups.some(([, list]) =>
             list.some((o) => o.value === value),
           );
@@ -3654,7 +3697,7 @@
               list,
             ),
           ),
-          outside
+          canSkip(id)
             ? choice("off", "Nobody, skip this job", { off: true })
             : null,
         );
