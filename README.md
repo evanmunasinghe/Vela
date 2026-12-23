@@ -12,7 +12,7 @@ Vela is a small team of AI models that works in the folder you choose. The lead 
 
 If a teammate is not available, a backup steps in. You choose all of them on the Team page. There you can also connect other services with an API key, and see your limits where a service tells them.
 
-The name comes from Velusumana, one of the ten warriors, known for his sharp eye and speed.
+The name comes from Velusumana, one of the ten great warriors of King Dutugemunu and a master horseman.
 
 ## Set up
 
