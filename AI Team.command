@@ -44,7 +44,7 @@ while time.monotonic() < (given[0] + 2 if given else end):
 sys.exit(0 if given else 1)
 PY
 
-# Close the Terminal window that the double-click opened.
+# Close the Terminal window that the double-click opened. nohup lets this outlive the window's own shell.
 if [ "${TERM_PROGRAM:-}" = Apple_Terminal ]; then
-  osascript -e 'tell application "Terminal" to close (every window whose name contains "AI Team.command") saving no' >/dev/null 2>&1 &
+  nohup sh -c 'sleep 1; osascript -e "tell application \"Terminal\" to close (every window whose name contains \"AI Team.command\") saving no"' >/dev/null 2>&1 &
 fi
