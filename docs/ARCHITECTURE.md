@@ -16,6 +16,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 | `opencode.jsonc` | Shared safety rules: which commands run, and which ask first |
 | `bin/gemini-research`, `bin/gemini-review` | Research and review with Gemini, through Google's `agy` program |
 | `bin/gemini-work` | Coder or helper work with Gemini, when the user chose that. Google's sandbox limits it: no internet, no Git changes, and the helper only reads |
+| `bin/key-limits` | Asks OpenRouter how many free requests and how much money is left for the saved key. Prints only numbers |
 | `bin/project-map` | Updates the map of a project's code with graphify, and answers short questions from it |
 | `setup.sh` | Installs, links or copies everything, and checks it with `--check` |
 
@@ -25,7 +26,9 @@ AI Team lets one person run several AI models as a team on their own computer. O
 2. The page talks only to OpenCode on this computer (`http://127.0.0.1:49374/api`). It asks for new state after live events, and every few seconds as a safety net.
 3. A task is an OpenCode session with the role `lead`. Other roles are child sessions. Gemini is not in OpenCode, so the lead runs it as a command.
 4. The `/` menu gets its commands and skills from OpenCode each time it opens. What the terminal does by itself, such as `/undo` or `/rename`, is written again in the page (`ACTIONS`) with OpenCode's API.
-5. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
+5. API keys go from the Team screen to OpenCode, which saves them (`/integration/{id}/connect/key`). The page then asks the cheapest model for one word, and removes the key again when the service refuses it.
+6. Limits come from three places: the plans' own programs, `bin/key-limits` for OpenRouter, and the error that OpenCode saves in a task when a model has reached its limit (`provider.free-limit` and similar, with the waiting time). Other services do not tell their limits, so the page links to theirs.
+7. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
 
 ## Where settings are
 
@@ -42,6 +45,9 @@ AI Team lets one person run several AI models as a team on their own computer. O
 - **The lead commits Gemini's code.** Google's sandbox keeps `.git` closed, and that is a good limit to keep.
 - **Ponytail is a text file, not its plugin.** The plugin of version 4.10.0 is written for OpenCode 1 and does not run in OpenCode 2. The text comes from ponytail's own `AGENTS.md` (MIT, see `LICENSE-ponytail`), with one part added: it never removes the questions, the approval, the architecture page or the review.
 - **`/undo` on the page does more than in the terminal.** The terminal takes back only the lead's own file changes, but here teammates write the code. The page takes back each teammate's work too, newest first, and `/redo` goes the other way round.
+- **A model is "Free" only when its own service says so.** OpenCode's list gives a price of 0 also to models that a paid plan covers, or that pass the work on to paid models, such as OpenRouter's Auto Router.
+- **No invented limits.** OpenCode does not publish the limits of its free models and does not tell how much is left. The page shows the use, and the time when a reached limit ends.
+- **An OpenAI key is not the ChatGPT plan.** Both have the name `openai` in OpenCode. The page and `setup.sh` look at the kind of connection, and the page does not allow both, so the team never spends money by mistake.
 - **The code map is not in Git.** `project-map` can make it again in seconds, so it adds `graphify-out/` to `.git/info/exclude`. If a project already has its own map in Git, the team uses a private copy in `.git/ai-team-map`.
 - **The team is locked while a task runs.** A change of settings reloads OpenCode, which cancels questions that wait for an answer.
 
@@ -49,6 +55,7 @@ AI Team lets one person run several AI models as a team on their own computer. O
 
 - No keys, passwords or personal details in this repo.
 - Text from models, files and the web goes on the page as plain text, never as HTML.
+- The page never reads saved keys. Only `bin/key-limits` does, and it sends the key to OpenRouter alone.
 - `run()` in the page runs fixed commands only. Never put other text into them.
 - Keep the last line of the permissions in `opencode.jsonc` last. It makes commands with secrets files ask first.
 

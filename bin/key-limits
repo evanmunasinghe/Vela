@@ -1,0 +1,14 @@
+#!/bin/bash
+# Usage: key-limits   Asks OpenRouter how much of the free requests and of the key's spending limit is left today.
+# Prints only those numbers. The key goes to OpenRouter alone, and never to the screen, a file or the list of running programs.
+set -euo pipefail
+export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
+opencode api GET /api/credential | python3 -I -c '
+import json, re, sys
+for c in json.load(sys.stdin)["data"]:
+    key = c["value"].get("key", "")
+    if c["integrationID"] == "openrouter" and c["active"] and re.fullmatch(r"[\w-]+", key): print("header = \"Authorization: Bearer %s\"" % key)
+' | curl -fsS -m 15 -K - https://openrouter.ai/api/v1/key | python3 -I -c '
+import json, sys
+d = json.load(sys.stdin)["data"]
+print(json.dumps({k: d.get(k) for k in ("free_model_daily_requests", "limit", "limit_remaining")}))'

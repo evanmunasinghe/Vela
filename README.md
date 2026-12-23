@@ -10,7 +10,7 @@ A small team of AI models that works in the folder you choose. The lead asks you
 | Reviewer | Checks the code, cannot change files | Gemini Neon, on your Google plan |
 | Helper | Finds files, writes documentation | A free model |
 
-If a teammate is not available, a backup steps in. You choose all of them on the Team page.
+If a teammate is not available, a backup steps in. You choose all of them on the Team page. There you can also connect other services with an API key, and see your limits where a service tells them.
 
 ## Set up
 
@@ -92,6 +92,7 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 - When Gemini codes, its commands run in Google's sandbox: no internet, no deleting, no commits. The lead checks the changes and commits them. As helper, Gemini only reads.
 - Research questions go to Google and to websites. The lead is told never to put secrets or private code in them.
 - This repo has no passwords or sign-ins. Each computer signs in by itself.
+- OpenCode saves an API key on that computer only. Paid services bill you for what the team uses, so set a spending limit on their website.
 - Free models may keep what you send them. For private work, add this to the project's own `opencode.json`. It switches the free models off there, so choose other models for the coder and the helper:
 
   ```json

@@ -1056,6 +1056,58 @@
       .meter b {
         font-weight: 600;
       }
+      #free {
+        columns: 2;
+        column-gap: 2.4rem;
+      }
+      #free > p,
+      .service > div:first-child {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 1rem;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      #free > p {
+        margin: 0;
+        padding: 0.45rem 0;
+        break-inside: avoid;
+        border-bottom: 1px solid var(--line);
+      }
+      #free-note {
+        margin-top: 0.8rem;
+      }
+      .service {
+        padding: 0.8rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .service p {
+        margin: 0.2rem 0 0;
+        font-size: 0.92rem;
+      }
+      .service .meter {
+        max-width: 30rem;
+        margin-top: 0.5rem;
+      }
+      #more a {
+        color: var(--lead);
+        font-weight: 600;
+      }
+      #add {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+        gap: 0.7rem 0.9rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      #add p {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+      /* Not a password box, so the browser does not offer to save the key. */
+      #add .secret {
+        -webkit-text-security: disc;
+      }
       .job {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) minmax(0, 21rem);
@@ -1416,9 +1468,13 @@
         #work,
         #accounts,
         .job,
+        #add,
         #docs,
         #graph {
           grid-template-columns: minmax(0, 1fr);
+        }
+        #free {
+          columns: 1;
         }
         #shelf {
           position: static;
@@ -1691,9 +1747,11 @@ Never ask me for a password, a key or a token.</pre>
         <details>
           <summary>Which plans do I need?</summary>
           <p>
-            One is enough to start. Claude Pro is the best choice for the lead,
-            ChatGPT Plus for the code, and Google AI Pro for research and
-            review. The other jobs can use free models.
+            None, if you use free models for every job. One plan makes the work
+            much better. Claude Pro is the best choice for the lead, ChatGPT
+            Plus for the code, and Google AI Pro for research and review. The
+            other jobs can use free models. You can also connect other services
+            with an API key: open Team, and go to the end of the page.
           </p>
         </details>
         <details>
@@ -1779,6 +1837,9 @@ Never ask me for a password, a key or a token.</pre>
         tick: 0,
         acc: { claude: {}, openai: {}, google: {} },
         used: {},
+        cost: {},
+        limits: {},
+        services: [],
         conf: {
           researcher: "gemini-4-neon-medium",
           reviewer: "gemini-4-neon-high",
@@ -1854,10 +1915,13 @@ Never ask me for a password, a key or a token.</pre>
           data = null;
         }
         if (!r.ok)
-          throw new Error(
-            data?.message ||
-              data?.data?.message ||
-              `OpenCode refused this (${r.status}).`,
+          throw Object.assign(
+            new Error(
+              data?.message ||
+                data?.data?.message ||
+                `OpenCode refused this (${r.status}).`,
+            ),
+            { reason: data?.reason },
           );
         return data && !Array.isArray(data) && "data" in data
           ? data.data
@@ -3395,14 +3459,28 @@ Never ask me for a password, a key or a token.</pre>
             });
             if (m.error) {
               steps = null;
-              const t =
-                m.error.type === "aborted"
-                  ? "Stopped here."
-                  : m.error.message || "Something went wrong.";
+              const e = m.error,
+                t =
+                  e.type === "aborted"
+                    ? "Stopped here."
+                    : LIMIT.test(e.type)
+                      ? `${e.type === "provider.free-limit" ? "The free limit of this model is reached." : e.message}${e.retryAfterMs ? ` It works again ${clock(m.time.created + e.retryAfterMs)}.` : ""} To go on now, choose another model on the Team page.`
+                      : e.message || "Something went wrong.";
               out.push({
                 key: m.id + "e",
                 sig: t,
                 make: () => h("p", { class: "error" }, t),
+              });
+            } else if (
+              m.retry &&
+              !m.time.completed &&
+              m.retry.at > Date.now()
+            ) {
+              const t = `${(m.retry.error.message || "The model is not available").replace(/[.\s]+$/, "")}. The team tries again ${clock(m.retry.at)}.`;
+              out.push({
+                key: m.id + "r",
+                sig: t,
+                make: () => h("p", { class: "soft" }, t),
               });
             }
           }
@@ -3790,6 +3868,21 @@ Never ask me for a password, a key or a token.</pre>
             ? { hour: "numeric", minute: "2-digit" }
             : { day: "numeric", month: "short" },
         );
+      // A limit can end tonight or next week, so this always says the day too, unless it is today.
+      const clock = (ms) => {
+        const at = new Date(ms),
+          today = at.toDateString() === new Date().toDateString();
+        return (
+          (today ? "at " : "on ") +
+          at.toLocaleString(undefined, {
+            ...(today ? {} : { weekday: "long" }),
+            hour: "numeric",
+            minute: "2-digit",
+          })
+        );
+      };
+      // OpenCode's names for "you used all you may use".
+      const LIMIT = /^provider\..*(limit|quota)/;
       // Claude writes "Dec 23 at 5:30pm" or "Dec 23 at 5pm".
       function claudeTime(text) {
         const m = text.match(/^(\w+ \d+) at (\d+)(?::(\d+))?(am|pm)$/),
@@ -3845,7 +3938,11 @@ Never ask me for a password, a key or a token.</pre>
         };
         const all = api("GET", "/integration", { dir: state.home }),
           linked = async (id) =>
-            !!(await all).find((i) => i.id === id)?.connections.length;
+            !!(await all)
+              .find((i) => i.id === id)
+              ?.connections.some(
+                (c) => c.method === (id === "openai" ? "oauth" : "external"),
+              );
         await Promise.allSettled([
           (async () => {
             const on =
@@ -4056,6 +4153,10 @@ Never ask me for a password, a key or a token.</pre>
           drawAccounts();
         };
         try {
+          if (id === "openai" && keyOf("openai")?.id)
+            throw new Error(
+              "Remove the OpenAI key below first. Otherwise the team could use the key, which costs money, and not your plan.",
+            );
           if (id === "openai") {
             const t = await api("POST", "/integration/openai/connect/oauth", {
                 dir,
@@ -4158,6 +4259,62 @@ Never ask me for a password, a key or a token.</pre>
         openai: "ChatGPT plan",
         opencode: "Free",
       };
+      // Services for "More models". Any other service that OpenCode knows works too.
+      // Only services whose own documentation says so are marked as free. "limits" is where they show yours.
+      const SERVICES = {
+        openrouter: {
+          info: "some models are free",
+          key: "https://openrouter.ai/settings/keys",
+        },
+        google: {
+          name: "Gemini",
+          info: "has a free plan",
+          key: "https://aistudio.google.com/apikey",
+          limits: "https://aistudio.google.com/rate-limit",
+        },
+        // Its free plan allows about 8,000 tokens a minute, and the lead's first message alone is that big.
+        groq: {
+          info: "free plan is very small",
+          key: "https://console.groq.com/keys",
+          limits: "https://console.groq.com/settings/limits",
+        },
+        cerebras: { key: "https://cloud.cerebras.ai" },
+        mistral: { key: "https://console.mistral.ai/api-keys" },
+        nvidia: { key: "https://build.nvidia.com/settings/api-keys" },
+        deepseek: { key: "https://platform.deepseek.com/api_keys" },
+        openai: { key: "https://platform.openai.com/api-keys" },
+        anthropic: { key: "https://platform.claude.com/settings/keys" },
+        xai: { key: "https://console.x.ai" },
+      };
+      const serviceName = (id) =>
+        SERVICES[id]?.name ||
+        state.services.find((s) => s.id === id)?.name ||
+        id;
+      // The connection of a service that uses a key: saved in OpenCode, or set in the terminal ("env").
+      // A plan that is signed in always comes first.
+      const keyOf = (id) => {
+        const all = state.services.find((s) => s.id === id)?.connections || [];
+        return all.some((c) => c.method === "oauth" || c.method === "external")
+          ? undefined
+          : all.find((c) => c.method === "key" || c.type === "env");
+      };
+      // A price of 0 is not enough: some services list it for models that a paid plan covers, or that hand
+      // the work to paid ones. So "free" is only what OpenCode gives away, or what OpenRouter itself names free.
+      const isFree = (m) =>
+        m.providerID === "openrouter"
+          ? /[:/]free$/.test(m.id)
+          : m.providerID === "opencode" &&
+            m.cost?.length > 0 &&
+            m.cost.every((c) => !c.input && !c.output);
+      const planOf = (m) =>
+        m.providerID !== "opencode" && !keyOf(m.providerID)
+          ? PLAN[m.providerID] || m.providerID
+          : isFree(m)
+            ? "Free"
+            : "API key";
+      const limitOf = (m) => m && state.limits[`${m.providerID}/${m.id}`];
+      const limitText = (l) =>
+        `Limit reached${l.sure ? `, works again ${clock(l.until)}` : ". Try again later"}`;
       const short = (n) =>
         n >= 1e6
           ? (n / 1e6).toFixed(1) + "M"
@@ -4296,7 +4453,7 @@ Never ask me for a password, a key or a token.</pre>
               h(
                 "p",
                 {},
-                "Sign in to your plans, then choose who does each job and how hard they think.",
+                "Sign in to your plans, then choose who does each job and how hard they think. Free models and API keys are at the end of this page.",
               ),
               h("div", { id: "accounts" }),
               h(
@@ -4308,6 +4465,21 @@ Never ask me for a password, a key or a token.</pre>
                 },
                 h("p", { class: "soft" }, "Loading the team…"),
               ),
+              h(
+                "section",
+                {
+                  class: "glass pane",
+                  id: "more",
+                  style: "background:var(--sheet)",
+                },
+                h("h2", {}, "More models"),
+                h("h3", {}, "Free models"),
+                h("div", { id: "free" }),
+                h("p", { class: "soft", id: "free-note" }),
+                h("h3", {}, "With an API key"),
+                h("div", { id: "keys" }),
+                keyForm(),
+              ),
             ),
           );
         drawAccounts();
@@ -4318,18 +4490,28 @@ Never ask me for a password, a key or a token.</pre>
             loadConf(),
             api("GET", "/session/active"),
             api("GET", "/session", { query: { limit: 200, order: "desc" } }),
+            loadServices(),
           ]);
+        await loadLimits(recent.filter((s) => s.time.updated > week));
         if (!$("jobs")) return;
         // ponytail: counts the newest 200 tasks; a very busy week would show a little less than was used
         state.used = {};
+        state.cost = {};
         for (const s of recent)
           if (s.time.updated > week) {
-            state.used[s.agent] = (state.used[s.agent] || 0) + total(s.tokens);
-            if (s.model)
-              state.used[s.model.providerID] =
-                (state.used[s.model.providerID] || 0) + total(s.tokens);
+            const m = s.model;
+            for (const k of [
+              s.agent,
+              ...(m ? [m.providerID, `${m.providerID}/${m.id}`] : []),
+            ])
+              state.used[k] = (state.used[k] || 0) + total(s.tokens);
+            if (m)
+              state.cost[m.providerID] =
+                (state.cost[m.providerID] || 0) + (s.cost || 0);
           }
         state.locked = Object.keys(active).length > 0;
+        drawMore();
+        loadQuota().catch(() => {});
         if (!ready)
           return $("jobs").replaceChildren(
             h("h2", {}, "The team is not set up here"),
@@ -4370,7 +4552,8 @@ Never ask me for a password, a key or a token.</pre>
                 gemini: g,
                 off,
                 agent: agentOf(id),
-                closed: id === "lead" ? "needs the AI Ultra plan" : "",
+                closed:
+                  id === "lead" ? "needs the AI Ultra plan or an API key" : "",
               }),
             ];
             if (g || id === "coder")
@@ -4389,12 +4572,377 @@ Never ask me for a password, a key or a token.</pre>
               );
             return rows;
           }),
-          h(
-            "p",
-            { class: "soft", style: "margin-top:1rem" },
-            `The free models used ${short(state.used.opencode || 0)} tokens in 7 days. They cost nothing, but may keep what you send, so avoid them for private work.`,
-          ),
         );
+      }
+
+      /* ---------- free models and API keys ---------- */
+      const loadServices = async () =>
+        (state.services = await api("GET", "/integration", {
+          dir: state.home,
+        }));
+      // OpenCode saves a reached limit in the task that met it. It counts until the time that the service gave,
+      // or for one hour when it gave none, or until the same model finished newer work.
+      async function loadLimits(recent) {
+        const found = {},
+          name = (s) => `${s.model?.providerID}/${s.model?.id}`;
+        await Promise.all(
+          recent
+            .filter((s) => s.outcome === "failed" && s.model)
+            .map(async (s) => {
+              const [m] = await api("GET", `/session/${s.id}/message`, {
+                query: { limit: 1, order: "desc" },
+              }).catch(() => []);
+              if (!LIMIT.test(m?.error?.type)) return;
+              const at = m.time.created,
+                wait = m.error.retryAfterMs,
+                until = at + (wait ?? 3600000);
+              if (
+                until > Date.now() &&
+                !(found[name(s)]?.until >= until) &&
+                !recent.some(
+                  (x) =>
+                    name(x) === name(s) &&
+                    x.outcome === "succeeded" &&
+                    x.time.updated > at,
+                )
+              )
+                found[name(s)] = { until, sure: wait !== undefined };
+            }),
+        );
+        state.limits = found;
+      }
+      // Only OpenRouter tells how much is left. The script gives the numbers, so the page never sees the key.
+      async function loadQuota() {
+        state.quota = null;
+        if (keyOf("openrouter")?.type !== "credential") return;
+        const r = await result("bin/key-limits", link.here);
+        state.quota = r.exit === 0 ? JSON.parse(r.output) : "none";
+        drawMore();
+      }
+      function quotaMeters() {
+        const q = state.quota || {},
+          day = q.free_model_daily_requests,
+          pct = (left, all) =>
+            all > 0 ? Math.max(0, Math.round((left / all) * 100)) : 0,
+          bar = (label, left, text) =>
+            h(
+              "div",
+              { class: "meter" },
+              h("div", {}, h("b", {}, label), h("span", {}, text)),
+              tube(left, `${label}: ${text}`),
+            );
+        return [
+          day &&
+            bar(
+              "Free requests today",
+              pct(day.remaining, day.limit),
+              `${Math.max(0, day.remaining)} of ${day.limit} left, resets ${clock(new Date().setUTCHours(24, 0, 0, 0))}`,
+            ),
+          q.limit
+            ? bar(
+                "Spending limit of the key",
+                pct(q.limit_remaining, q.limit),
+                `$${Math.max(0, q.limit_remaining).toFixed(2)} of $${q.limit.toFixed(2)} left`,
+              )
+            : null,
+          q === "none"
+            ? h(
+                "p",
+                { class: "soft" },
+                "OpenRouter did not tell its limits just now.",
+              )
+            : null,
+        ];
+      }
+      function drawMore() {
+        if (!$("free")) return;
+        const free = state.models.filter(
+          (m) => m.providerID === "opencode" && isFree(m),
+        );
+        fill(
+          $("free"),
+          free.map((m) => {
+            const l = limitOf(m),
+              used = state.used[`opencode/${m.id}`];
+            return h(
+              "p",
+              {},
+              h("b", {}, m.name.replace(/\s+free$/i, "")),
+              h(
+                "span",
+                { class: l ? "error" : "soft" },
+                l
+                  ? limitText(l)
+                  : used
+                    ? `${short(used)} tokens in 7 days`
+                    : "Not used in 7 days",
+              ),
+            );
+          }),
+        );
+        $("free-note").textContent = free.length
+          ? "OpenCode gives these for free, without an account. It has limits, but does not tell how much is left. When a limit is reached, you see here when the model works again. Free models may keep what you send, so avoid them for private work."
+          : "OpenCode has no free models right now.";
+        const on = state.services.filter((s) => keyOf(s.id));
+        fill(
+          $("keys"),
+          on.length
+            ? null
+            : h("p", { class: "soft" }, "No service is connected yet."),
+          on.map((s) => {
+            const c = keyOf(s.id),
+              list = state.models.filter((m) => m.providerID === s.id),
+              none = list.filter(isFree).length,
+              cost = state.cost[s.id],
+              page = SERVICES[s.id]?.limits;
+            return h(
+              "div",
+              { class: "service" },
+              h(
+                "div",
+                {},
+                h("b", {}, serviceName(s.id)),
+                c.id
+                  ? h(
+                      "button",
+                      {
+                        disabled: state.locked,
+                        "aria-label": `Remove the key of ${serviceName(s.id)}`,
+                        onclick: act(() => removeKey(s.id, c.id)),
+                      },
+                      "Remove",
+                    )
+                  : h(
+                      "span",
+                      { class: "soft" },
+                      `From ${c.name} on this computer`,
+                    ),
+              ),
+              h(
+                "p",
+                { class: "soft" },
+                `${list.length} models${none ? `, ${none} free` : ""}.`,
+                cost
+                  ? ` The team used about $${cost.toFixed(2)} in 7 days, at normal prices.`
+                  : "",
+                page
+                  ? [
+                      " ",
+                      h(
+                        "a",
+                        {
+                          href: page,
+                          target: "_blank",
+                          rel: "noopener noreferrer",
+                        },
+                        "See your limits",
+                      ),
+                    ]
+                  : null,
+              ),
+              s.id === "openrouter" ? quotaMeters() : null,
+              list
+                .filter(limitOf)
+                .map((m) =>
+                  h(
+                    "p",
+                    { class: "error" },
+                    `${m.name}: ${limitText(limitOf(m))}`,
+                  ),
+                ),
+            );
+          }),
+        );
+        const pick = $("service");
+        if (pick && pick.options.length < 2 && state.services.length)
+          fillServices(pick);
+      }
+      const keyMethod = (id) =>
+        state.services
+          .find((s) => s.id === id)
+          ?.methods.find((m) => m.type === "key");
+      function fillServices(pick) {
+        const known = Object.keys(SERVICES).filter(keyMethod),
+          rest = state.services
+            .map((s) => s.id)
+            .filter((id) => keyMethod(id) && !SERVICES[id])
+            .sort((a, b) => serviceName(a).localeCompare(serviceName(b))),
+          group = (title, ids) =>
+            h(
+              "optgroup",
+              STYLED ? {} : { label: title },
+              STYLED ? h("legend", {}, title) : null,
+              ids.map((id) =>
+                choice(id, serviceName(id), { note: SERVICES[id]?.info }),
+              ),
+            );
+        pick.append(group("Often used", known), group("All others", rest));
+      }
+      function keyForm() {
+        const pick = h(
+            "select",
+            { id: "service", "aria-label": "Service" },
+            STYLED
+              ? h("button", { type: "button" }, h("selectedcontent"))
+              : null,
+            choice("", "Choose a service"),
+          ),
+          // Some services also need an address or an account number.
+          extra = h("div", { hidden: true, style: "grid-column:1/-1" }),
+          secret = h("input", {
+            type: "text",
+            class: "secret",
+            autocomplete: "off",
+            autocapitalize: "off",
+            "aria-label": "API key",
+            placeholder: "Paste the API key",
+          }),
+          help = h("p", { class: "soft", role: "status" }),
+          rule =
+            "OpenCode saves the key on this computer only. Paid services bill you for what the team uses, so set a spending limit on their website.";
+        secret.spellcheck = false;
+        help.textContent = rule;
+        const add = h(
+          "button",
+          {
+            class: "main",
+            onclick: act(async () => {
+              const id = pick.value,
+                key = secret.value.trim(),
+                boxes = [...extra.querySelectorAll("input")];
+              if (!id) return pick.focus();
+              const empty = [...boxes, secret].find((x) => !x.value.trim());
+              if (empty) return empty.focus();
+              add.textContent = "Checking the key…";
+              try {
+                await addKey(
+                  id,
+                  key,
+                  Object.fromEntries(
+                    boxes.map((b) => [b.name, b.value.trim()]),
+                  ),
+                );
+              } finally {
+                add.textContent = "Connect";
+              }
+              secret.value = pick.value = "";
+              extra.hidden = true;
+              extra.replaceChildren();
+              help.textContent = `${serviceName(id)} is connected. You can now choose its models above.`;
+            }),
+          },
+          "Connect",
+        );
+        secret.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.isComposing) add.click();
+        });
+        pick.addEventListener("change", () => {
+          const id = pick.value,
+            url = SERVICES[id]?.key,
+            asks = keyMethod(id)?.form || [];
+          extra.hidden = !asks.length;
+          fill(
+            extra,
+            asks.map((f) =>
+              h("input", {
+                type: "text",
+                name: f.key,
+                "aria-label": f.title || f.key,
+                placeholder: `${f.title || f.key}${f.placeholder ? ", " + f.placeholder : ""}`,
+                style: "margin-bottom:.5rem",
+              }),
+            ),
+          );
+          fill(
+            help,
+            url
+              ? [
+                  h(
+                    "a",
+                    { href: url, target: "_blank", rel: "noopener noreferrer" },
+                    `Get a key from ${serviceName(id)}`,
+                  ),
+                  ". ",
+                ]
+              : null,
+            rule,
+          );
+        });
+        return h("div", { id: "add" }, pick, secret, add, extra, help);
+      }
+      // OpenCode needs a moment to show the models of a new key, or to take away those of a removed one.
+      async function settled(id, there) {
+        let mine;
+        for (let i = 0; i < 12; i++) {
+          await sleep(500);
+          await loadModels(state.home);
+          mine = state.models.filter((m) => m.providerID === id);
+          if (!!mine.length === there) break;
+        }
+        return mine;
+      }
+      async function addKey(id, key, answer) {
+        const name = serviceName(id),
+          dir = state.home;
+        await loadServices();
+        if (keyOf(id))
+          throw new Error(
+            `${name} already has a key. Remove that one first, then add the new one.`,
+          );
+        if (id === "openai" && state.acc.openai.on)
+          throw new Error(
+            "ChatGPT is already connected with your plan. A key would cost extra, so the team does not need it.",
+          );
+        await api(
+          "POST",
+          `/integration/${encodeURIComponent(id)}/connect/key`,
+          {
+            dir,
+            body: { key, ...(Object.keys(answer).length ? { answer } : {}) },
+          },
+        );
+        const mine = await settled(id, true);
+        await loadServices();
+        // OpenCode takes any text as a key, so ask the cheapest model for one word. Only a clear "wrong key" counts.
+        const price = (m) =>
+            (m.status === "active" ? 0 : 1e6) +
+            (isFree(m) ? -1 : (m.cost?.[0]?.input ?? 1e5)),
+          [test] = mine.sort((a, b) => price(a) - price(b));
+        const refused =
+          test &&
+          (await Promise.race([
+            sleep(25000),
+            api("POST", "/experimental/generate", {
+              dir,
+              body: {
+                prompt: "Say ok",
+                model: { providerID: id, id: test.id },
+              },
+            }).catch((e) => e.reason === "authentication"),
+          ])) === true;
+        if (refused) {
+          await api("DELETE", `/credential/${keyOf(id).id}`);
+          await settled(id, false);
+          await showTeam();
+          throw new Error(
+            `${name} did not accept this key, so it was not saved. Copy the key again and paste it here.`,
+          );
+        }
+        await showTeam();
+      }
+      async function removeKey(id, credential) {
+        const name = serviceName(id),
+          who = state.agents
+            .filter((a) => a.model?.providerID === id && ROLES[a.id])
+            .map((a) => ROLES[a.id].name);
+        if (who.length)
+          throw new Error(
+            `${[...new Set(who)].join(" and ")}: still on a model from ${name}. Choose another model there first.`,
+          );
+        if (!confirm(`Remove the key of ${name} from this computer?`)) return;
+        await api("DELETE", `/credential/${credential}`);
+        await settled(id, false);
+        await showTeam();
       }
       const STYLED = CSS.supports("appearance", "base-select");
       // One line of the menu. "plan" shows when the menu is closed, and "note" when it is open.
@@ -4456,8 +5004,12 @@ Never ask me for a password, a key or a token.</pre>
               ? m.name.replace(/\s+free$/i, "")
               : m.name,
             {
-              plan: PLAN[m.providerID] || m.providerID,
-              note: m.status === "beta" ? "beta" : "",
+              plan: planOf(m),
+              note: limitOf(m)
+                ? "limit reached"
+                : m.status === "beta"
+                  ? "beta"
+                  : "",
             },
           );
         const order = Object.keys(PLANS),
@@ -4480,15 +5032,22 @@ Never ask me for a password, a key or a token.</pre>
         ]);
         if (!groups.openai)
           out.push([PLANS.openai, wait("Sign in above to see them")]);
+        // Your plans first, then the free models, then the services with a key.
+        const place = ([p]) =>
+          keyOf(p) && p !== "opencode" ? 99 : (order.indexOf(p) + 99) % 99;
         for (const [p, list] of Object.entries(groups).sort(
-          (a, b) => order.indexOf(a[0]) - order.indexOf(b[0]),
+          (a, b) => place(a) - place(b),
         )) {
           if (p !== "claude-agent") {
             out.push([
-              PLANS[p] || p,
+              keyOf(p)
+                ? `${p === "opencode" ? "OpenCode, free and" : serviceName(p) + ","} with your API key`
+                : PLANS[p] || p,
               list
                 .sort(
-                  (a, b) => (b.time?.released || 0) - (a.time?.released || 0),
+                  (a, b) =>
+                    isFree(b) - isFree(a) ||
+                    (b.time?.released || 0) - (a.time?.released || 0),
                 )
                 .map(line),
             ]);
@@ -4640,6 +5199,9 @@ Never ask me for a password, a key or a token.</pre>
             {},
             name ? h("span", { class: "name" }, name) : null,
             h("p", { class: "soft" }, job),
+            !off && !gemini && limitOf(now)
+              ? h("p", { class: "error" }, limitText(limitOf(now)) + ".")
+              : null,
           ),
           sel,
           levels.length
@@ -4656,7 +5218,7 @@ Never ask me for a password, a key or a token.</pre>
             : h(
                 "p",
                 { class: "soft" },
-                off ? "" : "This model has no effort setting.",
+                off || !value ? "" : "This model has no effort setting.",
               ),
         );
       }

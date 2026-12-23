@@ -23,6 +23,10 @@ yes() { local a=; [ -z "$auto" ] || return 0; read -rp "$1 [y/N] " a || echo; [[
 title() { printf '\n%s\n' "$1"; }
 oc2() { opencode --version 2>/dev/null | grep -qE '(^|[ v])2\.'; }
 claude_in() { has claude && claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; }
+# An OpenAI API key is also a connection, but it is not the ChatGPT plan: each use costs money.
+chatgpt_in() { opencode api GET /api/integration 2>/dev/null | python3 -I -c '
+import json, sys
+sys.exit(not any(c.get("method") == "oauth" for i in json.load(sys.stdin)["data"] if i["id"] == "openai" for c in i["connections"]))' 2>/dev/null; }
 gemini_in() { has agy && agy login --status >/dev/null 2>&1; }
 accounts() { opencode auth list 2>/dev/null; }
 models() { opencode models 2>/dev/null | grep -oE '^[a-z0-9-]+/[^[:space:]]+'; }
@@ -52,7 +56,7 @@ report() {
   t=$(team)
   if grep -q '^lead ' <<<"$t"; then ok "The team is loaded for $place"; else no "The team is not loaded for $place" "Run setup.sh without --check"; bad=1; fi
   claude_in && ok "Claude is signed in" || no "Claude" "Run: claude auth login"
-  accounts | grep -qiE 'openai|chatgpt' && ok "ChatGPT is connected" || no "ChatGPT" "Run: opencode auth login openai --method chatgpt-token-sharing"
+  chatgpt_in && ok "ChatGPT is connected" || no "ChatGPT" "Run: opencode auth login openai --method chatgpt-token-sharing"
   gemini_in && ok "Gemini is signed in" || no "Gemini" "Run: agy login"
   [ -x "$HOME/.local/bin/gemini-review" ] && [ -x "$HOME/.local/bin/gemini-research" ] && [ -x "$HOME/.local/bin/gemini-work" ] && ok "Gemini commands" || no "Gemini commands" "Run setup.sh without --check"
   has graphify && [ -x "$HOME/.local/bin/project-map" ] && ok "Project docs and code map" || no "Project docs and code map" "Run setup.sh without --check"
@@ -136,7 +140,7 @@ if has claude; then
   claude_in || { yes "Sign in to Claude now? Your browser opens." && claude auth login; }
   ! claude_in || accounts | grep -qi claude || opencode auth login claude-agent
 fi
-accounts | grep -qiE 'openai|chatgpt' || { yes "Connect ChatGPT now? Your browser opens. Finish there within a few minutes." && opencode auth login openai --method chatgpt-token-sharing; }
+chatgpt_in || { yes "Connect ChatGPT now? Your browser opens. Finish there within a few minutes." && opencode auth login openai --method chatgpt-token-sharing; }
 ! has agy || gemini_in || { yes "Sign in to Google for Gemini now? Your browser opens." && agy login; }
 
 # ---------------------------------------------------------------- models
@@ -157,7 +161,7 @@ if idle; then
       ?*) ! grep -qxF claude-agent/sonnet <<<"$list" || use "$who" claude-agent/sonnet ;;
     esac </dev/null
   done <<<"$now"
-  gpt=$(grep '^openai/' <<<"$list")
+  gpt=$(! chatgpt_in || grep '^openai/' <<<"$list")
   if [ -n "$gpt" ] && ! grep -q '^coder openai/' <<<"$now"; then
     echo; echo "Which ChatGPT model should write the code? Press Enter with no number to keep the current one."
     n=0; while read -r m; do n=$((n + 1)); printf '  %2d  %s\n' "$n" "$m"; done <<<"$gpt"
