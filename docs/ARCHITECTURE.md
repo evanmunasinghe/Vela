@@ -56,6 +56,7 @@ Vela lets one person run several AI models as a team on their own computer. Open
 - **A commit takes exactly the files with a tick.** The command names each one, so a file that appears later, or that was already added, stays out. Files that often hold passwords (`SECRET`) start without a tick.
 - **The Git buttons never leave a half merge.** When both sides changed the same lines, the page takes the merge back and says so. It has no button that throws away changes, because that cannot be undone.
 - **No other branch while the team works.** Switching, merging, pulling and undoing wait until no task runs in the folder. A commit is possible while the lead waits for an answer, because its first question is often about changes that are not committed.
+- **`--dangerously-skip-permissions` answers in the page, not in the rules.** `Vela.command` passes it on with the key, and `load()` replies `once` to each request of the open task. So nothing is saved, `opencode.jsonc` stays the same, and tasks in the terminal still ask.
 - **The team is locked while a task runs.** A change of settings reloads OpenCode, which cancels questions that wait for an answer.
 
 ## Rules that must not be broken

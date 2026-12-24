@@ -1738,6 +1738,12 @@
       >
       <button id="folder" hidden></button>
       <span class="gap"></span>
+      <strong
+        id="skips"
+        title="Started with --dangerously-skip-permissions. Close the page and open Vela the normal way to be asked again."
+        hidden
+        >Runs without asking</strong
+      >
       <button
         id="left"
         title="How much of each plan is left. Open the team."
@@ -1965,6 +1971,7 @@ Never ask me for a password, a key or a token.</pre>
         server = `http://127.0.0.1:${new URL(link.url || "http://127.0.0.1:49374").port}`;
 
       const $ = (id) => document.getElementById(id);
+      $("skips").hidden = !link.skip;
       const view = $("view");
       const state = {
         folder: "",
@@ -3315,6 +3322,18 @@ Never ask me for a password, a key or a token.</pre>
           }),
         );
         if (state.task !== id || state.tick !== mine) return;
+        // Started with --dangerously-skip-permissions. "once" saves nothing, so a normal start asks again.
+        // ponytail: only the open task. Others wait until you open them, and what the terminal runs is not touched.
+        if (link.skip)
+          await Promise.all(
+            all.flatMap((p) =>
+              p.asks.splice(0).map((a) =>
+                api("POST", `/session/${p.s.id}/permission/${a.id}/reply`, {
+                  body: { decision: "once" },
+                }).catch(() => p.asks.push(a)),
+              ),
+            ),
+          );
         state.crew = crew;
         state.parts = all;
         // What /undo took back stays stored until your next message, but it is not shown.

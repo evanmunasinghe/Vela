@@ -46,6 +46,14 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 Finished code is on its own Git branch. The team never merges or pushes unless you ask. The buttons for that are at the top of the Work page.
 
+### Without the permission cards
+
+```bash
+./Vela.command --dangerously-skip-permissions
+```
+
+The page then allows every request of the open task by itself: deleting, installing, downloading, pushing, folders outside the project, and commands that use files with passwords. Use it only where nothing can be lost, such as a container or a test copy. The lead's own questions and its plan still wait for you, and what a role may never do stays forbidden. It counts until you close the page. The top of the page shows **Runs without asking** while it is on.
+
 ## Run it, and Git
 
 - **Run** starts your project on this computer. The page finds the command, for example `npm run dev`, and shows it next to the button. Click the command to choose another one or type your own. When the project tells its address, you get a button that opens it. If it stops with an error, one click puts the error into the text box for the team.

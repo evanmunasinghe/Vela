@@ -1,7 +1,9 @@
 #!/bin/bash
 # Double-click on a Mac, or run ./Vela.command on Linux.
 # Starts OpenCode if needed, hands the page to your browser once, then exits.
+# With --dangerously-skip-permissions the page allows every request of the open task by itself.
 set -euo pipefail
+case "$*" in ''|--dangerously-skip-permissions) ;; *) echo "Usage: $0 [--dangerously-skip-permissions]" >&2; exit 2;; esac
 me=$0; [ ! -L "$me" ] || me=$(readlink "$me")   # works from the Desktop shortcut too
 cd "$(dirname "$me")"
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -11,12 +13,13 @@ command -v opencode >/dev/null || stop "OpenCode is not installed."
 command -v python3 >/dev/null || stop "Python 3 is not installed."
 why=$(opencode service start 2>&1) || stop "OpenCode did not start: $(grep -m2 '^Error' <<<"$why" || true)"
 
-python3 -I - <<'PY' || stop "The page did not open."
+python3 -I - "$@" <<'PY' || stop "The page did not open."
 import http.server, json, os, pathlib, re, secrets, sys, time, webbrowser
 
 state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "opencode/service.json"
 info = json.loads(state.read_text())
-link = json.dumps({"url": info["url"], "key": info["password"], "here": os.getcwd()}).replace("<", "\\u003c")
+link = json.dumps({"url": info["url"], "key": info["password"], "here": os.getcwd(),
+    "skip": "--dangerously-skip-permissions" in sys.argv}).replace("<", "\\u003c")
 # An editor may put "null" on its own line, so spaces around it are fine.
 page, found = re.subn(r'(type="application/json">)\s*null\s*(?=<)', lambda m: m[1] + link, pathlib.Path("index.html").read_text("utf-8"), count=1)
 if not found: sys.exit("index.html has no place for the key. Get the file again with: git checkout index.html")
