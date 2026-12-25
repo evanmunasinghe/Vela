@@ -12,61 +12,50 @@
     <title>Vela</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg stroke-width='3' stroke-linecap='round'%3E%3Cpath stroke='%233450d4' d='M2 3h6'/%3E%3Cpath stroke='%230c7a5f' d='M6 8h7'/%3E%3Cpath stroke='%23e0ad00' d='M10 13h4'/%3E%3C/g%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke-width='3'%3E%3Cpath stroke='%23008a50' d='M7.5 11H11'/%3E%3Cpath stroke='%232f63d8' d='M0 4h4l5 7'/%3E%3Ccircle cx='12.5' cy='11' r='2.2' fill='%23fff' stroke='%23008a50' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E"
     />
     <style>
+      /* A metro map: each role is a line with its own colour, each stage of a task is a station,
+   and the work changes lines when the lead hands it over. Yellow means only "your turn". */
       :root {
         color-scheme: light dark;
-        --ground: #dfe8f4;
-        --ink: #14203d;
-        --soft: #44527a;
-        --line: rgb(20 32 61 / 0.14);
-        --glass: rgb(255 255 255 / 0.5);
-        --sheet: rgb(255 255 255 / 0.8);
-        --field: rgb(255 255 255 / 0.72);
-        --well: rgb(20 32 61 / 0.08);
-        --shine: rgb(255 255 255 / 0.95);
-        --rim: rgb(255 255 255 / 0.55);
-        --shade: rgb(24 44 96 / 0.16);
-        --lead: #2f55d4;
-        --researcher: #0a6687;
-        --coder: #0a694c;
-        --reviewer: #a62c78;
-        --helper: #855500;
-        --you: #ffd447;
-        --on-you: #14203d;
-        --add: #d3efe2;
-        --del: #f9dae4;
-        --bad: #b0213f;
-        --bands: 0.3;
-        --thumb: rgb(255 255 255 / 0.92);
-        --light: 0.55;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --ground: #0e1530;
-          --ink: #eef2ff;
-          --soft: #b4c0e4;
-          --line: rgb(214 224 255 / 0.16);
-          --glass: rgb(58 74 128 / 0.38);
-          --sheet: rgb(20 28 58 / 0.82);
-          --field: rgb(12 18 42 / 0.6);
-          --well: rgb(0 0 0 / 0.3);
-          --shine: rgb(255 255 255 / 0.34);
-          --rim: rgb(255 255 255 / 0.13);
-          --shade: rgb(0 0 0 / 0.4);
-          --lead: #aebeff;
-          --researcher: #5cc8ee;
-          --coder: #4cd0a8;
-          --reviewer: #f9b0da;
-          --helper: #e6b55c;
-          --add: #17443a;
-          --del: #55263a;
-          --bad: #ffb0c0;
-          --bands: 0.3;
-          --thumb: rgb(150 172 255 / 0.3);
-          --light: 0.16;
-        }
+        --ground: light-dark(#edf1f5, #0d1b2c);
+        --sheet: light-dark(#ffffff, #14273d);
+        --field: light-dark(#ffffff, #0f2033);
+        --line: light-dark(#c9d4df, #2f4861);
+        --edge: light-dark(#7d8fa3, #6f879f);
+        --ink: light-dark(#10263f, #eaf1f8);
+        --soft: light-dark(#4a5e75, #a9bacb);
+        --nav: light-dark(#12304f, #1d3a5a);
+        --nav-ink: #eef4fa;
+        --nav-soft: #a9c0d8;
+        --nav-on: light-dark(#23486f, #2a4b6e);
+        --main: light-dark(#12304f, #eaf1f8);
+        --on-main: light-dark(#ffffff, #0d1b2c);
+        --lead: light-dark(#1f4fbf, #93b4ff);
+        --researcher: light-dark(#00738f, #55c6e4);
+        --coder: light-dark(#007a46, #56cd92);
+        --reviewer: light-dark(#ad2f7d, #f293c8);
+        --helper: light-dark(#985300, #eab163);
+        --on-line: light-dark(#ffffff, #0d1b2c);
+        --you: #ffc629;
+        --on-you: #10263f;
+        --add: light-dark(#d8f0e2, #17443a);
+        --del: light-dark(#fbdde1, #55263a);
+        --bad: light-dark(#c8102e, #ff9aa7);
+        /* Three corners and six text sizes, for every screen. */
+        --r1: 4px;
+        --r2: 8px;
+        --r3: 14px;
+        --t1: 0.8rem;
+        --t2: 0.9rem;
+        --t3: 1rem;
+        --t4: 1.2rem;
+        --t5: 1.6rem;
+        --t6: 2.4rem;
+        --sign:
+          "Avenir Next Condensed", "Roboto Condensed", "Ubuntu Condensed",
+          "Arial Narrow", system-ui, sans-serif;
       }
       * {
         box-sizing: border-box;
@@ -81,34 +70,13 @@
         margin: 0;
         color: var(--ink);
         font:
-          16px/1.5 "Avenir Next",
+          var(--t3) / 1.5 "Avenir Next",
           "Nunito Sans",
           Ubuntu,
           "Segoe UI",
           system-ui,
           sans-serif;
       }
-      /* The team's five colours as broad currents. They give the glass something to bend. */
-      #currents {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-        opacity: var(--bands);
-      }
-      #currents path {
-        fill: none;
-        stroke-width: 104;
-        stroke-linecap: round;
-      }
-      #currents .light {
-        stroke: #fff;
-        stroke-width: 14;
-        opacity: var(--light);
-        transform: translateY(-27px);
-      }
-
       button,
       input,
       select,
@@ -116,19 +84,33 @@
         font: inherit;
         color: inherit;
       }
-      h1 {
-        font-size: 2rem;
+      h1,
+      h2,
+      h3,
+      .sign,
+      .name,
+      .who {
+        font-family: var(--sign);
+        font-weight: 600;
         line-height: 1.2;
+      }
+      h1 {
+        font-size: var(--t6);
         margin: 0 0 0.4rem;
-        font-weight: 700;
-        letter-spacing: -0.015em;
       }
       h2 {
-        font-size: 1.2rem;
+        font-size: var(--t4);
         margin: 0 0 0.7rem;
+      }
+      h3 {
+        font-size: var(--t4);
       }
       p {
         margin: 0 0 0.7rem;
+      }
+      small {
+        font-size: var(--t1);
+        font-weight: 400;
       }
       code,
       pre,
@@ -139,84 +121,87 @@
       .soft {
         color: var(--soft);
       }
+      .error {
+        color: var(--bad);
+      }
       .row {
         display: flex;
         gap: 0.6rem;
         align-items: center;
         flex-wrap: wrap;
       }
+      .gap {
+        flex: 1;
+      }
       :focus-visible {
         outline: 3px solid var(--lead);
         outline-offset: 2px;
       }
+      .panel {
+        background: var(--sheet);
+        border: 1px solid var(--line);
+        border-radius: var(--r3);
+      }
 
-      .glass {
-        background: var(--glass);
-        -webkit-backdrop-filter: blur(16px) saturate(1.7);
-        backdrop-filter: blur(16px) saturate(1.7);
-        border-radius: 26px;
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          inset 0 -1px 1px -0.5px var(--rim),
-          inset 0 0 0 1px var(--rim),
-          0 10px 34px -8px var(--shade);
-      }
-      /* Chrome can bend the picture at the edges as real glass does. Other browsers show the blur only. */
-      .lens .bend {
-        backdrop-filter: url(#lens) blur(5px) saturate(1.6);
-      }
-      button {
+      button,
+      a.button {
         cursor: pointer;
-        border: 0;
-        border-radius: 99px;
-        padding: 0.5rem 1.05rem;
+        min-height: 2.4rem;
+        padding: 0.35rem 0.95rem;
+        border: 1px solid var(--edge);
+        border-radius: var(--r2);
         font-weight: 600;
-        background: var(--field);
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          inset 0 0 0 1px var(--line);
-        transition: transform 0.12s ease-out;
+        background: var(--sheet);
       }
       button:hover:not(:disabled) {
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          inset 0 0 0 1.5px var(--ink);
-      }
-      button:active:not(:disabled) {
-        transform: scale(0.96);
+        border-color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--ink);
       }
       button:disabled {
         opacity: 0.5;
         cursor: not-allowed;
       }
-      button.main {
-        background: var(--ink);
-        color: var(--ground);
+      button.main,
+      a.button {
+        background: var(--main);
+        border-color: var(--main);
+        color: var(--on-main);
+      }
+      a.button {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
       }
       button.plain {
         background: none;
-        box-shadow: none;
+        border-color: transparent;
         padding-inline: 0.6rem;
       }
       button.plain:hover:not(:disabled) {
         text-decoration: underline;
+        border-color: transparent;
         box-shadow: none;
       }
       textarea,
       input[type="text"],
       select {
         width: 100%;
-        border: 0;
+        padding: 0.6rem 0.85rem;
+        border: 1px solid var(--edge);
+        border-radius: var(--r2);
         background: var(--field);
-        border-radius: 16px;
-        padding: 0.7rem 0.95rem;
-        box-shadow:
-          inset 0 0 0 1px var(--line),
-          inset 0 1px 3px var(--well);
+      }
+      ::placeholder {
+        color: var(--soft);
+        opacity: 1;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+        min-height: 5.6rem;
       }
       select {
-        padding: 0.55rem 0.8rem;
-        border-radius: 99px;
+        padding: 0.45rem 0.8rem;
         text-overflow: ellipsis;
       }
       select:disabled {
@@ -224,9 +209,6 @@
       }
       /* The model menu. Browsers that cannot style it show their own menu with the same choices. */
       @supports (appearance: base-select) {
-        select {
-          --panel: linear-gradient(var(--sheet), var(--sheet)), var(--ground);
-        }
         select,
         select::picker(select) {
           appearance: base-select;
@@ -235,13 +217,14 @@
           display: flex;
           align-items: center;
           gap: 0.7rem;
-          min-height: 2.6rem;
-          padding: 0.4rem 1.05rem;
+          min-height: 2.4rem;
+          padding: 0.35rem 0.95rem;
           cursor: pointer;
         }
         select:hover:not(:disabled),
         select:open {
-          box-shadow: inset 0 0 0 1.5px var(--ink);
+          border-color: var(--ink);
+          box-shadow: inset 0 0 0 1px var(--ink);
         }
         select:disabled {
           cursor: not-allowed;
@@ -267,8 +250,6 @@
         }
         select small {
           flex: none;
-          font-size: 0.82rem;
-          font-weight: 500;
           color: var(--soft);
         }
         selectedcontent .note,
@@ -299,21 +280,16 @@
           box-sizing: border-box;
           width: anchor-size(width);
           max-height: min(27rem, 100% - 1.2rem);
-          margin-block: 0.45rem;
-          padding: 0 0.45rem 0.45rem;
-          border: 0;
-          border-radius: 22px;
+          margin-block: 0.35rem;
+          padding: 0 0.4rem 0.4rem;
+          border: 1px solid var(--edge);
+          border-radius: var(--r2);
           overflow: hidden auto;
           overscroll-behavior: contain;
           scrollbar-width: thin;
-          scrollbar-color: color-mix(in srgb, var(--soft) 45%, transparent)
-            transparent;
           color: var(--ink);
-          background: var(--panel);
-          box-shadow:
-            inset 0 1.5px 1px -0.5px var(--shine),
-            inset 0 0 0 1px var(--line),
-            0 18px 48px -6px var(--shade);
+          background: var(--sheet);
+          box-shadow: 0 12px 32px rgb(9 20 34 / 0.25);
         }
         optgroup {
           padding: 0;
@@ -323,19 +299,19 @@
           top: 0;
           z-index: 1;
           width: 100%;
-          padding: 0.75rem 0.8rem 0.35rem;
-          font-size: 0.86rem;
+          padding: 0.7rem 0.7rem 0.3rem;
+          font-size: var(--t2);
           font-weight: 600;
           color: var(--soft);
-          background: var(--panel);
+          background: var(--sheet);
         }
         option {
           display: flex;
           align-items: center;
           gap: 0.7rem;
           min-height: 2.35rem;
-          padding: 0.3rem 0.8rem;
-          border-radius: 13px;
+          padding: 0.3rem 0.7rem;
+          border-radius: var(--r1);
           font-weight: 500;
           cursor: pointer;
         }
@@ -344,16 +320,19 @@
         }
         option:hover,
         option:focus-visible {
-          background: var(--well);
+          background: var(--ground);
         }
         option:focus-visible {
-          outline: 2px solid var(--c);
+          outline: 2px solid var(--c, var(--lead));
           outline-offset: -2px;
         }
         option:checked {
-          color: var(--c);
-          font-weight: 700;
-          background: color-mix(in srgb, var(--c) 13%, transparent);
+          color: var(--on-line);
+          font-weight: 600;
+          background: var(--c, var(--lead));
+        }
+        option:checked small {
+          color: inherit;
         }
         option::checkmark {
           content: "✓";
@@ -371,136 +350,266 @@
           box-shadow: 0 -0.35rem 0 -0.28rem var(--line);
         }
       }
-      textarea {
-        resize: vertical;
-        min-height: 5.6rem;
-      }
-      @media (prefers-reduced-transparency: reduce) {
-        :root {
-          --glass: var(--ground);
-          --sheet: var(--ground);
-          --field: var(--ground);
-          --bands: 0.12;
-        }
-      }
       @media (prefers-reduced-motion: reduce) {
         *,
-        *::before {
+        *::before,
+        *::after {
           animation: none !important;
           transition: none !important;
         }
       }
 
+      /* The bar on top. Every open task is a tab, and the open one runs into the page. */
       header {
         position: sticky;
-        top: 0.8rem;
+        top: 0;
         z-index: 5;
+        display: flex;
+        align-items: end;
+        gap: 0.3rem;
+        margin-bottom: 1rem;
+        padding: 0.5rem 1rem 0 1.2rem;
+        background: var(--nav);
+        color: var(--nav-ink);
+      }
+      header button {
+        border: 0;
+        background: none;
+        font-weight: 500;
+      }
+      header button:hover:not(:disabled) {
+        background: var(--nav-on);
+        box-shadow: none;
+      }
+      header :focus-visible {
+        outline-color: #fff;
+        outline-offset: -3px;
+      }
+      header > * {
+        flex: none;
+      }
+      header > :not(#tasks) {
+        margin-bottom: 0.45rem;
+      }
+      header > .gap {
+        flex: 1;
+      }
+      header .brand {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        margin: 0.8rem 1.2rem;
-        padding: 0.5rem 0.6rem 0.5rem 1.3rem;
-        border-radius: 99px !important;
-      }
-      header strong {
-        font-size: 1.05rem;
+        height: 2.4rem;
         margin-right: 0.4rem;
+        font: 600 var(--t5) / 1 var(--sign);
+      }
+      header .brand svg {
+        width: 1.8rem;
+        height: 1.45rem;
       }
       #folder {
-        max-width: 16rem;
+        max-width: 14rem;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .gap {
-        flex: 1;
+      .menu::after {
+        content: "▾";
+        margin-left: 0.45rem;
+        color: var(--nav-soft);
       }
-      nav,
-      #tabs {
+      #earlier {
+        display: inline-flex;
+        align-items: center;
+      }
+      #pages {
         display: flex;
-        padding: 0.2rem;
-        border-radius: 99px;
-        background: var(--well);
       }
-      nav button,
-      #tabs button {
-        background: none;
-        box-shadow: none;
-        padding: 0.35rem 1.1rem;
+      header [aria-current]:not(.task *) {
+        background: var(--nav-on);
+        font-weight: 600;
       }
-      nav button[aria-current="page"],
-      #tabs button[aria-selected="true"] {
-        background: var(--thumb);
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          0 2px 8px -2px var(--shade);
+      #skips {
+        align-self: center;
+        margin-inline: 0.6rem;
+        font-size: var(--t2);
       }
-      #needs {
+      #left {
+        display: grid;
+        align-content: center;
+        padding-block: 0;
+        font-size: var(--t1);
+        line-height: 1.3;
+        text-align: left;
+        color: var(--nav-soft);
+      }
+      #left .low {
+        font-weight: 700;
+        color: var(--nav-ink);
+      }
+      header #tasks {
+        flex: 0 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: end;
+        gap: 0.2rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      #tasks::-webkit-scrollbar {
+        display: none;
+      }
+      .task {
+        position: relative;
+        flex: 0 1 14.5rem;
+        min-width: 8.5rem;
+        display: flex;
+      }
+      .task > button:first-child {
+        width: 100%;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 0.65rem minmax(0, 1fr);
+        gap: 0 0.55rem;
+        padding: 0.35rem 0.8rem 0.4rem;
+        border-radius: var(--r2) var(--r2) 0 0;
+        text-align: left;
+        font-size: var(--t2);
+        line-height: 1.25;
+      }
+      .task > button:first-child > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .task > button:first-child::before {
+        content: "";
+        width: 0.65rem;
+        height: 0.65rem;
+        margin-top: 0.25rem;
+        border-radius: 50%;
+        border: 2px solid transparent;
+      }
+      .task small {
+        grid-column: 2;
+        color: var(--nav-soft);
+      }
+      .task.work > button:first-child::before {
+        border-color: currentColor;
+      }
+      .task.done > button:first-child {
+        padding-right: 2.2rem;
+      }
+      .task.done > button:first-child::before {
+        background: var(--nav-soft);
+      }
+      /* A task that waits for you is yellow, also when you read another one, and stays in sight when the tabs scroll. */
+      .task.you {
+        position: sticky;
+        left: 0;
+        right: 0;
+        z-index: 1;
+      }
+      #tasks:has(.you) {
+        scroll-padding-left: 8.7rem;
+      }
+      header .task.you > button {
         background: var(--you);
         color: var(--on-you);
       }
-      #left {
-        display: flex;
-        gap: 1rem;
-        font-weight: 500;
-        font-size: 0.9rem;
-        padding: 0.4rem 0.9rem;
-        background: none;
-        box-shadow: none;
+      .task.you small {
+        color: inherit;
       }
-      #left span {
-        display: flex;
-        gap: 0.45rem;
-        align-items: center;
+      .task.you > button::before {
+        background: var(--on-you);
       }
-      #left .tube {
-        width: 2.4rem;
-        height: 0.55rem;
+      header .task > button[aria-current] {
+        background: var(--ground);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .task > [aria-current] small {
+        color: var(--soft);
+      }
+      .task.you > [aria-current]::before {
+        background: var(--you);
+        outline: 2px solid var(--ink);
+        outline-offset: -1px;
+      }
+      .task > [aria-current]:focus-visible {
+        outline-color: var(--lead);
+      }
+      .task .shut {
+        position: absolute;
+        right: 0.3rem;
+        top: 0.55rem;
+        min-height: 0;
+        width: 1.6rem;
+        height: 1.6rem;
+        padding: 0;
+        border-radius: var(--r1);
+      }
+      header .task:has([aria-current]) .shut {
+        color: var(--ink);
+      }
+      header .task:has([aria-current]) .shut:hover {
+        background: var(--line);
+      }
+      #old {
+        position: fixed;
+        inset: auto;
+        width: 24rem;
+        max-width: calc(100vw - 1rem);
+        max-height: 70vh;
+        overflow-y: auto;
+        margin: 0;
+        padding: 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: var(--r3);
+        background: var(--sheet);
+        color: var(--ink);
+        box-shadow: 0 12px 32px rgb(9 20 34 / 0.25);
       }
       #alert {
-        margin: 0 1.2rem 0.8rem;
-        padding: 0.6rem 1.2rem;
-        background: var(--sheet);
         display: flex;
         gap: 1rem;
         align-items: center;
         justify-content: space-between;
-        border-radius: 18px;
-        box-shadow: inset 5px 0 0 var(--bad);
+        margin: 0 1.2rem 0.8rem;
+        padding: 0.4rem 0.5rem 0.4rem 1rem;
+        border: 1px solid var(--bad);
+        border-left-width: 8px;
+        border-radius: var(--r2);
+        background: var(--sheet);
       }
 
-      /* A tube of liquid: work over time, or how much of a plan is left. */
+      /* A flat strip: work over time, or how much of a plan is left. */
       .tube {
         position: relative;
         display: block;
-        height: 0.95rem;
-        border-radius: 99px;
-        background: var(--well);
-        box-shadow:
-          inset 0 1px 2px var(--shade),
-          inset 0 -1px 0 var(--rim);
-        overflow: hidden;
+        height: 6px;
+        background: var(--line);
       }
       .tube i {
         position: absolute;
-        inset: 2px auto 2px 2px;
-        min-width: 0.5rem;
-        border-radius: 99px;
-        background: linear-gradient(
-          to bottom,
-          color-mix(in srgb, var(--c) 62%, white) 0 18%,
-          var(--c) 48%
-        );
+        top: 0;
+        bottom: 0;
+        left: 0;
+        min-width: 3px;
+        background: var(--c);
       }
 
       .narrow {
-        max-width: 46rem;
-        margin: 4vh auto;
-        padding: 0 1.2rem 4rem;
+        max-width: 50rem;
+        margin: 0 auto;
+        padding: 1.5vh 1.2rem 4rem;
       }
       .pane {
-        padding: 1.6rem 1.8rem;
-        margin-bottom: 1.4rem;
+        padding: 1.4rem 1.6rem;
+        margin-bottom: 1.2rem;
+      }
+      .intro {
+        max-width: 38rem;
+        margin-bottom: 1rem;
       }
       .list {
         list-style: none;
@@ -513,78 +622,103 @@
       .list button {
         display: flex;
         gap: 1rem;
-        width: 100%;
-        border-radius: 14px;
-        background: none;
-        box-shadow: none;
-        text-align: left;
-        padding: 0.7rem 0.8rem;
         justify-content: space-between;
         align-items: baseline;
+        width: 100%;
+        padding: 0.55rem 0.7rem;
+        border: 0;
+        background: none;
+        text-align: left;
       }
       .list button:hover:not(:disabled) {
-        background: var(--field);
+        background: var(--ground);
         box-shadow: none;
       }
       .list small {
-        font-weight: 400;
         color: var(--soft);
         flex: none;
       }
       .list .path {
-        font-weight: 400;
+        flex: 1;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: var(--soft);
-        flex: 1;
         text-align: right;
-        font-size: 0.85rem;
+        font-size: var(--t2);
+        font-weight: 400;
+        color: var(--soft);
       }
 
-      /* Run and Git, above the task box and above a running task. */
-      #bar {
-        flex: none;
-        margin: 0 1.2rem 1rem;
-        padding: 0.6rem 0.8rem;
-      }
+      /* Run and Git: a row of its own above a new task, and part of the head of an open task. */
       .narrow > #bar {
-        margin: 0 0 1.4rem;
+        margin-bottom: 2rem;
+        padding: 0.6rem 0.8rem;
         background: var(--sheet);
+        border: 1px solid var(--line);
+        border-radius: var(--r3);
+      }
+      #bar .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: start;
+        gap: 0.6rem;
+      }
+      #bar .go {
+        gap: 0.4rem;
+      }
+      .narrow .go {
+        flex: 1;
+      }
+      .start {
+        display: flex;
+        min-width: 0;
+        margin-left: auto;
+      }
+      #git {
+        gap: 0.4rem;
+      }
+      #git:empty {
+        display: none;
       }
       #run-how {
+        position: relative;
+        max-width: 11.5rem;
+        padding-right: 1.5rem;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: 22rem;
         white-space: nowrap;
         font-weight: 400;
         color: var(--soft);
       }
       #run-how::after {
-        content: " ▾";
+        content: "▾";
+        position: absolute;
+        right: 0.5rem;
       }
       #branch {
         width: auto;
-        max-width: 14rem;
+        max-width: 13rem;
       }
       #branch::picker(select) {
         min-width: 15rem;
       }
       #told {
-        margin: 0.6rem 0.6rem 0.2rem;
+        margin: 0.7rem 0 0;
       }
       #bar a:not(.button) {
         color: var(--lead);
         font-weight: 600;
       }
       #bar-panel {
-        margin: 0.7rem 0 0;
-        padding: 1rem 0.6rem 0.4rem;
+        margin-top: 0.8rem;
+        padding: 0.9rem 0 0.2rem;
         border-top: 1px solid var(--line);
       }
       #bar-panel h2 {
         margin: 0 0 0.6rem;
-        font-size: 1.1rem;
+      }
+      #bar-panel .error {
+        margin: 0.7rem 0 0;
       }
       .line {
         display: flex;
@@ -610,9 +744,6 @@
       .picks .diff {
         max-height: none;
       }
-      #bar-panel .error {
-        margin: 0.7rem 0 0;
-      }
       .pick {
         display: flex;
         gap: 0.7rem;
@@ -620,7 +751,7 @@
         border-top: 1px solid var(--line);
       }
       .pick input {
-        accent-color: var(--ink);
+        accent-color: var(--main);
       }
       .pick details {
         flex: 1;
@@ -641,11 +772,12 @@
         overflow-wrap: anywhere;
       }
       .run {
-        margin-top: 0.6rem;
-        padding: 0.6rem 0.4rem 0 0.6rem;
+        margin-top: 0.7rem;
+        padding-top: 0.6rem;
         border-top: 1px solid var(--line);
       }
       .run b {
+        font-weight: 600;
         overflow-wrap: anywhere;
       }
       .dot {
@@ -665,130 +797,222 @@
         padding: 0.7rem 0.9rem;
         max-height: 14rem;
         overflow: auto;
-        border-radius: 14px;
-        background: var(--well);
+        border-radius: var(--r2);
+        background: var(--ground);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        font-size: 0.85rem;
-      }
-      a.button {
-        padding: 0.5rem 1.05rem;
-        border-radius: 99px;
-        font-weight: 600;
-        text-decoration: none;
-        background: var(--ink);
-        color: var(--ground);
       }
 
-      /* How far the task is: one tube, where each part has the colour of the role that does it. */
-      #progress {
-        margin: 0 1.2rem 1rem;
-        padding: 0.9rem 1.4rem 0.3rem;
+      /* The head of a task: its name, Run and Git, and the route. */
+      #head {
+        padding: 0.9rem 1.2rem 0.7rem;
       }
-      #stages {
-        display: flex;
-        gap: 0.3rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      #stages li {
-        flex: 1;
+      #head .title {
+        flex: 1 1 22rem;
         min-width: 0;
-        font-weight: 600;
       }
-      #stages .tube {
-        margin-bottom: 0.3rem;
-      }
-      #stages .tube i {
-        right: 2px;
-      }
-      #stages .now .tube i {
-        right: 45%;
-      }
-      #stages small {
-        margin-left: 0.45rem;
-        font-weight: 400;
-        color: var(--soft);
-      }
-      #stages :is(li[class=""], .skipped) {
-        color: var(--soft);
-        font-weight: 400;
-      }
-      #stages .now .tube i,
-      .mate .tube i.live {
-        animation: work 1.4s ease-in-out infinite alternate;
-      }
-      @keyframes work {
-        to {
-          opacity: 0.55;
-        }
+      #head h1 {
+        font-size: var(--t5);
+        margin: 0;
+        overflow-wrap: anywhere;
       }
       #status {
         display: flex;
-        gap: 1rem;
         align-items: center;
-        min-height: 2.9rem;
+        flex-wrap: wrap;
+        gap: 0.1rem 0.9rem;
+        margin-top: 0.15rem;
+        font-size: var(--t2);
       }
-      #doing {
+      #status p {
         margin: 0;
       }
-      #spent {
-        margin: 0 0 0 auto;
+      #turn {
+        padding: 0.1rem 0.55rem;
+        border-radius: var(--r1);
+        background: var(--you);
+        color: var(--on-you);
+        font-weight: 600;
+      }
+
+      /* The route. The lead's own work runs on the upper track. When it hands over, the line bends down to the teammate.
+   Solid is done, pale is still to come. */
+      .route {
+        list-style: none;
+        display: flex;
+        margin: 0.8rem 0 0;
+        padding: 0;
+      }
+      .route li {
+        --y: 11px;
+        --way: color-mix(in srgb, var(--c) 26%, var(--sheet));
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        padding-top: 2.6rem;
+        font: 600 var(--t3) / 1.2 var(--sign);
+      }
+      .route li.low {
+        --y: 27px;
+      }
+      .route li:last-child {
+        flex: 0 0 6.5rem;
+      }
+      .route small {
+        margin-left: 0.4rem;
+        font-size: var(--t2);
         color: var(--soft);
-        font-size: 0.9rem;
+      }
+      .route .rail {
+        position: absolute;
+        left: 10px;
+        right: 0;
+        top: calc(var(--y) - 4px);
+        height: 8px;
+        background: var(--way);
+      }
+      .route .bends .rail {
+        right: 24px;
+      }
+      .route .bend {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 24.5px;
+        height: 38px;
+        fill: none;
+        stroke: var(--way);
+        stroke-width: 8;
+      }
+      .route .stop {
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        top: calc(var(--y) - 11px);
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        border: 4px solid var(--c);
+        border-radius: 50%;
+        background: var(--sheet);
+      }
+      .route :is(.done, .open) {
+        --way: var(--c);
+      }
+      .route :is(.done, .open, .stopped) .stop {
+        background: var(--c);
+      }
+      .route .done .stop::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--on-line);
+      }
+      .route .now .stop {
+        box-shadow:
+          0 0 0 4px var(--sheet),
+          0 0 0 6px var(--c);
+      }
+      .route :is(.next, .skipped) {
+        color: var(--soft);
+      }
+      .route .skipped {
+        --way: var(--line);
+      }
+      .route .skipped .stop {
+        border: 2px solid var(--edge);
+      }
+      .route .skipped .stop::after {
+        content: "×";
+        font: 700 18px/1 var(--sign);
+        color: var(--soft);
+      }
+      .route .stopped .stop {
+        --c: var(--bad);
+      }
+      .route .stopped .stop::after {
+        content: "!";
+        font: 700 15px/1 var(--sign);
+        color: var(--on-line);
+      }
+      .route .yours .stop {
+        background: var(--you);
+        border-color: var(--on-you);
+        box-shadow: 0 0 0 3px var(--you);
+      }
+      /* The train: the only thing that moves, and only while somebody works. */
+      .route .rides .rail::after {
+        content: "";
+        position: absolute;
+        top: -3px;
+        left: 40%;
+        width: 34px;
+        height: 14px;
+        border-radius: var(--r1);
+        background: var(--c);
+        animation: ride 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      @keyframes ride {
+        0% {
+          left: 14px;
+          opacity: 0;
+        }
+        12%,
+        88% {
+          opacity: 1;
+        }
+        100% {
+          left: calc(100% - 34px);
+          opacity: 0;
+        }
       }
 
       #work {
         display: grid;
-        grid-template:
-          "team talk tabs" auto
-          "team talk side" minmax(0, 1fr)
-          / 16.5rem minmax(0, 1.5fr) minmax(0, 1fr);
-        gap: 0.7rem 1.2rem;
+        grid-template: "team team" auto "talk tabs" auto "talk side" minmax(
+            0,
+            1fr
+          ) / minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 0 1rem;
+      }
+      #view:has(#work) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
         padding: 0 1.2rem 1.2rem;
       }
-      #tabs {
-        grid-area: tabs;
-        justify-self: start;
-      }
-      #tabs small {
-        margin-left: 0.4rem;
-        font-weight: 500;
-        color: var(--soft);
-      }
-      #tab-talk {
-        display: none;
-      }
-      /* The team: one card for each role. The tubes share one time, so you see who worked when. */
+      /* The team: one line for each role. The strips share one time, so you see who worked when. */
       #team {
         grid-area: team;
-        align-self: start;
-        max-height: 100%;
-        overflow: auto;
         display: grid;
-        gap: 0.2rem;
-        padding: 0.5rem;
-        background: var(--sheet);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        overflow: hidden;
+        margin-bottom: 0.8rem;
       }
       .mate {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0 0.6rem;
         align-content: start;
-        padding: 0.6rem 0.8rem 0.65rem;
-        border-radius: 18px;
+        gap: 0 0.5rem;
+        padding: 0.6rem 0.95rem 0.65rem;
+        border: 0;
+        border-radius: 0;
         text-align: left;
-        font-size: 0.86rem;
+        font-size: var(--t2);
         font-weight: 400;
+        line-height: 1.4;
         background: none;
-        box-shadow: none;
       }
-      .mate[aria-pressed="true"] {
-        background: var(--thumb);
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          0 2px 8px -2px var(--shade);
+      .mate + .mate {
+        border-left: 1px solid var(--line);
+      }
+      .mate:hover:not(:disabled) {
+        box-shadow: inset 0 0 0 2px var(--c);
+      }
+      .mate:focus-visible {
+        outline-offset: -4px;
       }
       .mate > span {
         overflow: hidden;
@@ -796,8 +1020,7 @@
         white-space: nowrap;
       }
       .mate .who {
-        font-size: 1rem;
-        font-weight: 700;
+        font-size: var(--t4);
         color: var(--c);
       }
       .mate :is(.state, .used) {
@@ -805,20 +1028,18 @@
       }
       .mate .state {
         align-self: center;
-        border-radius: 99px;
+        font-size: var(--t1);
         font-weight: 600;
         color: var(--soft);
       }
-      .mate .state:is([data-is="work"], [data-is="you"]) {
-        padding: 0 0.55rem;
-      }
       .mate .state[data-is="work"] {
         color: var(--c);
-        background: color-mix(in srgb, var(--c) 14%, transparent);
       }
       .mate .state[data-is="you"] {
-        color: var(--on-you);
+        padding: 0 0.45rem;
+        border-radius: var(--r1);
         background: var(--you);
+        color: var(--on-you);
       }
       .mate .state[data-is="failed"] {
         color: var(--bad);
@@ -839,61 +1060,98 @@
         text-transform: uppercase;
       }
       .mate .tube {
-        height: 0.6rem;
-        margin: 0.35rem 0 0.3rem;
+        margin: 0.4rem 0 0.3rem;
       }
       .mate .tube i.yours {
         background: var(--you);
-        box-shadow: 0 0 0 1px var(--on-you);
+        outline: 1px solid var(--on-you);
       }
       .mate :is(.model, .used) {
-        font-size: 0.8rem;
+        font-size: var(--t1);
         color: var(--soft);
       }
-      #tasks > div:not([hidden]) ~ div {
-        margin-top: 1.4rem;
+      /* The one you read is a sign in the colour of its line. */
+      .mate[aria-pressed="true"] {
+        --line: color-mix(in srgb, var(--on-line) 30%, transparent);
+        background: var(--c);
+        color: var(--on-line);
       }
-      #plan .md > :first-child {
-        margin-top: 0;
+      .mate[aria-pressed="true"] > :not([data-is="you"]) {
+        color: inherit;
       }
-      #plan .md ~ p {
-        margin: 1.2rem 0 0;
+      .mate[aria-pressed="true"] .tube i:not(.yours) {
+        background: var(--on-line);
+      }
+      .mate[aria-pressed="true"]:focus-visible {
+        outline-color: var(--on-line);
+      }
+
+      #tabs {
+        grid-area: tabs;
+        display: flex;
+      }
+      #tabs button {
+        padding: 0.2rem 1rem 0.5rem;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font: 600 var(--t4) / 1.2 var(--sign);
+        color: var(--soft);
+      }
+      #tabs button:hover {
+        box-shadow: none;
+        color: var(--ink);
+      }
+      #tabs button[aria-selected="true"] {
+        color: var(--ink);
+        box-shadow: inset 0 -4px 0 var(--ink);
+      }
+      #tabs small {
+        margin-left: 0.3rem;
+        font-size: var(--t2);
+      }
+      #tab-talk {
+        display: none;
+      }
+      #talk {
+        grid-area: talk;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
       }
       #whose {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 0.7rem 0.8rem 0.7rem 1.6rem;
+        padding: 0.5rem 0.6rem 0.5rem 1.4rem;
         border-bottom: 1px solid var(--line);
       }
       #whose h2 {
         margin: 0;
         color: var(--c);
       }
-      #talk {
-        grid-area: talk;
-        background: var(--sheet);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
       #feed {
-        padding: 1.4rem 1.6rem 0.4rem;
         flex: 1;
-        min-height: 5rem;
+        min-height: 0;
+        padding: 1.2rem 1.4rem 0.4rem;
         overflow-y: auto;
         overflow-wrap: anywhere;
       }
       #feed > * {
-        max-width: 44rem;
+        max-width: 42rem;
         margin-bottom: 1rem;
       }
       .mine {
-        border-left: 5px solid var(--you);
-        padding-left: 0.9rem;
+        padding: 0.7rem 1rem;
+        border-radius: var(--r2);
+        background: var(--ground);
         white-space: pre-wrap;
         font-weight: 600;
+      }
+      .mine > div + div {
+        margin-top: 0.6rem;
       }
       .asked {
         font-weight: 400;
@@ -905,29 +1163,72 @@
       }
       .aside {
         padding: 0.8rem 1rem;
-        border-radius: 16px;
-        background: var(--well);
+        border: 1px dashed var(--edge);
+        border-radius: var(--r2);
       }
       .aside p {
         margin: 0 0 0.4rem;
       }
       .name {
-        font-weight: 700;
+        font-size: var(--t4);
         color: var(--c);
       }
-      details > summary {
+      div > .name:first-child {
+        display: block;
+      }
+      /* Work that changes lines: from the lead to a teammate, or back. */
+      .over {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: var(--t2);
+      }
+      .over::before {
+        content: "";
+        flex: none;
+        width: 3.4rem;
+        height: 14px;
+        background:
+          radial-gradient(
+            circle at 7px 7px,
+            var(--from) 6.5px,
+            transparent 7px
+          ),
+          radial-gradient(
+            circle at calc(100% - 7px) 7px,
+            var(--to) 6.5px,
+            transparent 7px
+          ),
+          linear-gradient(90deg, var(--from) 50%, var(--to) 50%) center /
+            calc(100% - 14px) 4px no-repeat;
+      }
+      summary {
         cursor: pointer;
         color: var(--soft);
+      }
+      summary .name {
+        font-size: var(--t3);
+      }
+      summary:has(.over) {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      summary:has(.over)::after {
+        content: "▸";
+      }
+      [open] > summary:has(.over)::after {
+        content: "▾";
       }
       details ul {
         margin: 0.3rem 0 0;
         padding-left: 1.2rem;
         color: var(--soft);
       }
-      details .md {
+      details > .md {
         margin-top: 0.5rem;
         padding-left: 0.9rem;
-        border-left: 3px solid var(--c, var(--line));
+        border-left: 4px solid var(--c, var(--line));
       }
       .md > :last-child {
         margin-bottom: 0;
@@ -935,7 +1236,7 @@
       .md blockquote {
         margin: 0 0 0.7rem;
         padding-left: 0.9rem;
-        border-left: 3px solid var(--line);
+        border-left: 4px solid var(--line);
         color: var(--soft);
       }
       .md hr {
@@ -949,22 +1250,32 @@
         padding-left: 1.4rem;
       }
       .md :is(h2, h3, h4, h5, h6) {
-        font-size: 1rem;
-        margin: 0.9rem 0 0.3rem;
+        margin: 1rem 0 0.3rem;
+        font: 600 var(--t4) / 1.25 var(--sign);
+      }
+      .md > :first-child {
+        margin-top: 0;
       }
       .md pre {
-        background: var(--well);
         padding: 0.7rem 0.9rem;
-        border-radius: 12px;
+        border-radius: var(--r2);
         overflow-x: auto;
+        background: var(--ground);
       }
       .md :not(pre) > code {
-        background: var(--well);
         padding: 0.08em 0.35em;
-        border-radius: 6px;
+        border-radius: var(--r1);
+        background: var(--ground);
       }
-      .md a {
+      .mine code {
+        background: var(--sheet) !important;
+      }
+      .md a,
+      #guide-page a,
+      .account a,
+      #more a {
         color: var(--lead);
+        font-weight: 600;
       }
       .table {
         overflow-x: auto;
@@ -972,54 +1283,67 @@
       }
       table {
         border-collapse: collapse;
-        font-size: 0.92em;
+        font-size: var(--t2);
       }
       th,
       td {
-        text-align: left;
-        vertical-align: top;
         padding: 0.4rem 0.9rem 0.4rem 0;
         border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
         overflow-wrap: break-word;
       }
-      .error {
-        color: var(--bad);
+      #say {
+        display: flex;
+        gap: 0.5rem;
+        align-items: end;
+        padding: 0.8rem;
+        border-top: 1px solid var(--line);
+      }
+      #say textarea {
+        flex: 1;
+        min-height: 2.9rem;
+      }
+      #say button {
+        min-height: 2.9rem;
+      }
+      #say ::placeholder {
+        white-space: nowrap;
       }
 
+      /* Your turn: the only yellow on the page. */
       #turns {
-        overflow-y: auto;
-        max-height: 72%;
         flex: none;
+        max-height: 80%;
+        overflow-y: auto;
       }
       .turn {
         color-scheme: light;
+        --ground: #fff;
+        --line: #a8850c;
+        --edge: #7a5c00;
+        --soft: #4b4620;
+        --lead: #10263f;
+        margin: 0 0.8rem 0.8rem;
+        padding: 1.1rem 1.2rem;
+        border-radius: var(--r2);
         background: var(--you);
         color: var(--on-you);
-        margin: 0 0.7rem 0.7rem;
-        padding: 1.1rem 1.2rem;
-        border-radius: 20px;
-        --ground: #fff6d6;
-        --sheet: #fff6d6;
-        --field: #fff6d6;
-        --well: rgb(20 32 61 / 0.08);
-        --line: #a8850c;
-        --ink: #14203d;
-        --soft: #4b4620;
-        --lead: #14203d;
-        --shine: transparent;
       }
       .turn h2 {
-        font-size: 1.25rem;
+        font-size: var(--t5);
+        margin-bottom: 0.4rem;
       }
       .turn fieldset {
         border: 0;
         margin: 0 0 1rem;
         padding: 0;
+        min-width: 0;
       }
       .turn legend {
-        font-weight: 700;
-        padding: 0;
         margin-bottom: 0.6rem;
+        padding: 0;
+        font-weight: 600;
         overflow-wrap: anywhere;
       }
       .turn legend .md > :not(:last-child) {
@@ -1027,18 +1351,17 @@
       }
       .turn label {
         display: flex;
-        gap: 0.65rem;
+        gap: 0.7rem;
         align-items: baseline;
+        margin-bottom: 0.4rem;
         padding: 0.55rem 0.8rem;
-        margin-bottom: 0.35rem;
-        border: 1.5px solid var(--line);
-        border-radius: 14px;
+        border: 2px solid transparent;
+        border-radius: var(--r2);
         background: var(--sheet);
         cursor: pointer;
       }
       .turn label:has(input:checked) {
-        border-color: var(--ink);
-        box-shadow: inset 0 0 0 1px var(--ink);
+        border-color: var(--on-you);
       }
       .turn label b {
         display: block;
@@ -1046,7 +1369,7 @@
       }
       .turn label input {
         flex: none;
-        accent-color: var(--ink);
+        accent-color: var(--on-you);
       }
       .turn label input[type="text"] {
         flex: 1;
@@ -1055,39 +1378,170 @@
       .turn .send {
         position: sticky;
         bottom: 0;
-        background: var(--you);
-        padding: 0.7rem 0;
         margin-bottom: -0.7rem;
+        padding: 0.7rem 0;
+        background: var(--you);
       }
       .cmd {
         display: block;
+        max-height: 11rem;
+        margin-bottom: 0.4rem;
+        padding: 0.5rem 0.7rem;
+        overflow-y: auto;
+        border-radius: var(--r1);
+        background: var(--sheet);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        background: var(--sheet);
-        padding: 0.5rem 0.7rem;
-        border-radius: 10px;
-        margin-bottom: 0.4rem;
-        max-height: 11rem;
-        overflow-y: auto;
       }
 
-      #say {
+      /* The "/" menu. It sits in the page's own flow, so nothing can cover it or cut it off. */
+      .slash {
+        flex: 0 1 auto;
+        min-height: 7rem;
+        max-height: min(24rem, 46vh);
+        margin: 0.6rem 0.8rem 0;
+        padding: 0 0.4rem 0.4rem;
+        border: 1px solid var(--edge);
+        border-radius: var(--r2);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        background: var(--sheet);
+      }
+      .narrow .slash {
+        margin: 0.6rem 0 0;
+      }
+      .slash:has(+ #say[hidden]) {
+        display: none;
+      }
+      .slash b {
+        display: block;
+        padding: 0.7rem 0.7rem 0.25rem;
+        font-size: var(--t2);
+        font-weight: 600;
+        color: var(--soft);
+      }
+      .slash [role="option"] {
+        display: grid;
+        grid-template-columns: 11rem minmax(0, 1fr);
+        gap: 0 1rem;
+        align-items: baseline;
+        padding: 0.38rem 0.7rem;
+        border-radius: var(--r1);
+        font-weight: 600;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      .slash small {
+        font-size: var(--t2);
+        color: var(--soft);
+      }
+      .slash [role="option"]:hover {
+        background: var(--ground);
+      }
+      .slash [aria-selected="true"],
+      .slash [aria-selected="true"]:hover {
+        color: var(--on-line);
+        background: var(--lead);
+      }
+      .slash [aria-selected="true"] small {
+        color: inherit;
+      }
+
+      .side {
+        grid-area: side;
+        min-width: 0;
+        padding: 1.1rem 1.3rem;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        border-top-left-radius: 0;
+      }
+      #plan .md ~ p {
+        margin: 1.1rem 0 0;
+      }
+      #plan .mine .asked {
+        display: block;
+      }
+      #changes summary,
+      .pick summary {
         display: flex;
-        gap: 0.6rem;
-        padding: 0.8rem;
-        align-items: end;
+        gap: 0.7rem;
+        align-items: baseline;
+        padding: 0.5rem 0;
+        color: var(--ink);
+        overflow-wrap: anywhere;
       }
-      #say textarea {
-        min-height: 2.9rem;
+      #changes summary span:first-child,
+      .pick summary span:first-child {
         flex: 1;
+        font-weight: 600;
       }
+      #changes details + details {
+        border-top: 1px solid var(--line);
+      }
+      .plus {
+        color: var(--coder);
+      }
+      .minus {
+        color: var(--bad);
+      }
+      .diff {
+        margin: 0 0 0.8rem;
+        padding: 0.5rem 0;
+        max-height: 26rem;
+        overflow: auto;
+        border-radius: var(--r2);
+        background: var(--ground);
+        line-height: 1.45;
+      }
+      .diff span {
+        display: block;
+        min-width: max-content;
+        padding: 0 0.8rem;
+        white-space: pre;
+      }
+      .diff .a {
+        background: var(--add);
+      }
+      .diff .d {
+        background: var(--del);
+      }
+      .diff .h {
+        color: var(--soft);
+      }
+
+      /* New task: the way every task goes, and who does what. */
+      .way {
+        margin-top: 1.6rem;
+      }
+      .crew {
+        list-style: none;
+        margin: 1rem 0 -0.6rem;
+        padding: 0;
+      }
+      .crew li {
+        display: grid;
+        grid-template-columns: 1.6rem 8rem minmax(0, 1fr) auto;
+        align-items: baseline;
+        padding: 0.5rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .crew li::before {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--c);
+        align-self: center;
+      }
+      .crew small {
+        padding-left: 1rem;
+        color: var(--soft);
+      }
+
       /* The setup guide. The steps have an order, so they have numbers. */
-      #guide-page h2 {
-        margin-top: 0;
-      }
       #guide-page h3 {
         margin: 0 0 0.3rem;
-        font-size: 1.05rem;
       }
       #guide-page li li {
         margin-bottom: 0.2rem;
@@ -1111,33 +1565,32 @@
       }
       .steps > li {
         position: relative;
-        padding: 1.3rem 0 0.5rem 3.4rem;
-        border-top: 1px solid var(--line);
+        padding: 0 0 1.4rem 3.4rem;
         counter-increment: step;
       }
       .steps > li::before {
         content: counter(step);
         position: absolute;
+        z-index: 1;
         left: 0;
-        top: 1.15rem;
+        top: -0.2rem;
         width: 2.2rem;
         height: 2.2rem;
-        border-radius: 50%;
         display: grid;
         place-items: center;
-        font-weight: 700;
-        color: var(--lead);
-        background: color-mix(in srgb, var(--lead) 13%, transparent);
+        border: 4px solid var(--lead);
+        border-radius: 50%;
+        background: var(--sheet);
+        font-weight: 600;
       }
-      .steps > li:first-child {
-        padding-top: 0.15rem;
-        border: 0;
-      }
-      .steps > li:first-child::before {
-        top: 0;
-      }
-      #guide-page a {
-        color: var(--lead);
+      .steps > li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: calc(1.1rem - 4px);
+        top: 1rem;
+        bottom: 0;
+        width: 8px;
+        background: var(--lead);
       }
       .copy {
         display: flex;
@@ -1145,8 +1598,8 @@
         align-items: center;
         margin: 0.5rem 0 0.8rem;
         padding: 0.35rem 0.4rem 0.35rem 1rem;
-        border-radius: 16px;
-        background: var(--well);
+        border-radius: var(--r2);
+        background: var(--ground);
       }
       .copy:has(pre) {
         align-items: start;
@@ -1154,7 +1607,6 @@
       .copy pre {
         margin: 0.5rem 0;
         white-space: pre-wrap;
-        font-size: 0.85rem;
       }
       .copy > :first-child {
         flex: 1;
@@ -1162,175 +1614,64 @@
         overflow-wrap: anywhere;
       }
       #checked {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
         margin: 1rem 0 0;
         padding: 0.8rem 1rem;
-        border-radius: 16px;
-        background: var(--well);
-        font-size: 0.85rem;
-      }
-      /* The "/" menu. It sits in the page's own flow, so nothing can cover it or cut it off. */
-      .slash {
-        flex: none;
-        max-height: min(24rem, 46vh);
-        margin: 0.6rem 0.8rem 0;
-        padding: 0 0.4rem 0.4rem;
-        border-radius: 20px;
-        overflow: hidden auto;
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--soft) 45%, transparent)
-          transparent;
-        background: var(--field);
-        box-shadow: inset 0 0 0 1px var(--line);
-      }
-      .pane .slash {
-        margin: 0.6rem 0 0;
-      }
-      .slash:has(+ #say[hidden]) {
-        display: none;
-      }
-      .slash b {
-        display: block;
-        padding: 0.7rem 0.8rem 0.25rem;
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: var(--soft);
-      }
-      .slash [role="option"] {
-        display: grid;
-        grid-template-columns: 11rem minmax(0, 1fr);
-        gap: 0 1rem;
-        align-items: baseline;
-        padding: 0.38rem 0.8rem;
-        border-radius: 13px;
-        font-weight: 600;
-        cursor: pointer;
+        border-radius: var(--r2);
+        background: var(--ground);
+        white-space: pre-wrap;
         overflow-wrap: anywhere;
-      }
-      .slash [role="option"]:hover {
-        background: var(--well);
-      }
-      .slash [aria-selected="true"] {
-        color: var(--lead);
-        background: color-mix(in srgb, var(--lead) 13%, transparent);
-      }
-      .slash small {
-        font-size: 0.88rem;
-        font-weight: 400;
-        color: var(--soft);
-      }
-      .open-slash {
-        min-width: 2.9rem;
-      }
-      .side {
-        grid-area: side;
-        min-width: 0;
-        overflow-y: auto;
-        overflow-wrap: anywhere;
-        padding: 1.3rem 1.5rem;
-        background: var(--sheet);
-      }
-      #changes summary,
-      .pick summary {
-        display: flex;
-        gap: 0.7rem;
-        align-items: baseline;
-        padding: 0.5rem 0;
-        color: var(--ink);
-        overflow-wrap: anywhere;
-      }
-      #changes summary span:first-child,
-      .pick summary span:first-child {
-        flex: 1;
-        font-weight: 600;
-      }
-      #changes details {
-        border-top: 1px solid var(--line);
-      }
-      .plus {
-        color: var(--coder);
-      }
-      .minus {
-        color: var(--bad);
-      }
-      .diff {
-        margin: 0 0 0.8rem;
-        overflow: auto;
-        max-height: 26rem;
-        background: var(--well);
-        border-radius: 12px;
-        padding: 0.5rem 0;
-        line-height: 1.45;
-      }
-      .diff span {
-        display: block;
-        padding: 0 0.8rem;
-        white-space: pre;
-        min-width: max-content;
-      }
-      .diff .a {
-        background: var(--add);
-      }
-      .diff .d {
-        background: var(--del);
-      }
-      .diff .h {
-        color: var(--soft);
       }
 
       /* Team screen */
       .wide {
         max-width: 72rem;
-        margin: 3vh auto;
-        padding: 0 1.2rem 4rem;
+        margin: 0 auto;
+        padding: 1.5vh 1.2rem 4rem;
       }
       #accounts {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.2rem;
+        gap: 1rem;
         margin: 1.2rem 0;
       }
       .account {
-        padding: 1.3rem 1.5rem;
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
+        padding: 1.1rem 1.3rem;
       }
       .account h3 {
-        margin: 0;
-        font-size: 1.15rem;
         display: flex;
         justify-content: space-between;
         gap: 0.6rem;
         align-items: baseline;
+        margin: 0;
       }
       .account h3 span {
-        font-size: 0.9rem;
-        font-weight: 500;
+        font:
+          600 var(--t1) "Avenir Next",
+          system-ui,
+          sans-serif;
         color: var(--soft);
       }
       .account h3 .on {
         color: var(--coder);
       }
-      .account p {
+      .account p,
+      .service p,
+      .job p {
         margin: 0;
-        font-size: 0.92rem;
+        font-size: var(--t2);
       }
       .account .end {
         margin-top: auto;
-      }
-      .account a {
-        color: var(--lead);
-        font-weight: 600;
       }
       .meter > div {
         display: flex;
         justify-content: space-between;
         gap: 0.6rem;
-        font-size: 0.9rem;
         margin-bottom: 0.25rem;
+        font-size: var(--t2);
       }
       .meter b {
         font-weight: 600;
@@ -1361,16 +1702,11 @@
         border-bottom: 1px solid var(--line);
       }
       .service p {
-        margin: 0.2rem 0 0;
-        font-size: 0.92rem;
+        margin-top: 0.2rem;
       }
       .service .meter {
         max-width: 30rem;
         margin-top: 0.5rem;
-      }
-      #more a {
-        color: var(--lead);
-        font-weight: 600;
       }
       #add {
         display: grid;
@@ -1391,8 +1727,8 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) minmax(0, 21rem);
         gap: 0.5rem 1.4rem;
-        padding: 1rem 0;
         align-items: center;
+        padding: 0.9rem 0;
       }
       .job + .job {
         border-top: 1px solid var(--line);
@@ -1402,31 +1738,35 @@
         padding-top: 0;
         margin-top: -0.3rem;
       }
-      .job p {
-        margin: 0;
-        font-size: 0.92rem;
-      }
-      .job .name {
-        font-size: 1.08rem;
+      .job .name::before {
+        content: "";
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 0.6rem;
+        border-radius: 50%;
+        background: var(--c);
+        vertical-align: -1px;
       }
       .effort {
         display: flex;
-        border: 0;
-        margin: 0;
-        padding: 0.2rem;
-        border-radius: 99px;
-        background: var(--well);
+        gap: 2px;
         min-width: 0;
+        margin: 0;
+        padding: 2px;
+        border: 1px solid var(--edge);
+        border-radius: var(--r2);
+        background: var(--field);
       }
       .effort label {
         flex: 1;
+        padding: 0.3rem;
+        border-radius: var(--r1);
         text-align: center;
-        padding: 0.32rem 0.3rem;
-        border-radius: 99px;
-        font-size: 0.86rem;
+        font-size: var(--t2);
         font-weight: 600;
-        cursor: pointer;
         white-space: nowrap;
+        cursor: pointer;
       }
       .effort input {
         position: absolute;
@@ -1434,11 +1774,8 @@
         pointer-events: none;
       }
       .effort label:has(:checked) {
-        background: var(--thumb);
-        color: var(--c);
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          0 2px 8px -2px var(--shade);
+        background: var(--c);
+        color: var(--on-line);
       }
       .effort label:has(:focus-visible) {
         outline: 3px solid var(--lead);
@@ -1453,20 +1790,19 @@
       #docs {
         display: grid;
         grid-template-columns: 15.5rem minmax(0, 1fr);
-        gap: 1.2rem;
-        padding: 0 1.2rem 1.2rem;
+        gap: 1rem;
         align-items: start;
+        padding: 0 1.2rem 1.2rem;
       }
       #shelf {
         position: sticky;
-        top: 5.2rem;
-        max-height: calc(100vh - 6.4rem);
+        top: 4.375rem;
+        max-height: calc(100vh - 5.6rem);
         overflow-y: auto;
-        padding: 1.3rem 0.7rem 0.9rem;
+        padding: 1.1rem 0.6rem 0.8rem;
       }
       #shelf h2 {
-        font-size: 1rem;
-        margin: 0 0.8rem 0.3rem;
+        margin: 0 0.7rem 0.3rem;
       }
       #shelf ul + h2 {
         margin-top: 1.2rem;
@@ -1475,35 +1811,36 @@
         border: 0;
       }
       #shelf button {
-        padding: 0.45rem 0.8rem;
-        border-radius: 99px;
         gap: 0.6rem;
+        min-height: 0;
+        padding-block: 0.4rem;
+        font-weight: 500;
       }
-      #shelf button span {
+      #shelf button > * {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       #shelf small {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         flex: 0 1 auto;
         max-width: 45%;
-        font-size: 0.78rem;
       }
       #shelf button[aria-current] {
-        background: var(--thumb);
-        box-shadow:
-          inset 0 1.5px 1px -0.5px var(--shine),
-          0 2px 8px -2px var(--shade);
+        background: var(--main);
+        color: var(--on-main);
+        font-weight: 600;
+      }
+      #shelf button[aria-current] small {
+        color: inherit;
       }
       #sheet {
-        background: var(--sheet);
-        padding: 1.9rem 2.3rem 2.2rem;
-        min-height: calc(100vh - 6.4rem);
         min-width: 0;
+        min-height: calc(100vh - 5.6rem);
+        padding: 1.6rem 2rem 2rem;
         overflow-wrap: anywhere;
+      }
+      #sheet h1 {
+        font-size: var(--t5);
       }
       .doc {
         max-width: 46rem;
@@ -1512,19 +1849,15 @@
       .doc .note {
         justify-content: space-between;
         margin-bottom: 1.2rem;
-        font-size: 0.92rem;
+        font-size: var(--t2);
       }
-      .doc .md h1 {
-        font-size: 2rem;
+      #sheet .md h1 {
+        font-size: var(--t6);
         margin: 0 0 0.8rem;
       }
-      .doc .md h2 {
-        font-size: 1.35rem;
+      #sheet .md h2 {
+        font-size: var(--t5);
         margin: 2rem 0 0.5rem;
-      }
-      .doc .md h3 {
-        font-size: 1.08rem;
-        margin: 1.4rem 0 0.3rem;
       }
       .doc .md li {
         margin-bottom: 0.25rem;
@@ -1537,23 +1870,19 @@
       .finder .hits {
         position: absolute;
         z-index: 3;
-        top: calc(100% + 0.4rem);
+        top: calc(100% + 0.3rem);
         left: 0;
         right: 0;
         max-height: 20rem;
         overflow-y: auto;
-        background: var(--ground);
-        border-radius: 18px;
         padding: 0.4rem;
-        box-shadow:
-          0 14px 40px var(--shade),
-          inset 0 0 0 1px var(--line);
+        border: 1px solid var(--edge);
+        border-radius: var(--r2);
+        background: var(--sheet);
+        box-shadow: 0 12px 32px rgb(9 20 34 / 0.25);
       }
       .hits li.soft {
         padding: 0.5rem 0.8rem;
-      }
-      .hits button {
-        padding: 0.45rem 0.8rem !important;
       }
       #tree {
         margin-top: 1rem;
@@ -1561,27 +1890,27 @@
       #tree details details {
         margin-left: 0.55rem;
         padding-left: 0.95rem;
-        border-left: 1px solid var(--line);
+        border-left: 2px solid var(--line);
       }
       #tree summary {
         padding: 0.28rem 0.5rem;
-        border-radius: 10px;
+        border-radius: var(--r1);
         color: var(--ink);
       }
       #tree summary:hover {
-        background: var(--well);
+        background: var(--ground);
       }
       #tree summary small,
       .card small {
-        color: var(--soft);
         margin-left: 0.6rem;
+        color: var(--soft);
       }
       #tree .card {
         margin: 0.2rem 0 0.8rem 1.5rem;
       }
       .card h4 {
         margin: 0.8rem 0 0.2rem;
-        font-size: 0.92rem;
+        font-size: var(--t2);
       }
       .card ul,
       #about ul {
@@ -1591,11 +1920,12 @@
         color: inherit;
       }
       .links button {
+        min-height: 0;
         padding: 0.12rem 0;
+        border-radius: var(--r1);
         font-weight: 500;
         color: var(--lead);
         text-align: left;
-        border-radius: 6px;
       }
       .parts li {
         padding: 0.08rem 0;
@@ -1610,10 +1940,10 @@
       }
       #graph svg {
         width: 100%;
-        height: max(24rem, calc(100vh - 23.5rem));
-        border-radius: 20px;
-        background: var(--well);
-        box-shadow: inset 0 2px 6px var(--shade);
+        height: max(24rem, calc(100vh - 21.5rem));
+        border: 1px solid var(--line);
+        border-radius: var(--r2);
+        background: var(--ground);
         cursor: grab;
         touch-action: pan-y;
         user-select: none;
@@ -1622,7 +1952,7 @@
         cursor: grabbing;
       }
       #about {
-        max-height: max(24rem, calc(100vh - 23.5rem));
+        max-height: max(24rem, calc(100vh - 21.5rem));
         overflow-y: auto;
       }
       #about .links li {
@@ -1634,18 +1964,13 @@
       #about small {
         color: var(--soft);
       }
-      .shine {
-        stop-color: color-mix(in srgb, var(--c) 35%, white);
-      }
-      .body {
-        stop-color: var(--c);
-      }
       #graph circle {
+        fill: var(--c);
         cursor: pointer;
       }
       #graph circle:hover {
         stroke: var(--ink);
-        stroke-width: 2;
+        stroke-width: 3;
         vector-effect: non-scaling-stroke;
       }
       .lines,
@@ -1654,19 +1979,19 @@
         stroke: var(--soft);
         stroke-width: 1;
         vector-effect: non-scaling-stroke;
-        opacity: 0.28;
+        opacity: 0.35;
         pointer-events: none;
       }
       .lit {
         stroke: var(--c);
-        stroke-width: 1.8;
-        opacity: 0.9;
+        stroke-width: 3;
+        opacity: 1;
       }
       .chosen .lines {
-        opacity: 0.07;
+        opacity: 0.1;
       }
       .chosen circle:not(.near) {
-        opacity: 0.16;
+        opacity: 0.2;
       }
       .names text {
         font-size: calc(12px * var(--k));
@@ -1685,7 +2010,7 @@
         gap: 0.3rem 1.3rem;
         margin: 0.9rem 0 0.4rem;
         padding: 0;
-        font-size: 0.92rem;
+        font-size: var(--t2);
       }
       .key li::before {
         content: "";
@@ -1699,17 +2024,17 @@
       }
 
       dialog {
-        border: 0;
-        border-radius: 26px;
-        background: var(--ground);
-        color: var(--ink);
-        padding: 1.6rem;
         width: min(40rem, 94vw);
         max-height: 86vh;
-        box-shadow: 0 24px 70px var(--shade);
+        padding: 1.4rem 1.6rem;
+        border: 0;
+        border-radius: var(--r3);
+        background: var(--sheet);
+        color: var(--ink);
+        box-shadow: 0 24px 70px rgb(9 20 34 / 0.4);
       }
       dialog::backdrop {
-        background: rgb(14 20 46 / 0.4);
+        background: rgb(9 20 34 / 0.55);
       }
       #dirs {
         margin: 0.8rem 0;
@@ -1724,69 +2049,124 @@
           display: flex;
           flex-direction: column;
         }
-        body:has(#work) main {
+        body:has(#work) > * {
+          flex: none;
+        }
+        body > #view:has(#work) {
           flex: 1;
           min-height: 0;
-          display: flex;
-          flex-direction: column;
+          overflow-y: auto;
         }
         #work {
-          flex: 1;
-          min-height: 18rem;
-        }
-        #talk {
+          flex: 1 0 27rem;
           min-height: 0;
         }
       }
-      /* Not enough room for three columns: the team is one row on top. */
       @media (max-width: 1240px) {
-        #work {
-          grid-template:
-            "team team" auto
-            "talk tabs" auto
-            "talk side" minmax(0, 1fr)
-            / minmax(0, 1.5fr) minmax(0, 1fr);
-        }
-        #team {
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+        #left:not(:has(.low)),
+        .mate .used {
+          display: none;
         }
       }
       @media (max-width: 860px) {
+        header {
+          flex-wrap: wrap;
+          margin-bottom: 0.7rem;
+          padding: 0.4rem 0.7rem 0;
+        }
+        header > .gap,
+        #new span,
+        #left:not(:has(.low)) {
+          display: none;
+        }
+        #folder {
+          margin-right: auto;
+          max-width: 9rem;
+        }
+        #pages button {
+          padding-inline: 0.5rem;
+        }
+        header #tasks {
+          order: 8;
+          flex: 1 1 10rem;
+        }
+        header > :is(#new, #earlier) {
+          order: 9;
+          padding-inline: 0.6rem;
+        }
+        .task {
+          flex: 0 0 10.5rem;
+        }
+        .task.you:not(:has([aria-current])) {
+          flex-basis: 6rem;
+          min-width: 0;
+        }
+        #tasks:has(.you) {
+          scroll-padding-left: 6.2rem;
+        }
+        #alert {
+          margin-inline: 0.7rem;
+        }
+        #view:has(#work) {
+          padding: 0 0.7rem 1rem;
+        }
+        .narrow,
+        .wide {
+          padding-inline: 0.7rem;
+        }
+        .pane {
+          padding: 1.1rem;
+        }
+        #head {
+          padding: 0.8rem 0.9rem;
+        }
+        #head .title {
+          flex-basis: 100%;
+        }
+        .start {
+          margin: 0;
+        }
+        .route li {
+          flex: 1 1 auto;
+        }
+        .route li:last-child {
+          flex: 0 0 3.2rem;
+        }
+        .route small {
+          display: block;
+          min-height: 1.1em;
+          margin: 0;
+          font-size: var(--t1);
+        }
+        .route .rides .rail::after {
+          width: 18px;
+        }
         #work {
           grid-template: "team" auto "tabs" auto "talk" auto / minmax(0, 1fr);
         }
         .side {
           grid-area: talk;
         }
-        #team {
-          grid-template-columns: repeat(5, 13rem);
+        #talk {
+          border-top-left-radius: 0;
         }
         #tab-talk {
           display: block;
         }
-        #stages li {
-          flex: 1 1 auto;
-          font-size: 0.86rem;
+        #team {
+          grid-template-columns: repeat(5, 12.5rem);
+          overflow-x: auto;
         }
-        #stages small {
-          display: block;
-          margin: 0;
+        .crew li {
+          grid-template-columns: 1.6rem minmax(0, 1fr);
         }
-        #status {
-          flex-wrap: wrap;
-          gap: 0.3rem 1rem;
-          padding: 0.4rem 0 0.5rem;
-        }
-        #doing {
-          flex-basis: 100%;
-        }
-        #tasks .list button {
-          flex-direction: column;
-          gap: 0;
+        .crew li > :not(.name) {
+          grid-column: 2;
+          padding: 0;
         }
         .effort label {
           padding-inline: 0.1rem;
-          font-size: 0.82rem;
+          font-size: var(--t1);
         }
         #accounts,
         .job,
@@ -1798,18 +2178,18 @@
         #free {
           columns: 1;
         }
+        #docs {
+          padding-inline: 0.7rem;
+        }
         #shelf {
           position: static;
           max-height: 15rem;
         }
         #sheet {
-          padding: 1.3rem 1.2rem;
+          padding: 1.2rem 1.1rem;
         }
         .slash [role="option"] {
           grid-template-columns: minmax(0, 1fr);
-        }
-        nav button {
-          padding-inline: 0.8rem;
         }
         .steps > li {
           padding-left: 2.9rem;
@@ -1820,99 +2200,34 @@
         #about {
           max-height: none;
         }
-        header {
-          flex-wrap: wrap;
-          border-radius: 26px !important;
-        }
-        #left {
-          order: 9;
-          width: 100%;
-          justify-content: space-between;
-          padding: 0.2rem 0.2rem 0.3rem;
-        }
-        .pane {
-          padding: 1.2rem;
-        }
       }
     </style>
   </head>
   <body>
-    <svg
-      id="currents"
-      viewBox="0 0 1440 900"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      <path
-        stroke="#4d7bff"
-        d="M-80 120C260 20 420 330 760 210S1240 40 1540 190"
-      />
-      <path
-        stroke="#2fb9e6"
-        d="M-80 330C220 470 460 170 800 330S1220 480 1540 330"
-      />
-      <path
-        stroke="#27c08c"
-        d="M-80 560C280 430 520 690 860 520S1300 470 1540 600"
-      />
-      <path
-        stroke="#ee6fb6"
-        d="M-80 760C240 880 560 640 880 740S1260 880 1540 760"
-      />
-      <path stroke="#ffc53d" d="M880 1000C960 800 1240 960 1540 880" />
-      <path
-        class="light"
-        d="M-80 120C260 20 420 330 760 210S1240 40 1540 190"
-      />
-      <path
-        class="light"
-        d="M-80 330C220 470 460 170 800 330S1220 480 1540 330"
-      />
-      <path
-        class="light"
-        d="M-80 560C280 430 520 690 860 520S1300 470 1540 600"
-      />
-      <path
-        class="light"
-        d="M-80 760C240 880 560 640 880 740S1260 880 1540 760"
-      />
-      <path class="light" d="M880 1000C960 800 1240 960 1540 880" />
-    </svg>
-    <!-- Bends what is behind the glass near its edges. -->
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <filter
-        id="lens"
-        x="0"
-        y="0"
-        width="1"
-        height="1"
-        primitiveUnits="objectBoundingBox"
-        color-interpolation-filters="sRGB"
-      >
-        <feImage
-          x="0"
-          y="0"
-          width="1"
-          height="1"
-          preserveAspectRatio="none"
-          result="map"
-          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='100' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x'%3E%3Cstop stop-color='%23000'/%3E%3Cstop offset='.07' stop-color='%23800000'/%3E%3Cstop offset='.93' stop-color='%23800000'/%3E%3Cstop offset='1' stop-color='%23f00'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop stop-color='%23000'/%3E%3Cstop offset='.32' stop-color='%23008000'/%3E%3Cstop offset='.68' stop-color='%23008000'/%3E%3Cstop offset='1' stop-color='%230f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='100' fill='url(%23x)'/%3E%3Crect width='400' height='100' fill='url(%23y)' style='mix-blend-mode:screen'/%3E%3C/svg%3E"
-        />
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="map"
-          scale=".12"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        />
-      </filter>
-    </svg>
-    <header class="glass bend">
-      <strong
+    <header>
+      <div
+        class="brand"
         title="Named after Velusumana, one of the ten great warriors of King Dutugemunu and a master horseman"
-        >Vela</strong
       >
-      <button id="folder" hidden></button>
+        <svg
+          viewBox="0 0 40 32"
+          fill="none"
+          stroke-width="6"
+          aria-hidden="true"
+        >
+          <path stroke="#9fc0ff" d="M2 8h11l12 14h5" />
+          <circle cx="32" cy="22" r="6" stroke="#fff" stroke-width="5" />
+        </svg>
+        Vela
+      </div>
+      <button id="folder" class="menu"></button>
+      <nav id="tasks" aria-label="Open tasks"></nav>
+      <button id="new" aria-label="New task" hidden>
+        + <span>New task</span>
+      </button>
+      <button id="earlier" class="menu" popovertarget="old" hidden>
+        Earlier
+      </button>
       <span class="gap"></span>
       <strong
         id="skips"
@@ -1925,14 +2240,14 @@
         title="How much of each plan is left. Open the team."
         hidden
       ></button>
-      <button id="needs" hidden></button>
-      <button id="new" hidden>New task</button>
-      <nav aria-label="Pages">
-        <button id="go-work">Work</button
-        ><button id="go-docs" hidden>Docs</button
+      <nav id="pages" aria-label="Pages">
+        <button id="go-docs" hidden>Docs</button
         ><button id="go-team">Team</button><button id="go-guide">Guide</button>
       </nav>
     </header>
+    <div id="old" popover aria-label="Earlier tasks">
+      <ul class="list"></ul>
+    </div>
     <div id="alert" role="alert" hidden>
       <span></span><button class="plain">Close</button>
     </div>
@@ -1951,11 +2266,11 @@
     </dialog>
     <!-- The setup guide. It is plain HTML in this file, so it also shows on a new computer where nothing is installed yet. -->
     <template id="guide">
-      <section class="glass pane" style="background: var(--sheet)">
+      <section class="panel pane">
         <h1>Set up Vela</h1>
         <p>Do this once on each computer. Choose one of the two ways.</p>
       </section>
-      <section class="glass pane" style="background: var(--sheet)">
+      <section class="panel pane">
         <h2>Easy: let an AI agent do it</h2>
         <p>
           Open an AI agent that can run commands on your computer, such as
@@ -1979,7 +2294,7 @@ Never ask me for a password, a key or a token.</pre>
           programs on your computer.
         </p>
       </section>
-      <section class="glass pane" style="background: var(--sheet)">
+      <section class="panel pane">
         <h2>Or do it yourself</h2>
         <ol class="steps">
           <li>
@@ -2040,7 +2355,7 @@ Never ask me for a password, a key or a token.</pre>
           </li>
         </ol>
       </section>
-      <section class="glass pane live" style="background: var(--sheet)">
+      <section class="panel pane live">
         <h2>Check this computer</h2>
         <p>See what works and what is missing. This changes nothing.</p>
         <div class="row">
@@ -2048,7 +2363,7 @@ Never ask me for a password, a key or a token.</pre>
         </div>
         <pre id="checked" aria-live="polite" hidden></pre>
       </section>
-      <section class="glass pane more" style="background: var(--sheet)">
+      <section class="panel pane more">
         <h2>More help</h2>
         <details>
           <summary>Linux and Windows</summary>
@@ -2153,7 +2468,6 @@ Never ask me for a password, a key or a token.</pre>
       const state = {
         folder: "",
         task: "",
-        back: "",
         agents: [],
         models: [],
         gemini: [],
@@ -2173,8 +2487,9 @@ Never ask me for a password, a key or a token.</pre>
         look: "lead",
         tab: "",
         plan: null,
-        roots: {},
-        needs: [],
+        kin: {},
+        tabs: {},
+        list: null,
         conf: {
           researcher: "gemini-4-neon-medium",
           reviewer: "gemini-4-neon-high",
@@ -2183,12 +2498,6 @@ Never ask me for a password, a key or a token.</pre>
           helper: "other",
         },
       };
-      if (
-        navigator.userAgentData &&
-        CSS.supports("backdrop-filter", "url(#lens)")
-      )
-        document.documentElement.classList.add("lens");
-
       // Everything shown goes through here as plain text, never as HTML.
       function h(tag, props, ...kids) {
         const el = document.createElement(tag);
@@ -2408,7 +2717,9 @@ Never ask me for a password, a key or a token.</pre>
         t.state?.status === "error" || !!t.state?.metadata?.exit;
       // agents/lead.md asks for the heading. Older tasks have only the sentence.
       const isPlan = (text) =>
-        /^(#{1,6}\s+(the\s+)?plan(\s*:|\s*$|\s+for\b)|here is the plan\b)/im.test(text);
+        /^(#{1,6}\s+(the\s+)?plan(\s*:|\s*$|\s+for\b)|here is the plan\b)/im.test(
+          text,
+        );
 
       /* What every role does right now, how far the task is, and the plan. It only reads,
          so test/team.mjs can check it without a page. Teammates work in the background:
@@ -2734,34 +3045,38 @@ Never ask me for a password, a key or a token.</pre>
       function leave() {
         clearTimeout(state.timer);
         state.task = "";
-        state.parts = state.aside = state.plan = null;
+        state.parts = state.aside = state.plan = state.now = null;
         state.look = "lead";
         state.tab = "";
         state.running = state.waiting = false;
         document.title = "Vela";
       }
       function page(name) {
-        $("folder").hidden = !state.folder;
-        $("new").hidden = !state.folder || name !== "work";
-        $("folder").textContent = state.folder ? base(state.folder) : "";
-        $("folder").title = state.folder
-          ? `${state.folder}\nChoose another folder`
-          : "";
-        $("go-docs").hidden = !state.folder;
-        for (const n of ["work", "docs", "team", "guide"])
-          $("go-" + n).toggleAttribute("aria-current", false);
-        if (name) $("go-" + name).setAttribute("aria-current", "page");
+        const dir = state.folder;
+        $("folder").textContent = dir ? base(dir) : "Choose a folder";
+        $("folder").title = dir ? `${dir}\nChoose another folder` : "";
+        $("new").hidden = $("go-docs").hidden = !dir;
+        for (const [id, on] of [
+          ["folder", name === "work" && !dir],
+          ["new", name === "work" && dir && !state.task],
+          ["go-docs", name === "docs"],
+          ["go-team", name === "team"],
+          ["go-guide", name === "guide"],
+        ])
+          if (on) $(id).setAttribute("aria-current", "page");
+          else $(id).removeAttribute("aria-current");
+        drawTabs();
       }
 
       function showConnect(message) {
         leave();
         page("");
-        document.querySelector("nav").hidden = true;
+        $("pages").hidden = $("folder").hidden = true;
         const el = guide(false);
         el.prepend(
           h(
             "section",
-            { class: "glass pane" },
+            { class: "panel pane" },
             h("h1", {}, "Open this with “Vela”"),
             h(
               "p",
@@ -2852,7 +3167,7 @@ Never ask me for a password, a key or a token.</pre>
 
       async function showFolders() {
         leave();
-        state.folder = state.back = "";
+        state.folder = "";
         page("work");
         const all = await api("GET", "/project");
         const known = all
@@ -2871,25 +3186,21 @@ Never ask me for a password, a key or a token.</pre>
           h(
             "div",
             { class: "narrow" },
+            h("h1", {}, "Which folder should the team work in?"),
             h(
-              "div",
-              { class: "glass pane" },
-              h("h1", {}, "Which folder should the team work in?"),
-              h(
-                "p",
-                {},
-                "The team can read and change files in the folder you choose.",
-              ),
-              h(
-                "button",
-                { class: "main", onclick: act(() => browse(state.home)) },
-                "Browse folders",
-              ),
+              "p",
+              { class: "intro" },
+              "The team can read and change files in the folder you choose.",
+            ),
+            h(
+              "button",
+              { class: "main", onclick: act(() => browse(state.home)) },
+              "Browse folders",
             ),
             known.length
               ? h(
                   "section",
-                  { class: "glass pane", style: "background:var(--sheet)" },
+                  { class: "panel pane way" },
                   h("h2", {}, "Recent folders"),
                   h(
                     "ul",
@@ -3161,8 +3472,11 @@ Never ask me for a password, a key or a token.</pre>
         sessions: {
           info: "Go to your earlier tasks",
           run: async () => {
-            await showFolder(state.folder);
-            $("tasks").scrollIntoView();
+            await loadTabs();
+            if ($("earlier").hidden)
+              throw new Error("There are no earlier tasks in this folder.");
+            $("old").showPopover();
+            $("old").querySelector("button").focus();
           },
         },
         stats: { info: "See what each model used", run: () => showTeam() },
@@ -3425,7 +3739,6 @@ Never ask me for a password, a key or a token.</pre>
         });
         leave();
         state.folder = dir;
-        state.back = "";
         page("work");
         view.replaceChildren(
           h(
@@ -3434,22 +3747,9 @@ Never ask me for a password, a key or a token.</pre>
             h("p", { class: "soft" }, "Opening the folder…"),
           ),
         );
-        const list = h(
-          "section",
-          {
-            class: "glass pane",
-            id: "tasks",
-            "aria-label": "Tasks",
-            style: "background:var(--sheet)",
-            hidden: true,
-          },
-          ["Needs you", "Working", "Earlier"].map((title) =>
-            h("div", {}, h("h2", {}, title), h("ul", { class: "list" })),
-          ),
-        );
         const [ready] = await Promise.all([
           loadTeam(),
-          drawTasks(list),
+          loadTabs(),
           loadModels(dir),
         ]);
         if (state.folder !== dir || state.task) return;
@@ -3483,127 +3783,247 @@ Never ask me for a password, a key or a token.</pre>
         box.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) start.click();
         });
+        const way = h("ol", { class: "route" });
+        sync(
+          way,
+          route(
+            ["ask", "plan", "code", "review", "report"].map((id) => [
+              id,
+              "open",
+            ]),
+          ),
+        );
         view.replaceChildren(
           h(
             "div",
             { class: "narrow" },
             projectBar(),
             h(
-              "div",
-              { class: "glass pane" },
-              h(
-                "h1",
-                {},
-                h("label", { for: "task" }, "What should the team do?"),
-              ),
-              h(
-                "p",
-                {},
-                "Ask for code or for research. Before any code is written, the lead asks you a few questions and shows a plan.",
-              ),
-              box,
-              menu,
-              h(
-                "div",
-                { class: "row", style: "margin-top:.8rem" },
-                start,
-                open,
-              ),
+              "h1",
+              {},
+              h("label", { for: "task" }, "What should the team do?"),
             ),
-            list,
+            h(
+              "p",
+              { class: "intro" },
+              "Ask for code or for research. Before any code is written, the lead asks you a few questions and shows a plan.",
+            ),
+            box,
+            menu,
+            h("div", { class: "row", style: "margin-top:.8rem" }, start, open),
+            h(
+              "section",
+              { class: "panel pane way" },
+              h("h2", {}, "How a task goes"),
+              way,
+              h("ul", { class: "crew", id: "crew" }),
+            ),
           ),
         );
+        drawCrew();
         box.focus();
         openBar();
         peek(20000);
       }
 
-      // The task that a session belongs to. A teammate has its own session under the one of the lead.
-      const rootOf = async (id) =>
-        (state.roots[id] ||= await api("GET", `/session/${id}`).then(
-          (s) => s.parentID || id,
-          () => id,
-        ));
-      // Which tasks of this folder wait for you, and which ones work. The list is only on the folder's own screen.
-      async function drawTasks(list = $("tasks")) {
+      // Who does what now, on the page for a new task. Names of models can arrive a little later.
+      function drawCrew() {
+        if (!$("crew")) return;
+        fill(
+          $("crew"),
+          LANES.map(([id]) =>
+            h(
+              "li",
+              { style: `--c:var(${ROLES[id].c})` },
+              h("b", { class: "name" }, ROLES[id].name),
+              h("span", {}, ROLES[id].job),
+              h("small", {}, modelOf(id)),
+            ),
+          ),
+        );
+      }
+
+      /* The tabs in the bar on top: tasks that need you or work, and the ones you opened.
+         A task that finishes keeps its tab until you close it. Closing never deletes the task. */
+      const tabs = () => (state.tabs[state.folder] ||= new Set());
+      // A teammate has its own session under the one of the lead. Its role and its task never change, so asking once is enough.
+      const kin = (id) =>
+        (state.kin[id] ||= api("GET", `/session/${id}`).catch(() => {
+          delete state.kin[id];
+          return { id };
+        }));
+      async function loadTabs() {
         const dir = state.folder;
-        if (!dir) {
-          $("needs").hidden = true;
-          return;
-        }
+        if (!dir) return;
         const [asks, forms, active, tasks] = await Promise.all([
           api("GET", "/permission/request", { dir }).catch(() => []),
           api("GET", "/form", { dir }).catch(() => []),
           api("GET", "/session/active"),
-          list
-            ? api("GET", "/session", {
-                query: {
-                  directory: dir,
-                  parentID: "null",
-                  limit: 40,
-                  order: "desc",
-                },
-              })
-            : [],
+          api("GET", "/session", {
+            query: {
+              directory: dir,
+              parentID: "null",
+              limit: 40,
+              order: "desc",
+            },
+          }),
         ]);
-        const needs = new Map(),
-          busy = new Set();
-        for (const a of asks)
-          needs.set(await rootOf(a.sessionID), "Asks for your permission");
-        for (const f of forms)
-          needs.set(await rootOf(f.sessionID), "Has a question for you");
-        if (list) {
-          for (const id of Object.keys(active)) busy.add(await rootOf(id));
-          for (const id of needs.keys())
-            if (!tasks.some((s) => s.id === id))
-              tasks.push(await api("GET", `/session/${id}`));
+        const needs = new Set(),
+          busy = new Map(),
+          has = (id) => tasks.some((s) => s.id === id);
+        for (const x of [...asks, ...forms]) {
+          const s = await kin(x.sessionID);
+          needs.add(s.parentID || s.id);
         }
+        for (const id of Object.keys(active)) {
+          const s = await kin(id),
+            root = s.parentID || id;
+          busy.set(root, [...(busy.get(root) || []), s.agent]);
+        }
+        // Old tasks are not in the list of the newest 40.
+        for (const id of new Set([...needs, ...tabs()]))
+          if (!has(id)) {
+            const s = await api("GET", `/session/${id}`).catch(() => null);
+            if (s) tasks.push(s);
+          }
         if (state.folder !== dir) return;
-        state.needs = [...needs.keys()].filter((id) => id !== state.task);
-        const n = state.needs.length;
-        $("needs").hidden = !n;
-        $("needs").textContent =
-          n === 1 ? "1 task needs you" : `${n} tasks need you`;
-        if (!list) return;
-        const how = (s) =>
-          needs.get(s.id) ||
-          (!busy.has(s.id) &&
-            {
-              succeeded: "Finished",
-              failed: "Failed",
-              interrupted: "Stopped",
-            }[s.outcome]);
-        const groups = [[], [], []];
-        for (const s of tasks)
-          groups[needs.has(s.id) ? 0 : busy.has(s.id) ? 1 : 2].push(s);
-        groups.forEach((group, i) => {
-          const box = list.children[i];
-          box.hidden = !group.length;
-          sync(
-            box.lastElementChild,
-            group.map((s) => {
-              const title = s.title || "Untitled task",
-                info = [how(s), ago(s.time.updated)].filter(Boolean).join(", ");
+        for (const id of [...needs, ...busy.keys()])
+          if (has(id)) tabs().add(id);
+        state.list = { dir, tasks, needs, busy };
+        drawTabs();
+      }
+      // What a tab says. The open task is known best: there the page also sees what Gemini does.
+      function tabState(s, { needs, busy }) {
+        const mine = s.id === state.task && state.now,
+          lanes = mine
+            ? mine.lanes
+            : LANES.filter(([, ids]) =>
+                busy.get(s.id)?.some((a) => ids.includes(a)),
+              ).map(([id]) => id);
+        if (mine ? mine.waiting : needs.has(s.id)) return ["you", "Your turn"];
+        if (mine ? mine.running : busy.has(s.id)) {
+          const who = lanes
+            .map((id, i) => (i ? ROLES[id].name.toLowerCase() : ROLES[id].name))
+            .join(", ")
+            .replace(/, ([^,]*)$/, " and $1");
+          return [
+            "work",
+            who ? `${who} ${lanes.length > 1 ? "work" : "works"}` : "Working",
+          ];
+        }
+        return [
+          "done",
+          { failed: "Failed", interrupted: "Stopped" }[
+            mine ? mine.outcome : s.outcome
+          ] || "Finished",
+        ];
+      }
+      function drawTabs() {
+        const list =
+            state.list?.dir === state.folder && state.folder
+              ? state.list
+              : { tasks: [], needs: new Set(), busy: new Map() },
+          open = state.folder ? tabs() : new Set(),
+          all = new Map(list.tasks.map((s) => [s.id, s])),
+          name = (s) => s.title || "Untitled task";
+        sync(
+          $("tasks"),
+          [...open]
+            .filter((id) => all.has(id))
+            .map((id) => {
+              const s = all.get(id),
+                [is, word] = tabState(s, list),
+                here = id === state.task;
               return {
-                key: s.id,
-                sig: title + info,
+                key: id,
+                sig: [is, word, here, name(s)].join("|"),
                 make: () =>
                   h(
-                    "li",
-                    {},
+                    "div",
+                    { class: "task " + is },
                     h(
                       "button",
-                      { onclick: act(() => showTask(s.id)) },
-                      h("span", {}, title),
-                      h("small", {}, info),
+                      {
+                        title: name(s),
+                        "aria-current": here ? "page" : null,
+                        onclick: act(() => showTask(id)),
+                      },
+                      h("span", {}, name(s)),
+                      h("small", {}, word),
                     ),
+                    is === "done"
+                      ? h(
+                          "button",
+                          {
+                            class: "shut",
+                            "aria-label": `Close the tab “${name(s)}”`,
+                            title:
+                              "Close the tab. The task stays under Earlier.",
+                            onclick: act(() => shutTab(id)),
+                          },
+                          "✕",
+                        )
+                      : null,
                   ),
               };
             }),
-          );
-        });
-        list.hidden = !tasks.length;
+        );
+        const old = list.tasks.filter((s) => !open.has(s.id));
+        $("earlier").hidden = !old.length;
+        sync(
+          $("old").firstElementChild,
+          old.map((s) => {
+            const info = `${tabState(s, list)[1]}, ${ago(s.time.updated)}`;
+            return {
+              key: s.id,
+              sig: name(s) + info,
+              make: () =>
+                h(
+                  "li",
+                  {},
+                  h(
+                    "button",
+                    {
+                      onclick: act(() => {
+                        $("old").hidePopover();
+                        return showTask(s.id);
+                      }),
+                    },
+                    h("span", {}, name(s)),
+                    h("small", {}, info),
+                  ),
+                ),
+            };
+          }),
+        );
+        // Brings the tab of a task you just opened into view, and then leaves the row alone.
+        const here = $("tasks").querySelector("[aria-current]");
+        if (!state.task) state.shown = "";
+        else if (here && state.shown !== state.task) {
+          state.shown = state.task;
+          here.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
       }
+      async function shutTab(id) {
+        const all = [...$("tasks").children].map((n) => n.dataset.key),
+          i = all.indexOf(id),
+          next = all[i - 1] || all[i + 1];
+        tabs().delete(id);
+        if (state.task !== id) drawTabs();
+        else if (next) await showTask(next);
+        else return showFolder(state.folder);
+        (
+          $("tasks").querySelector(`[data-key="${next}"] button`) || $("new")
+        ).focus();
+      }
+      // The list of earlier tasks opens under its button.
+      $("old").addEventListener("beforetoggle", () => {
+        const r = $("earlier").getBoundingClientRect(),
+          wide = Math.min(384, innerWidth - 16);
+        $("old").style.left =
+          Math.max(8, Math.min(r.left, innerWidth - wide - 8)) + "px";
+        $("old").style.top = r.bottom + 6 + "px";
+      });
       // Looks again soon after something happened, and every 20 seconds as a safety net.
       function peek(wait) {
         const at = Date.now() + wait;
@@ -3612,14 +4032,15 @@ Never ask me for a password, a key or a token.</pre>
         state.peekAt = at;
         state.peek = setTimeout(async () => {
           state.peek = 0;
-          await drawTasks().catch(() => {}); // an open task already says when OpenCode is gone
+          await loadTabs().catch(() => {}); // an open task already says when OpenCode is gone
           peek(20000);
         }, wait);
       }
 
       async function showTask(id) {
         leave();
-        state.task = state.back = id;
+        state.task = id;
+        tabs().add(id);
         page("work");
         const say = h("textarea", {
           rows: 1,
@@ -3684,25 +4105,36 @@ Never ask me for a password, a key or a token.</pre>
           "Stop",
         );
         view.replaceChildren(
-          projectBar(),
           h(
             "section",
-            { id: "progress", class: "glass", "aria-label": "Progress" },
-            h("ol", { id: "stages" }),
-            h(
-              "div",
-              { id: "status" },
-              h("p", { id: "doing", "aria-live": "polite" }),
+            { id: "head", class: "panel", "aria-label": "Task" },
+            projectBar(
+              h(
+                "div",
+                { class: "title" },
+                h(
+                  "h1",
+                  { id: "title" },
+                  state.list?.tasks.find((s) => s.id === id)?.title || "Task",
+                ),
+                h(
+                  "div",
+                  { id: "status" },
+                  h("span", { id: "turn", hidden: true }, "Your turn"),
+                  h("p", { id: "doing", "aria-live": "polite" }),
+                  h("p", { id: "spent", class: "soft" }),
+                ),
+              ),
               stop,
-              h("p", { id: "spent" }),
             ),
+            h("ol", { id: "stages", class: "route", "aria-label": "Progress" }),
           ),
           h(
             "div",
             { id: "work" },
             h(
               "section",
-              { id: "team", class: "glass", "aria-label": "Team" },
+              { id: "team", class: "panel", "aria-label": "Team" },
               LANES.map(([id]) =>
                 h(
                   "button",
@@ -3754,7 +4186,7 @@ Never ask me for a password, a key or a token.</pre>
             ),
             h(
               "section",
-              { id: "talk", class: "glass", "aria-label": "Conversation" },
+              { id: "talk", class: "panel", "aria-label": "Conversation" },
               h(
                 "div",
                 { id: "whose", hidden: true },
@@ -3772,7 +4204,7 @@ Never ask me for a password, a key or a token.</pre>
             ),
             h("section", {
               id: "plan",
-              class: "glass side",
+              class: "panel side",
               role: "tabpanel",
               "aria-labelledby": "tab-plan",
             }),
@@ -3780,7 +4212,7 @@ Never ask me for a password, a key or a token.</pre>
               "section",
               {
                 id: "changes",
-                class: "glass side",
+                class: "panel side",
                 role: "tabpanel",
                 "aria-labelledby": "tab-changes",
               },
@@ -3926,10 +4358,20 @@ Never ask me for a password, a key or a token.</pre>
           : state.running
             ? "Working · Vela"
             : `${lead.title || "Task"} · Vela`;
+        state.now = {
+          waiting,
+          running: state.running,
+          outcome: lead.outcome,
+          lanes: LANES.map(([id]) => id).filter(
+            (id) => team.roles[id].state === "work",
+          ),
+        };
+        drawTabs();
+        $("title").textContent = lead.title || "Untitled task";
         drawStages(team, lead);
         drawTeam(parts, team);
         $("spent").textContent =
-          `This task used ${short(parts.reduce((n, p) => n + total(p.s.tokens), 0))} tokens`;
+          `${short(parts.reduce((n, p) => n + total(p.s.tokens), 0))} tokens used`;
         const mate = state.look !== "lead",
           name = ROLES[state.look].name;
         $("whose").hidden = !mate;
@@ -3967,45 +4409,65 @@ Never ask me for a password, a key or a token.</pre>
         report: ["Report", "--lead"],
         answer: ["Answer", "--lead"],
       };
+      /* The route: one station for each stage. The lead's stages are on the upper track, those of a teammate on the lower one.
+         A stage is done, now, skipped, stopped, "" (still to come), or "open" in the picture on the page for a new task. */
+      function route(stages, { waiting, running } = {}) {
+        const low = (i) => stages[i] && STAGES[stages[i][0]][1] !== "--lead";
+        return stages.map(([id, s], i) => {
+          const last = i === stages.length - 1,
+            bends = !last && low(i) !== low(i + 1),
+            yours = s === "now" && waiting,
+            cls = [
+              s || "next",
+              yours && "yours",
+              s === "now" && running && !waiting && "rides",
+              low(i) && "low",
+              bends && "bends",
+            ]
+              .filter(Boolean)
+              .join(" ");
+          return {
+            key: id,
+            sig: cls + last,
+            make: () =>
+              h(
+                "li",
+                {
+                  class: cls,
+                  style: `--c:var(${STAGES[id][1]})`,
+                  "aria-current": s === "now" ? "step" : null,
+                },
+                last ? null : h("span", { class: "rail" }),
+                bends
+                  ? svg(
+                      "svg",
+                      {
+                        class: "bend",
+                        viewBox: "0 0 24.5 38",
+                        "aria-hidden": "true",
+                      },
+                      svg("path", {
+                        d: low(i) ? "M0 27H3L19 11H24.5" : "M0 11H3L19 27H24.5",
+                      }),
+                    )
+                  : null,
+                h("span", { class: "stop" }),
+                STAGES[id][0],
+                h("small", {}, yours ? "your turn" : s === "open" ? "" : s),
+              ),
+          };
+        });
+      }
       function drawStages({ stages, roles, waiting }, lead) {
         $("stages").hidden = !stages.length;
-        sync(
-          $("stages"),
-          stages.map(([id, s]) => {
-            const yours = s === "now" && waiting,
-              colour = yours
-                ? "--you"
-                : s === "stopped"
-                  ? "--bad"
-                  : STAGES[id][1];
-            return {
-              key: id,
-              sig: s + yours,
-              make: () =>
-                h(
-                  "li",
-                  {
-                    class: s,
-                    style: `--c:var(${colour})`,
-                    "aria-current": s === "now" ? "step" : null,
-                  },
-                  h(
-                    "span",
-                    { class: "tube", "aria-hidden": "true" },
-                    s && s !== "skipped" ? h("i") : null,
-                  ),
-                  STAGES[id][0],
-                  h("small", {}, yours ? "your turn" : s),
-                ),
-            };
-          }),
-        );
+        sync($("stages"), route(stages, { waiting, running: state.running }));
+        $("turn").hidden = !waiting;
         const busy = LANES.filter(([id]) => roles[id].state === "work").map(
           ([id]) =>
             `The ${ROLES[id].name.toLowerCase()} is ${roles[id].doing}.`,
         );
         $("doing").textContent = waiting
-          ? "It is your turn. The team is waiting for your answer below."
+          ? "The team is waiting for your answer below."
           : state.running
             ? busy.join(" ") || "The team is working."
             : {
@@ -4085,7 +4547,7 @@ Never ask me for a password, a key or a token.</pre>
               off: "turned off on the Team page",
               done: id === "lead" ? "ready for your next message" : "",
             }[r.state] || r.doing;
-                    part("tube").replaceChildren(
+          part("tube").replaceChildren(
             ...segs
               .filter((s) => ids.includes(s[0]))
               .map((s) => bar(s[1], s[2], s[3] ? "live" : "")),
@@ -4177,11 +4639,7 @@ Never ask me for a password, a key or a token.</pre>
                   sig: t.state.status + text,
                   make: () =>
                     didNotWork(t)
-                      ? h(
-                          "p",
-                          { class: "error" },
-                          text || "This did not work.",
-                        )
+                      ? h("p", { class: "error" }, text || "This did not work.")
                       : text
                         ? h(
                             "div",
@@ -4220,6 +4678,14 @@ Never ask me for a password, a key or a token.</pre>
               },
             ];
       }
+
+      // The work changes lines: the lead hands it over, or a teammate gives it back.
+      const over = (from, to, ...text) =>
+        h(
+          "div",
+          { class: "over", style: `--from:var(${from});--to:var(${to})` },
+          h("span", {}, ...text),
+        );
 
       // One conversation: yours with the lead, or that of a teammate, where "asked" shows what the lead wrote.
       function feedItems(part, parts, asked) {
@@ -4290,8 +4756,11 @@ Never ask me for a password, a key or a token.</pre>
                   h(
                     "summary",
                     {},
-                    h("span", { class: "name" }, who.name),
-                    " reported back",
+                    over(
+                      who.c,
+                      "--lead",
+                      `The ${who.name.toLowerCase()} reported back`,
+                    ),
                   ),
                   md(body),
                 ),
@@ -4326,6 +4795,27 @@ Never ask me for a password, a key or a token.</pre>
                       ),
                   });
                 }
+                return;
+              }
+              const to =
+                outside(c) || (c.name === "subagent" && c.state?.input?.agent);
+              if (to && !asked) {
+                steps = null;
+                const text = step(c, false),
+                  job = outside(c) ? "" : c.state.input.description || "",
+                  bad = c.state?.status === "error" ? " (did not work)" : "";
+                out.push({
+                  key: k,
+                  sig: text + job + bad,
+                  make: () =>
+                    over(
+                      "--lead",
+                      role(to).c,
+                      text,
+                      job ? [": ", h("strong", {}, job)] : null,
+                      bad,
+                    ),
+                });
                 return;
               }
               if (!steps) {
@@ -4728,27 +5218,40 @@ Never ask me for a password, a key or a token.</pre>
       // and for the names of files, folders and branches.
       const word = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 
-      // The bar above the task box and above a running task.
-      function projectBar() {
+      // Run and Git: a row above the box for a new task, or next to the name of an open one.
+      function projectBar(title, stop) {
         return h(
           "section",
-          { id: "bar", class: "glass", "aria-label": "Run and Git" },
+          { id: "bar", "aria-label": "Run and Git" },
           h(
             "div",
-            { class: "row" },
+            { class: "top" },
+            title,
             h(
-              "button",
-              { id: "go-run", class: "main", onclick: act(() => startIt()) },
-              "Run",
+              "div",
+              { class: "row go" },
+              stop,
+              h("div", { id: "git", class: "row" }),
+              h(
+                "div",
+                { class: "start" },
+                h(
+                  "button",
+                  {
+                    id: "go-run",
+                    class: "main",
+                    onclick: act(() => startIt()),
+                  },
+                  "Run",
+                ),
+                h("button", {
+                  id: "run-how",
+                  class: "plain",
+                  title: "Change how the project starts",
+                  onclick: act(() => panel("how", howPanel)),
+                }),
+              ),
             ),
-            h("button", {
-              id: "run-how",
-              class: "plain",
-              title: "Change how the project starts",
-              onclick: act(() => panel("how", howPanel)),
-            }),
-            h("span", { class: "gap" }),
-            h("div", { id: "git", class: "row" }),
           ),
           h("p", { id: "told", role: "status", hidden: true }),
           h("div", { id: "bar-panel", hidden: true }),
@@ -5918,7 +6421,7 @@ Never ask me for a password, a key or a token.</pre>
             "aria-label": text,
             style: `--c:var(--${v <= 15 ? "bad" : "researcher"})`,
           },
-          v ? h("i", { style: `width:calc(${v}% - 4px)` }) : null,
+          v ? h("i", { style: `width:${v}%` }) : null,
         );
       }
       function drawAccounts() {
@@ -5931,7 +6434,11 @@ Never ask me for a password, a key or a token.</pre>
         $("left").hidden = !known.length;
         $("left").replaceChildren(
           ...known.map(([name, left]) =>
-            h("span", {}, name, tube(left, `${left}% left`), `${left}%`),
+            h(
+              "span",
+              { class: left <= 15 ? "low" : "" },
+              `${name} ${left}% left`,
+            ),
           ),
         );
         if (!$("accounts")) return;
@@ -5948,7 +6455,7 @@ Never ask me for a password, a key or a token.</pre>
                 });
             return h(
               "section",
-              { class: "glass account", "aria-label": name },
+              { class: "panel account", "aria-label": name },
               h(
                 "h3",
                 {},
@@ -6279,6 +6786,7 @@ Never ask me for a password, a key or a token.</pre>
               .map((m) => [m[1], m[2]]),
           ),
         };
+        drawCrew();
       }
       // Google can take half a minute to list its models, so nothing waits for this. The Team screen fills them in later.
       function loadGemini() {
@@ -6315,6 +6823,7 @@ Never ask me for a password, a key or a token.</pre>
             return null;
           }
         };
+        drawCrew();
         while (open()) await sleep(300);
         if ($("jobs")?.querySelector(".job")) drawJobs();
       }
@@ -6398,18 +6907,16 @@ Never ask me for a password, a key or a token.</pre>
               h(
                 "section",
                 {
-                  class: "glass pane",
+                  class: "panel pane",
                   id: "jobs",
-                  style: "background:var(--sheet)",
                 },
                 h("p", { class: "soft" }, "Loading the team…"),
               ),
               h(
                 "section",
                 {
-                  class: "glass pane",
+                  class: "panel pane",
                   id: "more",
-                  style: "background:var(--sheet)",
                 },
                 h("h2", {}, "More models"),
                 h("h3", {}, "Free models"),
@@ -7179,7 +7686,7 @@ Never ask me for a password, a key or a token.</pre>
         page("docs");
         const sheet = h(
           "section",
-          { id: "sheet", class: "glass", "aria-label": "Reading" },
+          { id: "sheet", class: "panel", "aria-label": "Reading" },
           h(
             "p",
             { class: "soft" },
@@ -7192,7 +7699,7 @@ Never ask me for a password, a key or a token.</pre>
             { id: "docs" },
             h("section", {
               id: "shelf",
-              class: "glass",
+              class: "panel",
               "aria-label": "Documents",
             }),
             sheet,
@@ -7616,7 +8123,7 @@ Never ask me for a password, a key or a token.</pre>
         );
       }
 
-      /* The graph: each file is a drop, and lines join files that use each other. */
+      /* The graph: each file is a dot (a "drop" here), and lines join files that use each other. */
       const svg = (tag, props, ...kids) => {
         const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
         for (const [k, v] of Object.entries(props || {})) el.setAttribute(k, v);
@@ -7730,7 +8237,7 @@ Never ask me for a password, a key or a token.</pre>
           h(
             "p",
             {},
-            "Each drop is a file, and a line joins two files when one uses the other. Bigger drops are used by more files. Choose a drop to see its connections.",
+            "Each dot is a file, and a line joins two files when one uses the other. Bigger dots are used by more files. Choose a dot to see its connections.",
           ),
         ];
         if (!shown.length)
@@ -7804,24 +8311,6 @@ Never ask me for a password, a key or a token.</pre>
               "aria-label":
                 "Graph of the files. The tree has the same information as text.",
             },
-            svg(
-              "defs",
-              {},
-              [...COLOURS, "soft"].map((c) =>
-                svg(
-                  "radialGradient",
-                  {
-                    id: "drop-" + c,
-                    cx: 0.36,
-                    cy: 0.3,
-                    r: 0.75,
-                    style: `--c:var(--${c})`,
-                  },
-                  svg("stop", { offset: 0, class: "shine" }),
-                  svg("stop", { offset: 0.55, class: "body" }),
-                ),
-              ),
-            ),
             svg("path", { class: "lines", d: path(lines) }),
             lit,
             drops.map((d) => {
@@ -7831,7 +8320,7 @@ Never ask me for a password, a key or a token.</pre>
                   cx: d.x.toFixed(1),
                   cy: d.y.toFixed(1),
                   r: d.r.toFixed(1),
-                  fill: `url(#drop-${colour(d.group)})`,
+                  style: `--c:var(--${colour(d.group)})`,
                 },
                 svg("title", {}, document.createTextNode(d.f.path)),
               );
@@ -8109,22 +8598,9 @@ Never ask me for a password, a key or a token.</pre>
       addEventListener("focus", () => $("bar") && readGit().catch(() => {}));
       $("folder").onclick = act(showFolders);
       $("new").onclick = act(() => showFolder(state.folder));
-      $("needs").onclick = act(async () => {
-        if (state.needs.length === 1) return showTask(state.needs[0]);
-        await showFolder(state.folder);
-        $("tasks").scrollIntoView();
-      });
       $("go-docs").onclick = act(showDocs);
       $("go-guide").onclick = act(showGuide);
       $("go-team").onclick = $("left").onclick = act(showTeam);
-      $("go-work").onclick = act(() =>
-        state.back
-          ? showTask(state.back)
-          : state.folder
-            ? showFolder(state.folder)
-            : showFolders(),
-      );
-
       (async () => {
         if (!key) return showConnect();
         try {

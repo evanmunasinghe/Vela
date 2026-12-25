@@ -44,14 +44,15 @@ Setup asks before it installs anything, moves old settings with the same name to
 2. Choose a folder and write what you want.
 3. Answer the yellow cards. Deleting, installing, downloading and pushing ask you first.
 
-Finished code is on its own Git branch. The team never merges or pushes unless you ask. The buttons for that are at the top of the Work page.
+Finished code is on its own Git branch. The team never merges or pushes unless you ask. The buttons for that are at the top of each task, next to its name.
 
 ### While the team works
 
-- **The line on top** shows how far the task is: Questions, Plan, Code, Review, Report. It comes from what the team really did, so a part can also say "skipped". The part that waits for you is yellow.
-- **The team** has one card for each role: what it does now, its model, the tokens it used, and when it worked. Click a card to read what the lead asked for, every step and the answer. Gemini works outside OpenCode, so there you see only the question and the answer.
+- **The tabs** at the top are your tasks in this folder, and each one says who works. A yellow tab waits for you. When a task is finished, **✕** closes its tab, and you find the task again under **Earlier**. The name of the folder, on the left, opens another folder.
+- **The line** below the name of the task shows how far the task is: Questions, Plan, Code, Review, Report. It comes from what the team really did, so a part can also say "skipped". The part that waits for you is yellow.
+- **The team** is the row below it, with one part for each role: what it does now, its model, the tokens it used, and when it worked. Click a role to read what the lead asked for, every step and the answer. Gemini works outside OpenCode, so there you see only the question and the answer.
 - **Plan** keeps the latest plan next to the conversation, with your answer. **Changes** shows the files.
-- **The folder's own screen** (click **New task**) lists the tasks that need you, those that work, and the earlier ones. When another task in this folder waits for you, a yellow button at the top of the page says so.
+- **+ New task** starts another task. The others keep working in their tabs.
 
 ### Without the permission cards
 
