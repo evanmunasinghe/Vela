@@ -415,22 +415,29 @@
       .gap {
         flex: 1;
       }
-      nav {
+      nav,
+      #tabs {
         display: flex;
         padding: 0.2rem;
         border-radius: 99px;
         background: var(--well);
       }
-      nav button {
+      nav button,
+      #tabs button {
         background: none;
         box-shadow: none;
         padding: 0.35rem 1.1rem;
       }
-      nav button[aria-current="page"] {
+      nav button[aria-current="page"],
+      #tabs button[aria-selected="true"] {
         background: var(--thumb);
         box-shadow:
           inset 0 1.5px 1px -0.5px var(--shine),
           0 2px 8px -2px var(--shade);
+      }
+      #needs {
+        background: var(--you);
+        color: var(--on-you);
       }
       #left {
         display: flex;
@@ -673,46 +680,49 @@
         color: var(--ground);
       }
 
-      #relay {
+      /* How far the task is: one tube, where each part has the colour of the role that does it. */
+      #progress {
         margin: 0 1.2rem 1rem;
-        padding: 0.9rem 1.4rem 0.5rem;
+        padding: 0.9rem 1.4rem 0.3rem;
       }
-      .lane {
-        display: grid;
-        grid-template-columns: 15rem 1fr;
-        gap: 1rem;
-        align-items: center;
-        min-height: 1.75rem;
+      #stages {
+        display: flex;
+        gap: 0.3rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
       }
-      .lane .who {
+      #stages li {
+        flex: 1;
+        min-width: 0;
         font-weight: 600;
-        color: var(--c);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
-      .lane .who small {
+      #stages .tube {
+        margin-bottom: 0.3rem;
+      }
+      #stages .tube i {
+        right: 2px;
+      }
+      #stages .now .tube i {
+        right: 45%;
+      }
+      #stages small {
+        margin-left: 0.45rem;
         font-weight: 400;
         color: var(--soft);
-        margin-left: 0.45rem;
       }
-      .lane .tube i.live {
+      #stages :is(li[class=""], .skipped) {
+        color: var(--soft);
+        font-weight: 400;
+      }
+      #stages .now .tube i,
+      .mate .tube i.live {
         animation: work 1.4s ease-in-out infinite alternate;
       }
       @keyframes work {
-        from {
-          filter: brightness(1);
-        }
         to {
-          filter: brightness(1.35);
+          opacity: 0.55;
         }
-      }
-      .lane.you {
-        --c: var(--ink);
-      }
-      .lane.you i {
-        background: var(--you);
-        box-shadow: 0 0 0 1px var(--on-you);
       }
       #status {
         display: flex;
@@ -731,11 +741,138 @@
 
       #work {
         display: grid;
-        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-        gap: 1.2rem;
+        grid-template:
+          "team talk tabs" auto
+          "team talk side" minmax(0, 1fr)
+          / 16.5rem minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 0.7rem 1.2rem;
         padding: 0 1.2rem 1.2rem;
       }
+      #tabs {
+        grid-area: tabs;
+        justify-self: start;
+      }
+      #tabs small {
+        margin-left: 0.4rem;
+        font-weight: 500;
+        color: var(--soft);
+      }
+      #tab-talk {
+        display: none;
+      }
+      /* The team: one card for each role. The tubes share one time, so you see who worked when. */
+      #team {
+        grid-area: team;
+        align-self: start;
+        max-height: 100%;
+        overflow: auto;
+        display: grid;
+        gap: 0.2rem;
+        padding: 0.5rem;
+        background: var(--sheet);
+      }
+      .mate {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 0.6rem;
+        align-content: start;
+        padding: 0.6rem 0.8rem 0.65rem;
+        border-radius: 18px;
+        text-align: left;
+        font-size: 0.86rem;
+        font-weight: 400;
+        background: none;
+        box-shadow: none;
+      }
+      .mate[aria-pressed="true"] {
+        background: var(--thumb);
+        box-shadow:
+          inset 0 1.5px 1px -0.5px var(--shine),
+          0 2px 8px -2px var(--shade);
+      }
+      .mate > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mate .who {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--c);
+      }
+      .mate :is(.state, .used) {
+        justify-self: end;
+      }
+      .mate .state {
+        align-self: center;
+        border-radius: 99px;
+        font-weight: 600;
+        color: var(--soft);
+      }
+      .mate .state:is([data-is="work"], [data-is="you"]) {
+        padding: 0 0.55rem;
+      }
+      .mate .state[data-is="work"] {
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 14%, transparent);
+      }
+      .mate .state[data-is="you"] {
+        color: var(--on-you);
+        background: var(--you);
+      }
+      .mate .state[data-is="failed"] {
+        color: var(--bad);
+      }
+      .mate :is(.what, .now, .tube) {
+        grid-column: 1 / -1;
+      }
+      .mate :is(.what, .now, .tube):empty {
+        display: none;
+      }
+      .mate .what {
+        font-weight: 600;
+      }
+      .mate .now {
+        display: block;
+      }
+      .mate .now::first-letter {
+        text-transform: uppercase;
+      }
+      .mate .tube {
+        height: 0.6rem;
+        margin: 0.35rem 0 0.3rem;
+      }
+      .mate .tube i.yours {
+        background: var(--you);
+        box-shadow: 0 0 0 1px var(--on-you);
+      }
+      .mate :is(.model, .used) {
+        font-size: 0.8rem;
+        color: var(--soft);
+      }
+      #tasks > div:not([hidden]) ~ div {
+        margin-top: 1.4rem;
+      }
+      #plan .md > :first-child {
+        margin-top: 0;
+      }
+      #plan .md ~ p {
+        margin: 1.2rem 0 0;
+      }
+      #whose {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 0.8rem 0.7rem 1.6rem;
+        border-bottom: 1px solid var(--line);
+      }
+      #whose h2 {
+        margin: 0;
+        color: var(--c);
+      }
       #talk {
+        grid-area: talk;
         background: var(--sheet);
         display: flex;
         flex-direction: column;
@@ -1087,9 +1224,11 @@
       .open-slash {
         min-width: 2.9rem;
       }
-      #changes {
+      .side {
+        grid-area: side;
         min-width: 0;
         overflow-y: auto;
+        overflow-wrap: anywhere;
         padding: 1.3rem 1.5rem;
         background: var(--sheet);
       }
@@ -1594,18 +1733,61 @@
         #work {
           flex: 1;
           min-height: 18rem;
-          grid-template-rows: minmax(0, 1fr);
         }
         #talk {
           min-height: 0;
         }
       }
+      /* Not enough room for three columns: the team is one row on top. */
+      @media (max-width: 1240px) {
+        #work {
+          grid-template:
+            "team team" auto
+            "talk tabs" auto
+            "talk side" minmax(0, 1fr)
+            / minmax(0, 1.5fr) minmax(0, 1fr);
+        }
+        #team {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+      }
       @media (max-width: 860px) {
+        #work {
+          grid-template: "team" auto "tabs" auto "talk" auto / minmax(0, 1fr);
+        }
+        .side {
+          grid-area: talk;
+        }
+        #team {
+          grid-template-columns: repeat(5, 13rem);
+        }
+        #tab-talk {
+          display: block;
+        }
+        #stages li {
+          flex: 1 1 auto;
+          font-size: 0.86rem;
+        }
+        #stages small {
+          display: block;
+          margin: 0;
+        }
+        #status {
+          flex-wrap: wrap;
+          gap: 0.3rem 1rem;
+          padding: 0.4rem 0 0.5rem;
+        }
+        #doing {
+          flex-basis: 100%;
+        }
+        #tasks .list button {
+          flex-direction: column;
+          gap: 0;
+        }
         .effort label {
           padding-inline: 0.1rem;
           font-size: 0.82rem;
         }
-        #work,
         #accounts,
         .job,
         #add,
@@ -1647,12 +1829,6 @@
           width: 100%;
           justify-content: space-between;
           padding: 0.2rem 0.2rem 0.3rem;
-        }
-        .lane {
-          grid-template-columns: 6rem 1fr;
-        }
-        .lane .who small {
-          display: none;
         }
         .pane {
           padding: 1.2rem;
@@ -1749,6 +1925,7 @@
         title="How much of each plan is left. Open the team."
         hidden
       ></button>
+      <button id="needs" hidden></button>
       <button id="new" hidden>New task</button>
       <nav aria-label="Pages">
         <button id="go-work">Work</button
@@ -1993,6 +2170,11 @@ Never ask me for a password, a key or a token.</pre>
         ways: [],
         saved: {},
         how: "",
+        look: "lead",
+        tab: "",
+        plan: null,
+        roots: {},
+        needs: [],
         conf: {
           researcher: "gemini-4-neon-medium",
           reviewer: "gemini-4-neon-high",
@@ -2209,6 +2391,217 @@ Never ask me for a password, a key or a token.</pre>
         return cut(`${words[now ? 0 : 1]} ${words[2] || ""}`, 120);
       }
 
+      // What the lead told Gemini in such a command.
+      const told = (t) => {
+        const c = t.state?.input?.command || "";
+        return (
+          c.match(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n([\s\S]*?)\n\s*\1\b/)?.[2] ||
+          c.match(/gemini-research\s+(['"])([\s\S]*?)\1/)?.[2] ||
+          (outside(t) === "reviewer"
+            ? "Check everything that changed since the start of this task."
+            : c)
+        ).trim();
+      };
+      const isOn = (t) =>
+        ["running", "pending", "streaming"].includes(t.state?.status);
+      const didNotWork = (t) =>
+        t.state?.status === "error" || !!t.state?.metadata?.exit;
+      // agents/lead.md asks for the heading. Older tasks have only the sentence.
+      const isPlan = (text) =>
+        /^(#{1,6}\s+(the\s+)?plan(\s*:|\s*$|\s+for\b)|here is the plan\b)/im.test(text);
+
+      /* What every role does right now, how far the task is, and the plan. It only reads,
+         so test/team.mjs can check it without a page. Teammates work in the background:
+         the lead can be finished with its own turn while the coder still works. */
+      function teamNow(parts, conf, now) {
+        const lead = parts[0],
+          segs = [],
+          you = [],
+          doing = {},
+          last = {},
+          roles = {},
+          went = [];
+        const laneOf = (agent) =>
+          LANES.find(([, ids]) => ids.includes(agent))?.[0];
+        const kind = {
+          coder: "code",
+          reviewer: "review",
+          researcher: "research",
+        };
+        let plan = null,
+          asked = false; // you wrote something, and nothing came of it yet
+        const saw = (k) => {
+          went.push(k);
+          asked = false;
+        };
+
+        for (const p of parts) {
+          const who = p.s.agent;
+          for (const m of p.msgs) {
+            if (m.type === "user" && p === lead) asked = true;
+            if (m.type !== "assistant") continue;
+            const running = p.live && !m.time.completed,
+              end =
+                m.time.completed ||
+                (running ? now : m.time.streamed || m.time.created);
+            let from = m.time.created;
+            if (running) doing[who] = "thinking";
+            for (const t of m.content || []) {
+              if (p === lead && t.type === "text" && isPlan(t.text)) {
+                plan = { text: t.text, answer: "" };
+                saw("plan");
+              }
+              if (t.type === "tool") {
+                const by = outside(t),
+                  on = running && isOn(t);
+                if (on) doing[who] = by ? "" : step(t, true);
+                if (p === lead && t.name === "question") {
+                  const all = t.state?.input?.questions || [],
+                    n = all.findIndex((q) => /\bplan\b/i.test(q.header || ""));
+                  if (n >= 0) {
+                    if (!plan || plan.answer)
+                      plan = { text: all[n].question || "", answer: "" };
+                    plan.answer = (t.state.metadata?.answers?.[n] || []).join(
+                      ", ",
+                    );
+                    saw("plan");
+                  } else saw("ask");
+                }
+                const to =
+                    by || (t.name === "subagent" && t.state?.input?.agent),
+                  lane = p === lead && to && laneOf(to);
+                if (lane) {
+                  last[lane] = {
+                    agent: to,
+                    gemini: !!by,
+                    id: t.state?.metadata?.sessionID,
+                    job: by
+                      ? by === "researcher"
+                        ? told(t)
+                        : ""
+                      : t.state?.input?.description || "",
+                    on: !!by && on,
+                    bad: didNotWork(t),
+                  };
+                  if (kind[lane] && !didNotWork(t)) saw(kind[lane]);
+                }
+                if (t.time && (t.name === "question" || by)) {
+                  const a = t.time.ran || t.time.created,
+                    b = t.time.completed || (running ? now : a),
+                    open = running && !t.time.completed;
+                  segs.push([who, from, a, false]);
+                  if (t.name === "question") you.push([a, b, open]);
+                  else segs.push([by, a, b, open]);
+                  from = b;
+                }
+              }
+            }
+            if (end > from) segs.push([who, from, end, running]);
+          }
+        }
+
+        const wants = (p) => p.forms.length || p.asks.length,
+          waiting = parts.some(wants);
+        for (const [id, ids] of LANES) {
+          const mine = parts.filter((p) => ids.includes(p.s.agent)),
+            job = last[id],
+            // The lead gives a teammate a second job in the same session, so the last handover counts.
+            p =
+              mine.find((p) => wants(p)) ||
+              mine.find((p) => p.live) ||
+              (job?.gemini ? null : mine.find((p) => p.s.id === job?.id)) ||
+              (job?.gemini ? null : mine.at(-1));
+          const r = (roles[id] = {
+            agent: p?.s.agent || job?.agent || "",
+            model: p?.s.model,
+            gemini: !p && !!job?.gemini,
+            job: id === "lead" ? "" : job?.job || p?.s.title || "",
+            doing: "",
+            state: "idle",
+          });
+          if (p && wants(p)) r.state = "you";
+          else if (p?.live || job?.on) {
+            r.state = "work";
+            r.doing = job?.on
+              ? {
+                  reviewer: "checking the code",
+                  researcher: "searching the web",
+                  helper: "looking through the files",
+                }[id] || "writing code"
+              : doing[p.s.agent] || "thinking";
+          } else if (p || job)
+            r.state = p
+              ? { failed: "failed", interrupted: "stopped" }[p.s.outcome] ||
+                "done"
+              : job.bad
+                ? "failed"
+                : "done";
+          else if (conf[id] === "off") r.state = "off";
+        }
+        const busy = LANES.map(([id]) => id).filter(
+          (id) => id !== "lead" && /work|you/.test(roles[id].state),
+        );
+        if (
+          busy.length &&
+          !wants(lead) &&
+          (!lead.live || busy.some((id) => roles[id].gemini))
+        ) {
+          roles.lead.state = "wait";
+          roles.lead.doing =
+            "waiting for " +
+            busy
+              .map((id) => `the ${ROLES[id].name.toLowerCase()}`)
+              .join(" and ");
+        }
+
+        // How far the task is. Questions later in the task do not take it back to the start.
+        const built = went.some((k) => ["plan", "code", "review"].includes(k)),
+          broken = /failed|interrupted/.test(lead.s.outcome),
+          over = !waiting && !parts.some((p) => p.live),
+          seen = new Set(went);
+        let line, at;
+        if (built) {
+          const first = went.findIndex((k) => k !== "ask" && k !== "research"),
+            real = went.filter(
+              (k, i) => k !== "research" && (k !== "ask" || i < first),
+            );
+          line = ["ask", "plan", "code", "review", "report"];
+          at = line.indexOf(real.at(-1));
+          // Finished only after a review, or when reviews are turned off. Else the lead just stopped to talk.
+          if (
+            over &&
+            at > 1 &&
+            (seen.has("review") || conf.reviewer === "off") &&
+            !broken
+          )
+            at = 5;
+          if (!real.includes("ask")) seen.delete("ask");
+        } else {
+          line = ["ask", "research"].filter((k) => seen.has(k));
+          if (over && line.length) line.push("answer");
+          at = over ? line.length : line.indexOf(went.at(-1));
+        }
+        const stages = line.map((id, i) => [
+          id,
+          i > at
+            ? ""
+            : i < at
+              ? seen.has(id) || i === line.length - 1
+                ? "done"
+                : "skipped"
+              : asked
+                ? "done"
+                : over &&
+                    (broken ||
+                      (id === "code" && roles.coder.state === "failed"))
+                  ? "stopped"
+                  : !over || id === "plan"
+                    ? "now"
+                    : "done",
+        ]);
+        return { segs, you, roles, stages, plan, waiting };
+      }
+
       /* ---------- small Markdown reader: builds elements, never HTML ---------- */
       function inline(text) {
         const out = [],
@@ -2341,7 +2734,9 @@ Never ask me for a password, a key or a token.</pre>
       function leave() {
         clearTimeout(state.timer);
         state.task = "";
-        state.parts = state.aside = null;
+        state.parts = state.aside = state.plan = null;
+        state.look = "lead";
+        state.tab = "";
         state.running = state.waiting = false;
         document.title = "Vela";
       }
@@ -2629,6 +3024,7 @@ Never ask me for a password, a key or a token.</pre>
           task: true,
           ask: "your question",
           run: async (q) => {
+            state.look = "lead";
             state.aside = { q, a: "Thinking…" };
             await load(true);
             const id = state.task,
@@ -2669,6 +3065,7 @@ Never ask me for a password, a key or a token.</pre>
           info: "Go to the changed files",
           task: true,
           run: () => {
+            showTab("changes");
             const first = $("files").querySelector("details");
             if (first) first.open = true;
             $("changes").scrollIntoView({ block: "nearest" });
@@ -2765,7 +3162,7 @@ Never ask me for a password, a key or a token.</pre>
           info: "Go to your earlier tasks",
           run: async () => {
             await showFolder(state.folder);
-            $("earlier")?.scrollIntoView();
+            $("tasks").scrollIntoView();
           },
         },
         stats: { info: "See what each model used", run: () => showTeam() },
@@ -3037,17 +3434,22 @@ Never ask me for a password, a key or a token.</pre>
             h("p", { class: "soft" }, "Opening the folder…"),
           ),
         );
-        const [ready, tasks, active] = await Promise.all([
+        const list = h(
+          "section",
+          {
+            class: "glass pane",
+            id: "tasks",
+            "aria-label": "Tasks",
+            style: "background:var(--sheet)",
+            hidden: true,
+          },
+          ["Needs you", "Working", "Earlier"].map((title) =>
+            h("div", {}, h("h2", {}, title), h("ul", { class: "list" })),
+          ),
+        );
+        const [ready] = await Promise.all([
           loadTeam(),
-          api("GET", "/session", {
-            query: {
-              directory: dir,
-              parentID: "null",
-              limit: 40,
-              order: "desc",
-            },
-          }),
-          api("GET", "/session/active"),
+          drawTasks(list),
           loadModels(dir),
         ]);
         if (state.folder !== dir || state.task) return;
@@ -3077,18 +3479,10 @@ Never ask me for a password, a key or a token.</pre>
           },
           "Start",
         );
-        const [list, open] = slashMenu(box, start);
+        const [menu, open] = slashMenu(box, start);
         box.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) start.click();
         });
-        const how = (s) =>
-          active[s.id]
-            ? "Working now"
-            : {
-                succeeded: "Finished",
-                failed: "Failed",
-                interrupted: "Stopped",
-              }[s.outcome] || "";
         view.replaceChildren(
           h(
             "div",
@@ -3108,7 +3502,7 @@ Never ask me for a password, a key or a token.</pre>
                 "Ask for code or for research. Before any code is written, the lead asks you a few questions and shows a plan.",
               ),
               box,
-              list,
+              menu,
               h(
                 "div",
                 { class: "row", style: "margin-top:.8rem" },
@@ -3116,43 +3510,111 @@ Never ask me for a password, a key or a token.</pre>
                 open,
               ),
             ),
-            tasks.length
-              ? h(
-                  "section",
-                  {
-                    class: "glass pane",
-                    id: "earlier",
-                    style: "background:var(--sheet)",
-                  },
-                  h("h2", {}, "Earlier tasks"),
-                  h(
-                    "ul",
-                    { class: "list" },
-                    tasks.map((s) =>
-                      h(
-                        "li",
-                        {},
-                        h(
-                          "button",
-                          { onclick: act(() => showTask(s.id)) },
-                          h("span", {}, s.title || "Untitled task"),
-                          h(
-                            "small",
-                            {},
-                            [how(s), ago(s.time.updated)]
-                              .filter(Boolean)
-                              .join(", "),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              : null,
+            list,
           ),
         );
         box.focus();
         openBar();
+        peek(20000);
+      }
+
+      // The task that a session belongs to. A teammate has its own session under the one of the lead.
+      const rootOf = async (id) =>
+        (state.roots[id] ||= await api("GET", `/session/${id}`).then(
+          (s) => s.parentID || id,
+          () => id,
+        ));
+      // Which tasks of this folder wait for you, and which ones work. The list is only on the folder's own screen.
+      async function drawTasks(list = $("tasks")) {
+        const dir = state.folder;
+        if (!dir) {
+          $("needs").hidden = true;
+          return;
+        }
+        const [asks, forms, active, tasks] = await Promise.all([
+          api("GET", "/permission/request", { dir }).catch(() => []),
+          api("GET", "/form", { dir }).catch(() => []),
+          api("GET", "/session/active"),
+          list
+            ? api("GET", "/session", {
+                query: {
+                  directory: dir,
+                  parentID: "null",
+                  limit: 40,
+                  order: "desc",
+                },
+              })
+            : [],
+        ]);
+        const needs = new Map(),
+          busy = new Set();
+        for (const a of asks)
+          needs.set(await rootOf(a.sessionID), "Asks for your permission");
+        for (const f of forms)
+          needs.set(await rootOf(f.sessionID), "Has a question for you");
+        if (list) {
+          for (const id of Object.keys(active)) busy.add(await rootOf(id));
+          for (const id of needs.keys())
+            if (!tasks.some((s) => s.id === id))
+              tasks.push(await api("GET", `/session/${id}`));
+        }
+        if (state.folder !== dir) return;
+        state.needs = [...needs.keys()].filter((id) => id !== state.task);
+        const n = state.needs.length;
+        $("needs").hidden = !n;
+        $("needs").textContent =
+          n === 1 ? "1 task needs you" : `${n} tasks need you`;
+        if (!list) return;
+        const how = (s) =>
+          needs.get(s.id) ||
+          (!busy.has(s.id) &&
+            {
+              succeeded: "Finished",
+              failed: "Failed",
+              interrupted: "Stopped",
+            }[s.outcome]);
+        const groups = [[], [], []];
+        for (const s of tasks)
+          groups[needs.has(s.id) ? 0 : busy.has(s.id) ? 1 : 2].push(s);
+        groups.forEach((group, i) => {
+          const box = list.children[i];
+          box.hidden = !group.length;
+          sync(
+            box.lastElementChild,
+            group.map((s) => {
+              const title = s.title || "Untitled task",
+                info = [how(s), ago(s.time.updated)].filter(Boolean).join(", ");
+              return {
+                key: s.id,
+                sig: title + info,
+                make: () =>
+                  h(
+                    "li",
+                    {},
+                    h(
+                      "button",
+                      { onclick: act(() => showTask(s.id)) },
+                      h("span", {}, title),
+                      h("small", {}, info),
+                    ),
+                  ),
+              };
+            }),
+          );
+        });
+        list.hidden = !tasks.length;
+      }
+      // Looks again soon after something happened, and every 20 seconds as a safety net.
+      function peek(wait) {
+        const at = Date.now() + wait;
+        if (state.peek && state.peekAt <= at) return;
+        clearTimeout(state.peek);
+        state.peekAt = at;
+        state.peek = setTimeout(async () => {
+          state.peek = 0;
+          await drawTasks().catch(() => {}); // an open task already says when OpenCode is gone
+          peek(20000);
+        }, wait);
       }
 
       async function showTask(id) {
@@ -3193,6 +3655,7 @@ Never ask me for a password, a key or a token.</pre>
                   body: { model: want },
                 });
               await deliver(id, text);
+              state.look = "lead";
               say.value = "";
               state.aside = null;
               refresh(0);
@@ -3224,8 +3687,8 @@ Never ask me for a password, a key or a token.</pre>
           projectBar(),
           h(
             "section",
-            { id: "relay", class: "glass", "aria-label": "Who is working" },
-            h("div", { id: "lanes" }),
+            { id: "progress", class: "glass", "aria-label": "Progress" },
+            h("ol", { id: "stages" }),
             h(
               "div",
               { id: "status" },
@@ -3239,22 +3702,121 @@ Never ask me for a password, a key or a token.</pre>
             { id: "work" },
             h(
               "section",
+              { id: "team", class: "glass", "aria-label": "Team" },
+              LANES.map(([id]) =>
+                h(
+                  "button",
+                  {
+                    class: "mate",
+                    "data-role": id,
+                    style: `--c:var(${ROLES[id].c})`,
+                    onclick: () => look(state.look === id ? "lead" : id),
+                  },
+                  ["who", "state", "what", "now", "tube", "model", "used"].map(
+                    (c) => h("span", { class: c }),
+                  ),
+                ),
+              ),
+            ),
+            h(
+              "div",
+              { id: "tabs", role: "tablist", "aria-label": "Views" },
+              [
+                ["talk", "Conversation"],
+                ["plan", "Plan"],
+                ["changes", "Changes"],
+              ].map(([id, text]) =>
+                h(
+                  "button",
+                  {
+                    id: "tab-" + id,
+                    role: "tab",
+                    "aria-controls": id,
+                    onclick: () => showTab(id),
+                    onkeydown: (e) => {
+                      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                      if (!step) return;
+                      const all = [...$("tabs").children].filter(
+                          (b) => b.offsetParent,
+                        ),
+                        next =
+                          all[
+                            (all.indexOf(e.currentTarget) + step + all.length) %
+                              all.length
+                          ];
+                      next.click();
+                      next.focus();
+                    },
+                  },
+                  text,
+                ),
+              ),
+            ),
+            h(
+              "section",
               { id: "talk", class: "glass", "aria-label": "Conversation" },
+              h(
+                "div",
+                { id: "whose", hidden: true },
+                h("h2", {}),
+                h(
+                  "button",
+                  { onclick: () => look("lead") },
+                  "Back to the lead",
+                ),
+              ),
               h("div", { id: "feed" }),
               h("div", { id: "turns" }),
               list,
               h("div", { id: "say" }, say, open, send),
             ),
+            h("section", {
+              id: "plan",
+              class: "glass side",
+              role: "tabpanel",
+              "aria-labelledby": "tab-plan",
+            }),
             h(
               "section",
-              { id: "changes", class: "glass", "aria-label": "Changes" },
-              h("h2", {}, "Changes"),
+              {
+                id: "changes",
+                class: "glass side",
+                role: "tabpanel",
+                "aria-labelledby": "tab-changes",
+              },
               h("div", { id: "files" }),
             ),
           ),
         );
+        showTab();
+        peek(0);
         openBar();
         await load(true);
+      }
+
+      // On a phone the conversation is a tab too. On a computer it always shows, with the plan or the changes next to it.
+      const small = matchMedia("(max-width: 860px)");
+      small.onchange = () => $("work") && showTab();
+      // Until you choose a tab, the plan shows as soon as there is one.
+      function showTab(name = state.tab) {
+        state.tab = name;
+        const now =
+          (small.matches || name !== "talk" ? name : "") ||
+          (small.matches ? "talk" : state.plan ? "plan" : "changes");
+        for (const b of $("tabs").children) {
+          const on = b.id === "tab-" + now;
+          b.setAttribute("aria-selected", on);
+          b.tabIndex = on ? 0 : -1;
+        }
+        $("talk").hidden = small.matches && now !== "talk";
+        $("plan").hidden = now !== "plan";
+        $("changes").hidden = now !== "changes";
+      }
+      // Shows the work of one role in the middle.
+      function look(id) {
+        state.look = id;
+        if (small.matches) showTab("talk");
+        if (state.parts) draw(true);
       }
 
       /* ---------- live task ---------- */
@@ -3277,12 +3839,13 @@ Never ask me for a password, a key or a token.</pre>
         items.forEach((it, i) => {
           let n = old.get(it.key);
           if (!n || n.dataset.sig !== it.sig) {
-            const open = n?.tagName === "DETAILS" && n.open,
-              fresh = it.make();
+            const fresh = it.make(),
+              held = n?.contains(document.activeElement);
             fresh.dataset.key = it.key;
             fresh.dataset.sig = it.sig;
-            if (open) fresh.open = true;
+            if (n?.tagName === "DETAILS") fresh.open = n.open;
             if (n) n.replaceWith(fresh);
+            if (held) fresh.querySelector("button, summary")?.focus();
             n = fresh;
           }
           old.delete(it.key);
@@ -3336,33 +3899,7 @@ Never ask me for a password, a key or a token.</pre>
           );
         state.crew = crew;
         state.parts = all;
-        // What /undo took back stays stored until your next message, but it is not shown.
-        const parts = all.map((p) => {
-          if (!p.s.revert) return p;
-          const end = p.msgs.findIndex((m) => m.id === p.s.revert.messageID);
-          return { ...p, msgs: p.msgs.slice(0, Math.max(end, 0)) };
-        });
-        state.running = parts.some((p) => p.live);
-        const waiting = parts.some((p) => p.forms.length || p.asks.length);
-        $("stop").hidden = !state.running;
-        $("say").hidden = waiting; // answer the question first; "write your own" covers the rest
-        document.title = waiting
-          ? "● Your turn · Vela"
-          : state.running
-            ? "Working · Vela"
-            : `${lead.title || "Task"} · Vela`;
-        drawRelay(parts, waiting);
-        $("spent").textContent =
-          `This task used ${short(crew.reduce((n, s) => n + total(s.tokens), 0))} tokens`;
-        const feed = $("feed"),
-          low = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
-        sync(feed, feedItems(parts));
-        sync($("turns"), turnItems(parts));
-        if (first || low) feed.scrollTop = feed.scrollHeight;
-        // On a phone the page scrolls, so bring a new question into view.
-        if (waiting && !state.waiting)
-          $("turns").firstElementChild?.scrollIntoView({ block: "nearest" });
-        state.waiting = waiting;
+        draw(first);
         await drawChanges(lead);
         // The team commits while it works, so the numbers in the bar follow.
         if (Date.now() - (state.looked || 0) > 10000) readGit().catch(() => {});
@@ -3370,54 +3907,126 @@ Never ask me for a password, a key or a token.</pre>
         refresh(state.running ? 4000 : 20000);
       }
 
-      function drawRelay(parts, waiting) {
-        const now = Date.now(),
-          you = [];
-        let doing = "",
-          segs = [];
-        for (const p of parts) {
-          const who = p.s.agent;
-          for (const m of p.msgs) {
-            if (m.type !== "assistant") continue;
-            const running = p.live && !m.time.completed,
-              end =
-                m.time.completed ||
-                (running ? now : m.time.streamed || m.time.created);
-            let from = m.time.created;
-            for (const t of m.content || []) {
-              if (t.type !== "tool" || !t.time) continue;
-              const a = t.time.ran || t.time.created,
-                b = t.time.completed || (running ? now : a);
-              if (t.name !== "question" && !outside(t)) continue;
-              segs.push([who, from, a, false]);
-              if (t.name === "question")
-                you.push([a, b, running && !t.time.completed]);
-              else segs.push([outside(t), a, b, running && !t.time.completed]);
-              from = b;
-            }
-            if (end > from) segs.push([who, from, end, running]);
-            if (running) {
-              const t = (m.content || [])
-                .filter(
-                  (c) =>
-                    c.type === "tool" &&
-                    ["running", "pending", "streaming"].includes(
-                      c.state?.status,
-                    ),
-                )
-                .pop();
-              const by = t && outside(t);
-              doing = by
-                ? {
-                    reviewer: "The reviewer is checking the code.",
-                    researcher: "The researcher is searching the web.",
-                    helper: "The helper is looking through the files.",
-                  }[by] || `The ${role(by).name.toLowerCase()} is writing code.`
-                : `The ${role(who).name.toLowerCase()} is ${t ? step(t, true) : "thinking"}.`;
-            }
-          }
+      // Shows what load() found. Choosing a teammate shows it again, without asking OpenCode.
+      function draw(first) {
+        // What /undo took back stays stored until your next message, but it is not shown.
+        const parts = state.parts.map((p) => {
+          if (!p.s.revert) return p;
+          const end = p.msgs.findIndex((m) => m.id === p.s.revert.messageID);
+          return { ...p, msgs: p.msgs.slice(0, Math.max(end, 0)) };
+        });
+        const lead = parts[0].s,
+          team = teamNow(parts, state.conf, Date.now()),
+          { waiting } = team;
+        state.running = parts.some((p) => p.live);
+        $("stop").hidden = !state.running;
+        $("say").hidden = waiting; // answer the question first; "write your own" covers the rest
+        document.title = waiting
+          ? "● Your turn · Vela"
+          : state.running
+            ? "Working · Vela"
+            : `${lead.title || "Task"} · Vela`;
+        drawStages(team, lead);
+        drawTeam(parts, team);
+        $("spent").textContent =
+          `This task used ${short(parts.reduce((n, p) => n + total(p.s.tokens), 0))} tokens`;
+        const mate = state.look !== "lead",
+          name = ROLES[state.look].name;
+        $("whose").hidden = !mate;
+        $("whose").style = `--c:var(${ROLES[state.look].c})`;
+        $("whose").firstElementChild.textContent = name;
+        $("talk").setAttribute(
+          "aria-label",
+          mate ? `What the ${name.toLowerCase()} did` : "Conversation",
+        );
+        const feed = $("feed"),
+          low = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+        sync(
+          feed,
+          mate ? mateItems(parts, state.look) : feedItems(parts[0], parts),
+        );
+        sync($("turns"), turnItems(parts));
+        if (first || low) feed.scrollTop = feed.scrollHeight;
+        state.plan = team.plan;
+        drawPlan(waiting);
+        showTab();
+        // On a phone the page scrolls, so bring a new question into view.
+        if (waiting && !state.waiting) {
+          if (small.matches) showTab("talk");
+          $("turns").firstElementChild?.scrollIntoView({ block: "nearest" });
         }
-        if (waiting && !you.some((y) => y[2])) you.push([now - 1, now, true]);
+        state.waiting = waiting;
+      }
+
+      const STAGES = {
+        ask: ["Questions", "--lead"],
+        research: ["Research", "--researcher"],
+        plan: ["Plan", "--lead"],
+        code: ["Code", "--coder"],
+        review: ["Review", "--reviewer"],
+        report: ["Report", "--lead"],
+        answer: ["Answer", "--lead"],
+      };
+      function drawStages({ stages, roles, waiting }, lead) {
+        $("stages").hidden = !stages.length;
+        sync(
+          $("stages"),
+          stages.map(([id, s]) => {
+            const yours = s === "now" && waiting,
+              colour = yours
+                ? "--you"
+                : s === "stopped"
+                  ? "--bad"
+                  : STAGES[id][1];
+            return {
+              key: id,
+              sig: s + yours,
+              make: () =>
+                h(
+                  "li",
+                  {
+                    class: s,
+                    style: `--c:var(${colour})`,
+                    "aria-current": s === "now" ? "step" : null,
+                  },
+                  h(
+                    "span",
+                    { class: "tube", "aria-hidden": "true" },
+                    s && s !== "skipped" ? h("i") : null,
+                  ),
+                  STAGES[id][0],
+                  h("small", {}, yours ? "your turn" : s),
+                ),
+            };
+          }),
+        );
+        const busy = LANES.filter(([id]) => roles[id].state === "work").map(
+          ([id]) =>
+            `The ${ROLES[id].name.toLowerCase()} is ${roles[id].doing}.`,
+        );
+        $("doing").textContent = waiting
+          ? "It is your turn. The team is waiting for your answer below."
+          : state.running
+            ? busy.join(" ") || "The team is working."
+            : {
+                failed: "This task stopped because of an error.",
+                interrupted:
+                  "You stopped this task. Write to the lead to continue.",
+              }[lead.outcome] || "The team is ready for your next message.";
+      }
+
+      const STATES = {
+        you: "Needs you",
+        work: "Working",
+        wait: "Waiting",
+        done: "Finished",
+        failed: "Failed",
+        stopped: "Stopped",
+        idle: "Idle",
+        off: "Off",
+      };
+      // The cards stay on the page and only their words change, so a card you chose with the keyboard keeps its focus.
+      function drawTeam(parts, { roles, segs, you }) {
         // Short pauses between steps belong to the same stretch of work.
         const last = new Map();
         segs
@@ -3449,55 +4058,171 @@ Never ask me for a password, a key or a token.</pre>
           place.set(t, x);
         });
         const full = x || 1,
-          bar = (a, b, live) =>
+          bar = (a, b, cls) =>
             h("i", {
-              class: live ? "live" : "",
+              class: cls,
               style: `left:${Math.min((place.get(a) / full) * 100, 98.5)}%;width:${((place.get(b) - place.get(a)) / full) * 100}%`,
             });
-        const lane = (name, c, bars, cls = "", model = "") =>
-          h(
-            "div",
-            { class: "lane " + cls, style: c ? `--c:var(${c})` : null },
-            h(
-              "span",
-              { class: "who", title: model },
-              name,
-              model ? h("small", {}, model) : null,
-            ),
-            h("div", { class: "tube" }, bars),
+        for (const card of $("team").children) {
+          const id = card.dataset.role,
+            ids = LANES.find((l) => l[0] === id)[1],
+            r = roles[id],
+            part = (c) => card.querySelector("." + c),
+            spare =
+              r.agent.endsWith("-backup") &&
+              (id === "coder" || geminiPick(state.conf[id])),
+            used = parts
+              .filter((p) => ids.includes(p.s.agent))
+              .reduce((n, p) => n + total(p.s.tokens), 0);
+          card.setAttribute("aria-pressed", id === state.look);
+          part("who").textContent = ROLES[id].name;
+          part("state").textContent = STATES[r.state];
+          part("state").dataset.is = r.state;
+          part("what").textContent = r.job;
+          part("now").textContent =
+            {
+              you: "waiting for your answer",
+              off: "turned off on the Team page",
+              done: id === "lead" ? "ready for your next message" : "",
+            }[r.state] || r.doing;
+                    part("tube").replaceChildren(
+            ...segs
+              .filter((s) => ids.includes(s[0]))
+              .map((s) => bar(s[1], s[2], s[3] ? "live" : "")),
+            // The time that the lead waited for your answer.
+            ...(id === "lead" ? you.map((y) => bar(y[0], y[1], "yours")) : []),
           );
-        $("lanes").replaceChildren(
-          ...LANES.map(([id, ids]) =>
-            lane(
-              ROLES[id].name,
-              ROLES[id].c,
-              segs
-                .filter((s) => ids.includes(s[0]))
-                .map((s) => bar(s[1], s[2], s[3])),
-              "",
-              modelOf(id),
-            ),
-          ),
-          lane(
-            "You",
-            "",
-            you.map((y) => bar(...y)),
-            "you",
-          ),
-        );
-        $("doing").textContent = waiting
-          ? "It is your turn. The team is waiting for your answer below."
-          : state.running
-            ? doing || "The team is working."
-            : {
-                failed: "This task stopped because of an error.",
-                interrupted:
-                  "You stopped this task. Write to the lead to continue.",
-              }[parts[0].s.outcome] ||
-              "The team is ready for your next message.";
+          part("model").textContent =
+            r.state === "off"
+              ? ""
+              : (spare ? "Backup: " : "") +
+                (r.model ? modelName(r.model) : modelOf(id));
+          for (const c of ["what", "now", "model"])
+            part(c).title = part(c).textContent;
+          part("used").textContent = used ? `${short(used)} tokens` : "";
+        }
       }
 
-      function feedItems(parts) {
+      function drawPlan(waiting) {
+        const { text, answer } = state.plan || {};
+        sync($("plan"), [
+          {
+            key: "plan",
+            sig: `${text}|${answer}|${waiting}`,
+            make: () =>
+              text
+                ? h(
+                    "div",
+                    {},
+                    md(text),
+                    answer || waiting
+                      ? h(
+                          "p",
+                          { class: answer ? "mine" : "soft" },
+                          answer
+                            ? h("span", { class: "asked" }, "Your answer: ")
+                            : null,
+                          answer || "The lead waits for your answer.",
+                        )
+                      : null,
+                  )
+                : h(
+                    "p",
+                    { class: "soft" },
+                    "No plan yet. The lead writes one before any code is written, and it stays here while the team works.",
+                  ),
+          },
+        ]);
+      }
+
+      // What one teammate was asked, what it did and what it answered.
+      // Gemini works outside OpenCode, so only the question and the answer are known.
+      function mateItems(parts, id) {
+        const ids = LANES.find((l) => l[0] === id)[1],
+          asked = (k, text) => ({
+            key: k,
+            sig: text,
+            make: () =>
+              h(
+                "details",
+                { style: "--c:var(--lead)" },
+                h(
+                  "summary",
+                  {},
+                  h("span", { class: "name" }, "Lead"),
+                  " " + cut(text.replace(/[`*#]/g, ""), 110),
+                ),
+                md(text),
+              ),
+          });
+        const jobs = parts
+          .slice(1)
+          .filter((p) => ids.includes(p.s.agent))
+          .map((p) => [p.s.time.created, feedItems(p, parts, asked)]);
+        for (const m of parts[0].msgs)
+          (m.type === "assistant" ? m.content || [] : []).forEach((t, i) => {
+            if (t.type !== "tool" || !ids.includes(outside(t))) return;
+            const k = `g${m.id}:${i}`,
+              text = (t.state.content || [])
+                .map((c) => c.text || "")
+                .filter((c) => !/^Exit code: \d+$/.test(c))
+                .join("\n")
+                .trim();
+            jobs.push([
+              t.time?.created || m.time.created,
+              [
+                asked(k, told(t)),
+                {
+                  key: k + "a",
+                  sig: t.state.status + text,
+                  make: () =>
+                    didNotWork(t)
+                      ? h(
+                          "p",
+                          { class: "error" },
+                          text || "This did not work.",
+                        )
+                      : text
+                        ? h(
+                            "div",
+                            { style: `--c:var(${ROLES[id].c})` },
+                            h(
+                              "span",
+                              { class: "name" },
+                              `${ROLES[id].name} (Gemini)`,
+                            ),
+                            md(text),
+                          )
+                        : h(
+                            "p",
+                            { class: "soft" },
+                            isOn(t) && parts[0].live
+                              ? "Gemini is working. It shows its answer when it is finished."
+                              : "No answer came back.",
+                          ),
+                },
+              ],
+            ]);
+          });
+        const items = jobs.sort((a, b) => a[0] - b[0]).flatMap((j) => j[1]);
+        return items.length
+          ? items
+          : [
+              {
+                key: "none",
+                sig: id,
+                make: () =>
+                  h(
+                    "p",
+                    { class: "soft" },
+                    `The ${ROLES[id].name.toLowerCase()} has not worked in this task yet. ${ROLES[id].job}`,
+                  ),
+              },
+            ];
+      }
+
+      // One conversation: yours with the lead, or that of a teammate, where "asked" shows what the lead wrote.
+      function feedItems(part, parts, asked) {
         const names = new Map(parts.map((p) => [p.s.id, p.s.agent])),
           out = [];
         const say = (k, who, text) =>
@@ -3513,8 +4238,11 @@ Never ask me for a password, a key or a token.</pre>
               ),
           });
         let steps = null;
-        for (const m of parts[0].msgs) {
-          if (m.type === "user") {
+        for (const m of part.msgs) {
+          if (m.type === "user" && asked) {
+            steps = null;
+            out.push(asked(m.id, m.text));
+          } else if (m.type === "user") {
             steps = null;
             const skill = (m.skills || []).map((s) => `/${s.id} `).join(""),
               text = skill + m.text;
@@ -3613,7 +4341,7 @@ Never ask me for a password, a key or a token.</pre>
                       ? h("p", { class: "soft" }, s.lines[0])
                       : h(
                           "details",
-                          {},
+                          { open: !!asked },
                           h("summary", {}, `${s.lines.length} steps`),
                           h(
                             "ul",
@@ -3623,9 +4351,12 @@ Never ask me for a password, a key or a token.</pre>
                         ),
                 });
               }
+              const now = step(c, true);
               steps.lines.push(
-                step(c, false) +
-                  (c.state?.status === "error" ? " (did not work)" : ""),
+                part.live && !m.time.completed && isOn(c)
+                  ? now[0].toUpperCase() + now.slice(1) + "…"
+                  : step(c, false) +
+                      (c.state?.status === "error" ? " (did not work)" : ""),
               );
             });
             if (m.error) {
@@ -3656,7 +4387,8 @@ Never ask me for a password, a key or a token.</pre>
             }
           }
         }
-        if (parts[0].s.revert)
+        if (asked) return out;
+        if (part.s.revert)
           out.push({
             key: "undone",
             sig: "undone",
@@ -3962,6 +4694,10 @@ Never ask me for a password, a key or a token.</pre>
           if (files.length) break;
         }
         if (state.task !== lead.id || !$("files")) return;
+        $("tab-changes").replaceChildren(
+          "Changes",
+          files.length ? h("small", {}, String(files.length)) : "",
+        );
         const items = files.map((f) => ({
           key: f.file,
           sig:
@@ -4242,7 +4978,7 @@ Never ask me for a password, a key or a token.</pre>
           dir: state.folder,
           command,
           ...FRESH,
-          open: !$("relay"),
+          open: !$("work"),
         });
         watchRuns();
       }
@@ -5620,21 +6356,27 @@ Never ask me for a password, a key or a token.</pre>
         const a = state.agents.find((x) => x.id === id);
         if (a) a.model = model;
       }
+      const modelName = (m) =>
+        (
+          state.models.find(
+            (x) => x.id === m.id && x.providerID === m.providerID,
+          ) || { name: m.id }
+        ).name +
+        (LEVELS[m.variant] ? `, ${LEVELS[m.variant].toLowerCase()}` : "");
       // The name people know: who does this job now, and how hard it thinks.
       function modelOf(job) {
         const g = geminiPick(state.conf[job]);
         if (state.conf[job] === "off") return "turned off";
-        const m = g
-          ? state.gemini.find((x) => x.id === g.id) || { name: g.id }
-          : ((x) =>
-              x &&
-              (state.models.find(
-                (y) => y.id === x.id && y.providerID === x.providerID,
-              ) || { name: x.id }))(agentModel(agentOf(job)));
-        const level = g ? g.level : agentModel(agentOf(job))?.variant;
-        return m
-          ? m.name + (LEVELS[level] ? `, ${LEVELS[level].toLowerCase()}` : "")
-          : "";
+        if (!g) {
+          const m = agentModel(agentOf(job));
+          return m ? modelName(m) : "";
+        }
+        const { name } = state.gemini.find((x) => x.id === g.id) || {
+          name: g.id,
+        };
+        return (
+          name + (LEVELS[g.level] ? `, ${LEVELS[g.level].toLowerCase()}` : "")
+        );
       }
 
       async function showTeam() {
@@ -7352,7 +8094,10 @@ Never ask me for a password, a key or a token.</pre>
             if (!r.ok) throw new Error();
             const reader = r.body.getReader();
             wait = 1000;
-            while (!(await reader.read()).done) if (state.task) refresh(300);
+            while (!(await reader.read()).done) {
+              if (state.task) refresh(300);
+              peek(1000);
+            }
           } catch {
             /* try again below; load() tells the user if OpenCode is really gone */
           }
@@ -7364,6 +8109,11 @@ Never ask me for a password, a key or a token.</pre>
       addEventListener("focus", () => $("bar") && readGit().catch(() => {}));
       $("folder").onclick = act(showFolders);
       $("new").onclick = act(() => showFolder(state.folder));
+      $("needs").onclick = act(async () => {
+        if (state.needs.length === 1) return showTask(state.needs[0]);
+        await showFolder(state.folder);
+        $("tasks").scrollIntoView();
+      });
       $("go-docs").onclick = act(showDocs);
       $("go-guide").onclick = act(showGuide);
       $("go-team").onclick = $("left").onclick = act(showTeam);

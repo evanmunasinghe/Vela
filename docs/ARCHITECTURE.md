@@ -10,6 +10,7 @@ Vela lets one person run several AI models as a team on their own computer. Open
 | --- | --- |
 | `Vela.command` | Starts OpenCode, hands `index.html` to the browser once, then exits |
 | `index.html` | The whole page: styles, screens (Work, Docs, Team, Guide) and logic, with no libraries |
+| `test/team.mjs` | Checks `teamNow()` in the page: what each role does, and how far a task is. Run it with `node test/team.mjs` |
 | `agents/*.md` | One file per role: its instructions and what it may do. `lead.md` holds the way of working |
 | `ponytail.md` | The main skill. `opencode.jsonc` gives it to every role as an instruction, and the Gemini commands add it to their own text |
 | `commands/*.md` | The `/ponytail…` commands. OpenCode lists them with its own |
@@ -25,12 +26,17 @@ Vela lets one person run several AI models as a team on their own computer. Open
 1. The launcher reads OpenCode's key and puts it into the page in memory, with the path of this folder. It serves the page once, from a secret link on `127.0.0.1`.
 2. The page talks only to OpenCode on this computer (`http://127.0.0.1:49374/api`). It asks for new state after live events, and every few seconds as a safety net.
 3. A task is an OpenCode session with the role `lead`. Other roles are child sessions. Gemini is not in OpenCode, so the lead runs it as a command.
+   Teammates work in the background: OpenCode says the lead is finished while the coder still works. So the page always looks at the lead and its child sessions together.
+   `load()` gets the messages of all of them. `teamNow()` turns them into a state for each role, the progress line and the plan, and `draw()` shows that.
+   Gemini's work is found in the lead's own commands (`outside()`).
 4. The `/` menu gets its commands and skills from OpenCode each time it opens. What the terminal does by itself, such as `/undo` or `/rename`, is written again in the page (`ACTIONS`) with OpenCode's API.
 5. API keys go from the Team screen to OpenCode, which saves them (`/integration/{id}/connect/key`). The page then asks the cheapest model for one word, and removes the key again when the service refuses it.
 6. Limits come from three places: the plans' own programs, `bin/key-limits` for OpenRouter, and the error that OpenCode saves in a task when a model has reached its limit (`provider.free-limit` and similar, with the waiting time). Other services do not tell their limits, so the page links to theirs.
 7. **Run** starts the project as an OpenCode shell without a time limit (`POST /shell`), marked with `metadata.aiTeam`. So the page finds it again after a reload. It ends with **Stop it**, or when OpenCode stops. A start command that the person typed is in `~/.config/ai-team.runs.json`, by folder.
 8. The Git buttons run `git` in the project folder, through `run()`. The state comes from one command (`LOOK`) and from OpenCode's list of changed files. The page reads it again after each button, when you come back to the window, and about every 10 seconds while a task runs. GitHub itself is only reached through Git, with the sign-in of this computer.
 9. The Docs screen runs `project-map` in the project folder, then reads the Markdown files and `graph.json` through OpenCode. The page draws the tree and the graph itself.
+
+10. The list of tasks and the yellow button in the header ask OpenCode for the open questions and permissions of the folder (`/form`, `/permission/request`). `rootOf()` finds the task that a teammate's session belongs to.
 
 ## Where settings are
 
@@ -49,6 +55,9 @@ Vela lets one person run several AI models as a team on their own computer. Open
 - **Ponytail is a text file, not its plugin.** The plugin of version 4.10.0 is written for OpenCode 1 and does not run in OpenCode 2. The text comes from ponytail's own `AGENTS.md` (MIT, see `LICENSE-ponytail`), with one part added: it never removes the questions, the approval, the architecture page or the review.
 - **`/undo` on the page does more than in the terminal.** The terminal takes back only the lead's own file changes, but here teammates write the code. The page takes back each teammate's work too, newest first, and `/redo` goes the other way round.
 - **A model is "Free" only when its own service says so.** OpenCode's list gives a price of 0 also to models that a paid plan covers, or that pass the work on to paid models, such as OpenRouter's Auto Router.
+- **The progress line shows only what happened.** It comes from the messages, not from what the lead says about itself. So a review that did not run is never shown as done. Before there is a plan it shows only the parts so far, because the task can still be research only.
+- **The plan is found by its heading.** `agents/lead.md` asks for `## Plan`. Without it, the page takes the text of the question that asks for approval.
+- **You cannot write to a teammate.** The lead hands out the work and needs to know everything that was agreed.
 - **No invented limits.** OpenCode does not publish the limits of its free models and does not tell how much is left. The page shows the use, and the time when a reached limit ends.
 - **An OpenAI key is not the ChatGPT plan.** Both have the name `openai` in OpenCode. The page and `setup.sh` look at the kind of connection, and the page does not allow both, so the team never spends money by mistake.
 - **The code map is not in Git.** `project-map` can make it again in seconds, so it adds `graphify-out/` to `.git/info/exclude`. If a project already has its own map in Git, the team uses a private copy in `.git/ai-team-map`.
@@ -70,4 +79,4 @@ Vela lets one person run several AI models as a team on their own computer. Open
 
 ## Check a change
 
-Run `./setup.sh --check`, then open the page and do a small task in a test folder. There are no automatic tests.
+Run `node test/team.mjs` and `./setup.sh --check`, then open the page and do a small task in a test folder. Only `teamNow()` has an automatic test. It is cut out of `index.html` by the headings of the sections "words" and "small Markdown reader", so keep those.

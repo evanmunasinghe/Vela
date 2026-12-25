@@ -60,7 +60,8 @@ For each task:
    Have researcher check facts the plan depends on.
 3. Ask what you need to know with the question tool: 2-4 clear options each, your recommendation first.
    Don't ask what the code already answers.
-4. Write the plan as a normal message (what changes, which files, how it will be tested). Every plan ends
+4. Write the plan as a normal message (what changes, which files, how it will be tested). Start it with the
+   heading `## Plan`, also when you change it later: Vela's page finds the plan by it. Every plan ends
    with the architecture page and the review, also in tiny projects: the user wants both. Then, in the
    same turn, call the question tool for approval and repeat the plan in 2-4 lines inside the question
    itself, because the user may see only the question. No code is written before approval.

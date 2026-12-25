@@ -46,6 +46,13 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 Finished code is on its own Git branch. The team never merges or pushes unless you ask. The buttons for that are at the top of the Work page.
 
+### While the team works
+
+- **The line on top** shows how far the task is: Questions, Plan, Code, Review, Report. It comes from what the team really did, so a part can also say "skipped". The part that waits for you is yellow.
+- **The team** has one card for each role: what it does now, its model, the tokens it used, and when it worked. Click a card to read what the lead asked for, every step and the answer. Gemini works outside OpenCode, so there you see only the question and the answer.
+- **Plan** keeps the latest plan next to the conversation, with your answer. **Changes** shows the files.
+- **The folder's own screen** (click **New task**) lists the tasks that need you, those that work, and the earlier ones. When another task in this folder waits for you, a yellow button at the top of the page says so.
+
 ### Without the permission cards
 
 ```bash
@@ -124,7 +131,7 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
 
 ## Files
 
-`index.html` is the page, `Vela.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
+`index.html` is the page, `test/team.mjs` checks a part of it, `Vela.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
 
 ## Licence
 
