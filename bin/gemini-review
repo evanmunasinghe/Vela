@@ -19,9 +19,12 @@ diff=$(git diff "$base...HEAD")
 [ "${#diff}" -le 400000 ] || { echo "Too large to review at once (${#diff} characters). Review a smaller range." >&2; exit 5; }
 
 # For this run only: read-only git, no file writes, no secrets files.
-r=${root//\\/\\\\}; r=${r//\"/\\\"}   # safe inside JSON
+deny='"write_file(*)"'
+while IFS= read -r -d '' f; do
+  f=${f//\\/\\\\}; deny+=",\"read_file(${f//\"/\\\"})\""   # safe inside JSON
+done < <(find "$root" \( -name node_modules -o -name .git \) -prune -o -type f \( -name '.env*' ! -name '.env.example' -o -name '*.pem' -o -name '*.key' \) -print0)
 settings='{"permissions":{"allow":["command(git diff)","command(git show)","command(git log)","command(git status)","command(git ls-files)"],
-"deny":["write_file(*)","read_file('$r'/.env)","read_file('$r'/.env.local)","read_file('$r'/.env.production)"]}}'
+"deny":['$deny']}}'
 
 # The team's main skill. OpenCode gives it to its own agents; Gemini gets it here.
 rules=$(cat "$root/.opencode/ponytail.md" 2>/dev/null || cat "$HOME/.config/opencode/ponytail.md" 2>/dev/null || true)

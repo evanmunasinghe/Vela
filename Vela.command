@@ -23,6 +23,10 @@ link = json.dumps({"url": info["url"], "key": info["password"], "here": os.getcw
 # An editor may put "null" on its own line, so spaces around it are fine.
 page, found = re.subn(r'(type="application/json">)\s*null\s*(?=<)', lambda m: m[1] + link, pathlib.Path("index.html").read_text("utf-8"), count=1)
 if not found: sys.exit("index.html has no place for the key. Get the file again with: git checkout index.html")
+# The page is served once, so its code travels inside it.
+code = pathlib.Path("vela.js").read_text("utf-8").replace("</script", "<\\/script")
+page, found = re.subn(r'<script src="vela\.js"></script>', lambda m: "<script>\n" + code + "</script>", page, count=1)
+if not found: sys.exit("index.html has no place for vela.js. Get the file again with: git checkout index.html")
 page = page.encode()
 path, given = "/" + secrets.token_urlsafe(24), []
 

@@ -47,7 +47,12 @@
     { "action": "shell", "resource": "npm run *", "effect": "allow" },
     // Lets agents run their own test scripts. Remove this line to approve each run yourself.
     { "action": "shell", "resource": "node *", "effect": "allow" },
-    // Keep last: any command that mentions a secrets file asks first.
+    // Keep these last: any command that mentions a secrets file asks first.
+    { "action": "shell", "resource": "*.pem*", "effect": "ask" },
+    { "action": "shell", "resource": "*.key", "effect": "ask" },
+    { "action": "shell", "resource": "*.key *", "effect": "ask" },
+    { "action": "shell", "resource": "*id_rsa*", "effect": "ask" },
+    { "action": "shell", "resource": "*id_ed25519*", "effect": "ask" },
     { "action": "shell", "resource": "*.env*", "effect": "ask" }
   ]
 }

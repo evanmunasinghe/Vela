@@ -52,7 +52,8 @@ Finished code is on its own Git branch. The team never merges or pushes unless y
 - **The line** below the name of the task shows how far the task is: Questions, Plan, Code, Review, Report. It comes from what the team really did, so a part can also say "skipped". The part that waits for you is yellow.
 - **The team** is the row below it, with one part for each role: what it does now, its model, the tokens it used, and when it worked. Click a role to read what the lead asked for, every step and the answer. Gemini works outside OpenCode, so there you see only the question and the answer.
 - **Plan** keeps the latest plan next to the conversation, with your answer. **Changes** shows the files.
-- **+ New task** starts another task. The others keep working in their tabs.
+- **+ New task** starts another task. The others keep working in their tabs. Only one task at a time writes code in a folder, because all of them share its files: you can plan a second one, but its plan waits for your yes until the first is finished.
+- **When the team needs you** and you look at something else, your computer shows a short message.
 
 ### Without the permission cards
 
@@ -127,12 +128,13 @@ Run `./setup.sh --check`. It shows what is missing and the command that fixes it
   { "policies": [{ "action": "provider.use", "resource": "opencode", "effect": "deny" }] }
   ```
 
+- Commands that name a file with passwords or keys (`.env`, `.pem`, `.key`, SSH keys) ask you first. A command that searches a whole folder, such as `grep -r`, does not name the file, so it does not ask. Keep real secrets out of the project folder where you can.
 - Tests and scripts of the project (`npm run`, `npm test`, `node`) run without asking, and a script can do anything you can. To approve each one, remove those lines from `opencode.jsonc`.
 - Only open projects you trust. A project can bring its own OpenCode rules.
 
 ## Files
 
-`index.html` is the page, `test/team.mjs` checks a part of it, `Vela.command` opens it, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
+`index.html` is the page and `vela.js` its code, `Vela.command` opens it, `test/` checks parts of both, `agents/` describes each role, `ponytail.md` and `commands/` hold the main skill, `opencode.jsonc` holds the safety rules, and `bin/` has the commands for Gemini's work, reviews and research and for the code map. How it all works together is in `docs/ARCHITECTURE.md`.
 
 ## Licence
 

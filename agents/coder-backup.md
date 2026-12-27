@@ -4,6 +4,9 @@ mode: subagent
 permissions:
   - { action: question, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }
+  - { action: read, resource: "*.env", effect: deny }
+  - { action: read, resource: "*.env.*", effect: deny }
+  - { action: read, resource: "*.env.example", effect: allow }
 ---
 
 Do the one step you were given, no more. Read the files you change and their callers first, and match

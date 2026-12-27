@@ -5,6 +5,9 @@ permissions:
   - { action: question, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }
   - { action: edit, resource: "*", effect: deny }
+  - { action: read, resource: "*.env", effect: deny }
+  - { action: read, resource: "*.env.*", effect: deny }
+  - { action: read, resource: "*.env.example", effect: allow }
 ---
 
 Review the changes since the commit you were given (`git diff <base>...HEAD`). Read the surrounding code

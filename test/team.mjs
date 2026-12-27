@@ -1,13 +1,16 @@
-// Checks what the Work page says about each role and how far a task is. Run: node test/team.mjs
+// Checks what the Work page says about each role and how far a task is, and the rules for secrets files. Run: node test/team.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// The page is one file, so this takes the part without buttons and boxes out of it.
-const page = readFileSync(new URL("../index.html", import.meta.url), "utf8"),
+// The code of the page is one file, so this takes the part without buttons and boxes out of it.
+const file = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8"),
+  page = file("vela.js"),
   from = page.indexOf("/* ---------- words ---------- */"),
   to = page.indexOf("/* ---------- small Markdown reader");
-assert.ok(from > 0 && to > from, "index.html lost the marks around this part");
-const { teamNow } = new Function(page.slice(from, to) + "; return { teamNow };")();
+assert.ok(from > 0 && to > from, "vela.js lost the marks around this part");
+const { teamNow, history, branchOf, writesCode } = new Function(
+  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode };",
+)();
 
 let clock = 1000;
 const tool = (name, input, state = {}) => {
@@ -154,4 +157,49 @@ t = now([
 ]);
 assert.equal(stages(t), "ask:skipped plan:skipped code:done review:done report");
 
-console.log("The team states and the progress line are right.");
+// A long task comes in pages, newest first. All of it counts, or the plan at its start is lost.
+const log = Array.from({ length: 450 }, (_, i) => ({ id: "m" + i }));
+let asked = 0;
+const pages = (all) => async (cursor) => {
+  asked++;
+  const end = cursor ? +cursor : all.length,
+    start = Math.max(0, end - 200);
+  return { data: all.slice(start, end).reverse(), cursor: { next: start ? String(start) : null } };
+};
+let had = await history(pages(log));
+assert.deepEqual(had, log);
+assert.equal(asked, 3);
+// Later only the new part is asked for, and it replaces what the page had.
+log.push({ id: "m450" });
+log[449] = { id: "m449", done: true };
+asked = 0;
+had = await history(pages(log), had);
+assert.deepEqual(had, log);
+assert.equal(asked, 1);
+// After /undo and a new message, the messages that were taken back are gone.
+const less = [...log.slice(0, 300), { id: "new" }];
+assert.deepEqual(await history(pages(less), had), less);
+assert.deepEqual(await history(pages([]), []), []);
+
+// The branch of a task comes from the lead's own command. One that did not work does not count.
+const git = (command, metadata = {}) => tool("shell", { command }, { metadata });
+assert.equal(branchOf([user("go"), reply("lead", git("git status"))]), "");
+assert.equal(branchOf([reply("lead", git("git switch -c ai/dark-mode && git status"))]), "ai/dark-mode");
+assert.equal(branchOf([reply("lead", git("git checkout -b 'ai/two'"))]), "ai/two");
+assert.equal(branchOf([reply("lead", git("git switch -c ai/one"), git("git switch -c ai/one", { exit: 128 }))]), "ai/one");
+assert.equal(branchOf([reply("lead", git("git switch -c ai/one")), user("more"), reply("lead", git("git switch -c ai/two"))]), "ai/two");
+
+// A second task waits while the first one writes code. Questions, research and a plan without a yes do not count.
+const writes = (...content) => writesCode([part("lead", [user("go"), reply("lead", ...content)], { live: true })], {});
+assert.equal(writes(ask("Topic", "Node")), false);
+assert.equal(writes(said("## Plan"), ask("Approve plan")), false);
+assert.equal(writes(said("## Plan"), ask("Approve plan", "Yes")), true);
+assert.equal(writes(hand("coder")), true);
+assert.equal(writesCode([part("lead", [user("go"), reply("lead", said("## Plan"), ask("Approve plan", "Yes"), hand("coder"))])], {}), false);
+
+// Every role that can open files is kept away from the usual secrets files.
+for (const id of ["coder", "coder-backup", "reviewer-backup", "helper"])
+  for (const name of ["*.env", "*.env.*"])
+    assert.ok(file(`agents/${id}.md`).includes(`{ action: read, resource: "${name}", effect: deny }`), `${id} may read ${name}`);
+
+console.log("The team states, the progress line and the rules for secrets files are right.");

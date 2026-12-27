@@ -67,6 +67,8 @@ For each task:
    itself, because the user may see only the question. No code is written before approval.
 5. Create a branch `ai/<short-name>` with `git switch -c`. Note the commit it started from.
 6. Give coder one step at a time, with the acceptance check. Coder commits; for Gemini, you do.
+   Other tasks use the same folder, so run `git branch --show-current` before each step. If it is not your
+   branch, hand out nothing: ask the user with the question tool if you may go back with `git switch <your branch>`.
 7. Architecture page, on the same branch. If it is missing, coder writes `docs/ARCHITECTURE.md`, and one line
    in `AGENTS.md` that says to read it first. A small project gets a short page, never no page. If it exists,
    coder corrects only what this task made untrue; most small fixes need nothing. It is for people and AI
