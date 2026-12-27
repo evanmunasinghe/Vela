@@ -480,6 +480,27 @@ function writesCode(parts, conf) {
   );
 }
 
+// The words of a document that is made for GitHub: without its HTML tags, and with the names of badges and pictures.
+const readable = (text) =>
+  text
+    .split(/(^[ \t]*```[\s\S]*?^[ \t]*```)/m)
+    .map((part, i) =>
+      i % 2 // a piece of code
+        ? part
+        : part
+            .replace(/<!-{2}[\s\S]*?-{2}>/g, "")
+            .replace(
+              /^[ \t]*<\/?(p|div|picture|source|img|br|a|h[1-6])\b.*$/gim,
+              (line) => line.replace(/<[^>]+>/g, "").trim(),
+            )
+            .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+            .replace(
+              /^(\s*>\s*)\[!(\w)(\w+)\][ \t]*$/gm,
+              (_, quote, a, rest) => `${quote}**${a}${rest.toLowerCase()}:**`,
+            ),
+    )
+    .join("");
+
 /* ---------- small Markdown reader: builds elements, never HTML ---------- */
 function inline(text) {
   const out = [],
@@ -642,6 +663,7 @@ function showConnect(message) {
     h(
       "section",
       { class: "panel pane" },
+      $("logo").content.cloneNode(true),
       h("h1", {}, "Open this with “Vela”"),
       h(
         "p",
@@ -5291,12 +5313,7 @@ async function openDoc(path, ...head) {
   });
   fill(
     $("sheet"),
-    h(
-      "div",
-      { class: "doc" },
-      head,
-      md(text.slice(0, 400000).replace(/<!-{2}[\s\S]*?-{2}>/g, ""), 1),
-    ),
+    h("div", { class: "doc" }, head, md(readable(text.slice(0, 400000)), 1)),
   );
   scrollTo(0, 0);
 }

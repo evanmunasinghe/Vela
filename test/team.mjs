@@ -8,8 +8,8 @@ const file = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
   from = page.indexOf("/* ---------- words ---------- */"),
   to = page.indexOf("/* ---------- small Markdown reader");
 assert.ok(from > 0 && to > from, "vela.js lost the marks around this part");
-const { teamNow, history, branchOf, writesCode } = new Function(
-  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode };",
+const { teamNow, history, branchOf, writesCode, readable } = new Function(
+  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, readable };",
 )();
 
 let clock = 1000;
@@ -196,6 +196,14 @@ assert.equal(writes(said("## Plan"), ask("Approve plan")), false);
 assert.equal(writes(said("## Plan"), ask("Approve plan", "Yes")), true);
 assert.equal(writes(hand("coder")), true);
 assert.equal(writesCode([part("lead", [user("go"), reply("lead", said("## Plan"), ask("Approve plan", "Yes"), hand("coder"))])], {}), false);
+
+// The Docs screen shows the words of badges, pictures and note boxes, and leaves code alone.
+assert.equal(readable('<p align="center"><img src="a.png" alt="A"></p>\n\nHello'), "\n\nHello");
+assert.equal(readable("[![Tests](https://x/b.svg)](https://x/t)"), "[Tests](https://x/t)");
+assert.equal(readable("> [!IMPORTANT]\n> Read this."), "> **Important:**\n> Read this.");
+assert.equal(readable("a <!-- hidden --> b, `<p>` stays"), "a  b, `<p>` stays");
+const sample = "```html\n<p>x</p>\n![a](b)\n```";
+assert.equal(readable(sample), sample);
 
 // Every role that can open files is kept away from the usual secrets files.
 for (const id of ["coder", "coder-backup", "reviewer-backup", "helper"])

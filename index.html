@@ -6,14 +6,11 @@
     <!-- The page may talk to OpenCode on this computer and to nothing else. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src http://127.0.0.1:*; img-src data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src http://127.0.0.1:*; img-src data: file:; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <title>Vela</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke-width='3'%3E%3Cpath stroke='%23008a50' d='M7.5 11H11'/%3E%3Cpath stroke='%232f63d8' d='M0 4h4l5 7'/%3E%3Ccircle cx='12.5' cy='11' r='2.2' fill='%23fff' stroke='%23008a50' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="images/tab.png" />
     <style>
       /* A metro map: each role is a line with its own colour, each stage of a task is a station,
    and the work changes lines when the lead hands it over. Yellow means only "your turn". */
@@ -402,9 +399,13 @@
         margin-right: 0.4rem;
         font: 600 var(--t5) / 1 var(--sign);
       }
-      header .brand svg {
-        width: 1.8rem;
-        height: 1.45rem;
+      header .brand img {
+        height: 2.25rem;
+      }
+      .logo {
+        display: block;
+        width: 11rem;
+        margin: 0.5rem auto 1.5rem;
       }
       #folder {
         max-width: 14rem;
@@ -2208,15 +2209,7 @@
         class="brand"
         title="Named after Velusumana, one of the ten great warriors of King Dutugemunu and a master horseman"
       >
-        <svg
-          viewBox="0 0 40 32"
-          fill="none"
-          stroke-width="6"
-          aria-hidden="true"
-        >
-          <path stroke="#9fc0ff" d="M2 8h11l12 14h5" />
-          <circle cx="32" cy="22" r="6" stroke="#fff" stroke-width="5" />
-        </svg>
+        <img src="images/head.png" alt="" />
         Vela
       </div>
       <button id="folder" class="menu"></button>
@@ -2448,11 +2441,14 @@ Never ask me for a password, a key or a token.</pre>
         </details>
       </section>
     </template>
+    <template id="logo"
+      ><img class="logo" src="images/vela.png" alt="Vela"
+    /></template>
     <!-- "Vela.command" fills this in when it hands the page over. The file on disk never holds a key. -->
     <script id="link" type="application/json">
       null
     </script>
-    <!-- "Vela.command" puts this file into the page. Opened from disk, the page loads it itself. -->
+    <!-- "Vela.command" puts this file and the pictures into the page. Opened from disk, the page loads them itself. -->
     <script src="vela.js"></script>
   </body>
 </html>

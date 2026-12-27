@@ -8,9 +8,10 @@ Vela lets one person run several AI models as a team on their own computer. Open
 
 | Path | Job |
 | --- | --- |
-| `Vela.command` | Starts OpenCode, hands `index.html` with `vela.js` inside to the browser once, then exits |
+| `Vela.command` | Starts OpenCode, hands `index.html` with `vela.js` and the pictures inside to the browser once, then exits |
 | `index.html` | The page: styles, screens (Work, Docs, Team, Guide) and the setup guide |
 | `vela.js` | All logic of the page, with no libraries |
+| `images/` | The logo: `vela.png` whole (README, start screen), `head.png` for the header, `tab.png` for the browser tab, `icon.png` for Finder. `logo.png` is the original |
 | `test/team.mjs` | Checks the logic in `vela.js` that needs no page: what each role does, how far a task is, loading long tasks, which task writes code. Also that each role is kept from `.env` files |
 | `test/scripts.sh` | Checks that the launcher hands over a complete page, and that `gemini-review` keeps secrets files closed |
 | `.github/workflows/test.yml` | Runs both on GitHub after each push |
@@ -62,6 +63,8 @@ Vela lets one person run several AI models as a team on their own computer. Open
 - **Changes belong to the branch of the task.** `branchOf()` finds it in the lead's own command. When the folder is on another branch, the page says so and does not show the files of another task.
 - **The message "The team needs your answer" comes from the computer, not from the browser.** The address of the page is new at each start, so the browser would ask for permission each time. The text is always the same, because names of tasks come from a model and may not go into a command. It covers the tasks of the open folder.
 - **The code is in `vela.js`, not in `index.html`.** The code map cannot read code inside HTML, so the team had to read the whole page to find something.
+- **The logo has thicker lines in its small sizes.** The original lines are too thin to see in a header or a browser tab. The gold of the logo is the only yellow that does not mean "your turn".
+- **The Docs screen shows the words of a README, not its pictures.** `readable()` takes out HTML tags and turns badges and note boxes into text, because the page may load nothing from the internet.
 - **Tasks are tabs.** A task that works or needs the person always has a tab, and only finished ones can be closed. Closing a tab deletes nothing: the task goes to Earlier. For a task that is not open, the tab cannot see Gemini's work, so it says that the lead works.
 - **The progress line shows only what happened.** It comes from the messages, not from what the lead says about itself. So a review that did not run is never shown as done. Before there is a plan it shows only the parts so far, because the task can still be research only.
 - **The plan is found by its heading.** `agents/lead.md` asks for `## Plan`. Without it, the page takes the text of the question that asks for approval.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Checks two scripts. Vela.command must hand over one complete page: with the key, and with vela.js inside.
+# Checks two scripts. Vela.command must hand over one complete page: with the key, and with vela.js and the pictures inside.
 # gemini-review must keep every secrets file from Gemini, also in folders below the top. Run: test/scripts.sh
 # It uses an empty home folder, stand-ins for OpenCode and agy, and curl as the browser. The & lets the launcher go on.
 set -euo pipefail
@@ -13,6 +13,8 @@ fail() { echo "FAILED: $1" >&2; exit 1; }
 grep -qF '"key": "test\u003c/script>key"' "$home/page.html" || fail "the key is not in the page"
 ! grep -qF 'src="vela.js"' "$home/page.html" || fail "the page still asks for vela.js, which nobody serves"
 grep -qF 'async function listen()' "$home/page.html" || fail "the code of vela.js is not in the page"
+! grep -qE '="images/' "$home/page.html" || fail "the page still asks for a picture, which nobody serves"
+grep -qF 'src="data:image/png;base64,iVBOR' "$home/page.html" || fail "the logo is not in the page"
 [ "$(grep -c '</script>' "$home/page.html")" = 2 ] || fail "something in vela.js ends the script too early"
 echo "The launcher hands over a complete page."
 
