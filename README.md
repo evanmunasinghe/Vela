@@ -168,9 +168,11 @@ Finished code is on its own Git branch. The team never merges or pushes unless y
 - **Tasks** are the tabs below, and each one says who works. A yellow tab waits for you. When a task is finished, **✕** closes its tab, and you find the task again under **Earlier**.
 - **The line** below the name of the task shows how far the task is: Questions, Plan, Code, Review, Report. It comes from what the team really did, so a part can also say "skipped". The part that waits for you is yellow.
 - **The team** is the row below it, with one part for each role: what it does now, its model, the tokens it used, and when it worked. Click a role to read what the lead asked for, every step and the answer. Gemini works outside OpenCode, so there you see only the question and the answer.
-- **Plan** keeps the latest plan next to the conversation, with your answer. **Changes** shows the files.
+- **Plan** keeps the latest plan next to the conversation, with your answer. **Changes** shows the files. Click a changed line to write a note about it, and send all your notes to the lead together.
+- **Pictures:** paste a screenshot into the text box, drop it on the page, or use the picture button. The lead sees it if its model can see pictures; if not, the page tells you before it sends anything. Teammates get the lead's description.
 - **+ New task** starts another task. The others keep working in their tabs. Only one task at a time writes code in a folder, because all of them share its files: you can plan a second one, but its plan waits for your yes until the first is finished.
-- **When the team needs you** and you look at something else, your computer shows a short message.
+- **When the team needs you, or a task finishes or fails,** and you look at something else, your computer shows a short message.
+- **Enter** sends what you wrote, and Shift + Enter makes a new line.
 
 ## Run it, and Git
 

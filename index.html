@@ -1354,6 +1354,7 @@
       }
       #say {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.5rem;
         align-items: end;
         padding: 0.8rem;
@@ -1365,6 +1366,66 @@
       }
       #say button {
         min-height: 2.9rem;
+      }
+      #pics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.6rem;
+      }
+      #say #pics {
+        flex-basis: 100%;
+        margin: 0;
+      }
+      .pic {
+        position: relative;
+      }
+      .pic img,
+      .sent img {
+        display: block;
+        height: 4.5rem;
+        max-width: 9rem;
+        object-fit: cover;
+        border: 1px solid var(--line);
+        border-radius: var(--r1);
+      }
+      .sent {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .sent img {
+        height: auto;
+        max-width: min(20rem, 100%);
+        max-height: 14rem;
+      }
+      #say .pic button,
+      .pic button {
+        position: absolute;
+        top: 0.2rem;
+        right: 0.2rem;
+        min-height: 0;
+        padding: 0.1rem 0.4rem;
+        font-size: var(--t1);
+      }
+      .add-pic svg {
+        display: block;
+        width: 1.25rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+      }
+      #say .hint {
+        flex-basis: 100%;
+      }
+      /* Lies over the end of the conversation, so nothing moves when it appears. */
+      #fresh {
+        position: sticky;
+        bottom: 0.8rem;
+        z-index: 1;
+        flex: none;
+        align-self: center;
+        margin-top: -3rem;
       }
       #say ::placeholder {
         white-space: nowrap;
@@ -1559,6 +1620,62 @@
         padding: 0 0.8rem;
         white-space: pre;
       }
+      .diff span::before {
+        content: attr(data-n);
+        display: inline-block;
+        width: 2.4rem;
+        margin-right: 0.8rem;
+        text-align: right;
+        color: var(--soft);
+        user-select: none;
+      }
+      .diff [role="button"] {
+        cursor: pointer;
+      }
+      .diff [role="button"]:is(:hover, :focus-visible) {
+        outline: 2px solid var(--edge);
+        outline-offset: -2px;
+      }
+      /* Your notes stay in sight below the files, and leave them at least half of the room. */
+      #changes {
+        display: flex;
+        flex-direction: column;
+      }
+      #files {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      #notes {
+        flex: none;
+        max-height: 50%;
+        margin: 0 -1.3rem -1.1rem;
+        padding: 0.7rem 1.3rem 0;
+        overflow-y: auto;
+        border-top: 1px solid var(--line);
+      }
+      #notes > .main {
+        position: sticky;
+        bottom: 0.7rem;
+        margin-bottom: 0.7rem;
+      }
+      .note {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        margin-bottom: 0.8rem;
+      }
+      .note code {
+        grid-column: 1 / -1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--soft);
+      }
+      .note input {
+        grid-column: 1 / -1;
+        margin-top: 0.3rem;
+      }
       .diff .a {
         background: var(--add);
       }
@@ -1666,6 +1783,10 @@
       .copy pre {
         margin: 0.5rem 0;
         white-space: pre-wrap;
+      }
+      .md .copy pre {
+        padding: 0;
+        white-space: pre;
       }
       .copy > :first-child {
         flex: 1;
@@ -2212,6 +2333,7 @@
           grid-area: talk;
         }
         #talk {
+          overflow: clip; /* unlike hidden, it lets #fresh stick to the window */
           border-top-left-radius: 0;
         }
         #tab-talk {

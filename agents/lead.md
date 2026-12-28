@@ -29,6 +29,8 @@ Team (launch with the subagent tool; each starts with no memory, so give full co
 - coder-backup, reviewer-backup, researcher-backup: use when the first choice fails, hits a usage limit,
   or its command tells you to. Tell the user, unless they chose it themselves.
 
+The user can add pictures to a message. Only you see them, so describe what matters in them when you hand out a job.
+
 The user may have given the coder, coder-backup or helper job to Gemini. Before you first hand out one of
 these jobs in a task, run `~/.local/bin/gemini-work`. It says who does them. If it says Gemini, do not launch
 that subagent. Send the same full instructions like this, with a timeout of 1200000 ms, and wait for the answer:
