@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click on a Mac, or run ./Vela.command on Linux.
+# Double-click on a Mac, or run ./Vela.command on Linux. On Windows, double-click Vela.cmd.
 # Starts OpenCode if needed, hands the page to your browser once, then exits.
 # With --dangerously-skip-permissions the page allows every request of the open task by itself.
 set -euo pipefail
@@ -7,10 +7,12 @@ case "$*" in ''|--dangerously-skip-permissions) ;; *) echo "Usage: $0 [--dangero
 me=$0; [ ! -L "$me" ] || me=$(readlink "$me")   # works from the Desktop shortcut too
 cd "$(dirname "$me")"
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+# On Windows "python3" can be an empty stand-in from the Microsoft Store, and Python ends its lines with a carriage return.
+python3 -c '' 2>/dev/null || ! python -c 'import sys; sys.exit(sys.version_info < (3,))' 2>/dev/null || python3() { python -X utf8 "$@" | tr -d '\r'; }
 stop() { echo; echo "$1"; echo "To fix the setup, run ./setup.sh in this folder."; read -rp "Press Enter to close. " _ || true; exit 1; }
 
 command -v opencode >/dev/null || stop "OpenCode is not installed."
-command -v python3 >/dev/null || stop "Python 3 is not installed."
+python3 -c '' 2>/dev/null || stop "Python 3 is not installed."
 why=$(opencode service start 2>&1) || stop "OpenCode did not start: $(grep -m2 '^Error' <<<"$why" || true)"
 
 python3 -I - "$@" <<'PY' || stop "The page did not open."
@@ -18,7 +20,7 @@ import base64, http.server, json, os, pathlib, re, secrets, sys, time, webbrowse
 
 state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "opencode/service.json"
 info = json.loads(state.read_text())
-link = json.dumps({"url": info["url"], "key": info["password"], "here": os.getcwd(),
+link = json.dumps({"url": info["url"], "key": info["password"], "here": pathlib.Path.cwd().as_posix(),
     "skip": "--dangerously-skip-permissions" in sys.argv}).replace("<", "\\u003c")
 # An editor may put "null" on its own line, so spaces around it are fine.
 page, found = re.subn(r'(type="application/json">)\s*null\s*(?=<)', lambda m: m[1] + link, pathlib.Path("index.html").read_text("utf-8"), count=1)

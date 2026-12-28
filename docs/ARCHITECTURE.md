@@ -9,14 +9,16 @@ Vela lets one person run several AI models as a team on their own computer. Open
 | Path | Job |
 | --- | --- |
 | `Vela.command` | Starts OpenCode, hands `index.html` with `vela.js` and the pictures inside to the browser once, then exits |
+| `Vela.cmd` | Runs `Vela.command` in Git Bash, for a double-click on Windows |
 | `index.html` | The page: styles, screens (Work, Docs, Team, Guide) and the setup guide |
 | `vela.js` | All logic of the page, with no libraries |
 | `images/` | The logo: `vela.png` whole (README, start screen), `head.png` for the header, `tab.png` for the browser tab, `icon.png` for Finder. `logo.png` is the original |
 | `test/team.mjs` | Checks the logic in `vela.js` that needs no page: what each role does, how far a task is, loading long tasks, which task writes code. Also that each role is kept from `.env` files |
 | `test/scripts.sh` | Checks that the launcher hands over a complete page, and that `gemini-review` keeps secrets files closed |
-| `.github/workflows/test.yml` | Runs both on GitHub after each push |
+| `.github/workflows/test.yml` | Runs both on GitHub after each push, on Linux, macOS and Windows |
 | `agents/*.md` | One file per role: its instructions and what it may do. `lead.md` holds the way of working |
 | `ponytail.md` | The main skill. `opencode.jsonc` gives it to every role as an instruction, and the Gemini commands add it to their own text |
+| `superpowers.md` | The second skill: how each role works, with one part per role. It reaches the roles and Gemini in the same way. `gemini-research` runs in an empty folder, so its two rules are in the command itself |
 | `commands/*.md` | The `/ponytail…` commands. OpenCode lists them with its own |
 | `opencode.jsonc` | Shared safety rules: which commands run, and which ask first |
 | `bin/gemini-research`, `bin/gemini-review` | Research and review with Gemini, through Google's `agy` program |
@@ -43,7 +45,7 @@ Vela lets one person run several AI models as a team on their own computer. Open
 
 ## Where settings are
 
-- `~/.config/opencode/opencode.json`, `ponytail.md`, `agents/` and `commands/*.md` are links to this repo when setup ran with `--global`. A change to the page or to `bin/` works at once. A change to a role, a rule or a command works after `opencode reload`. `setup.sh` and `/reload` on the page do that too.
+- `~/.config/opencode/opencode.json`, `ponytail.md`, `superpowers.md`, `agents/` and `commands/*.md` are links to this repo when setup ran with `--global`. A change to the page or to `bin/` works at once. A change to a role, a rule or a command works after `opencode reload`. `setup.sh` and `/reload` on the page do that too.
 - `~/.config/opencode/opencode.jsonc` has the models and efforts of this computer. The Team screen writes it.
 - Vela was called AI Team before. The names of its hidden files (`ai-team.conf`, `ai-team.runs.json`, `.git/ai-team-map`) and the mark `metadata.aiTeam` stay as they were, so a computer that is already set up keeps its choices.
 - `~/.config/ai-team.conf` has the Gemini choices: a model for `researcher`, `reviewer`, `coder`, `coder-backup` and `helper`. `other` means the model in OpenCode, `off` means skip.
@@ -56,6 +58,7 @@ Vela lets one person run several AI models as a team on their own computer. Open
 - **Gemini cannot be the lead.** Google allows other programs to give its `agy` tool a job, but not to use it as a plain model behind their own agent. That needs the AI Ultra plan or an API key. So the Team screen shows Google's models for the lead, but greyed out.
 - **The lead commits Gemini's code.** Google's sandbox keeps `.git` closed, and that is a good limit to keep.
 - **Ponytail is a text file, not its plugin.** The plugin of version 4.10.0 is written for OpenCode 1 and does not run in OpenCode 2. The text comes from ponytail's own `AGENTS.md` (MIT, see `LICENSE-ponytail`), with one part added: it never removes the questions, the approval, the architecture page or the review.
+- **Superpowers is one short text, not the original skills.** Those are 4 to 20 KB each, too much for free models and the lead's limit. They also save their own plans, use worktrees and tell teammates to ask the user, which Vela does not allow. When the rules disagree, the role comes first, then ponytail, then superpowers.
 - **`/undo` on the page does more than in the terminal.** The terminal takes back only the lead's own file changes, but here teammates write the code. The page takes back each teammate's work too, newest first, and `/redo` goes the other way round.
 - **A model is "Free" only when its own service says so.** OpenCode's list gives a price of 0 also to models that a paid plan covers, or that pass the work on to paid models, such as OpenRouter's Auto Router.
 - **The look is a line map, like that of a metro.** Each role is a line with its own colour, and a task is a route with stops. All colours, sizes and corners are variables at the top of the styles, for light and dark. Yellow always means "your turn" and red always means an error, and a word says the same, so nobody has to rely on colour.
@@ -78,6 +81,7 @@ Vela lets one person run several AI models as a team on their own computer. Open
 - **No other branch while the team works.** Switching, merging, pulling and undoing wait until no task runs in the folder. A commit is possible while the lead waits for an answer, because its first question is often about changes that are not committed.
 - **`--dangerously-skip-permissions` answers in the page, not in the rules.** `Vela.command` passes it on with the key, and `load()` replies `once` to each request of the open task. So nothing is saved, `opencode.jsonc` stays the same, and tasks in the terminal still ask.
 - **The team is locked while a task runs.** A change of settings reloads OpenCode, which cancels questions that wait for an answer.
+- **Windows uses Git Bash, not scripts of its own.** OpenCode runs its commands there too. OpenCode answers with `C:\a\b` but also takes `C:/a/b`, so `slashes()` in `vela.js` turns every path around when it arrives, and the rest of the page knows only `/`. Git Bash copies where `setup.sh` links, so there setup must run again after an update.
 
 ## Rules that must not be broken
 

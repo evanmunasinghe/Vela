@@ -12,6 +12,15 @@ const { teamNow, history, branchOf, writesCode, readable } = new Function(
   page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, readable };",
 )();
 
+// Paths: Windows ones are turned around, and those of a Mac stay exactly as they are.
+const code = page.replaceAll("\r\n", "\n"),
+  cut = code.slice(code.indexOf("const WINDOWS ="), code.indexOf("const $ =")),
+  home = new RegExp(code.match(/location\.directory\.match\(\s*\/(.+)\/i,/)[1], "i"),
+  paths = (here, path) => JSON.parse(JSON.stringify({ path, text: path }), new Function("link", cut + "; return slashes;")({ here }));
+assert.deepEqual(paths("C:/vela", "C:\\Users\\a\\b"), { path: "C:/Users/a/b", text: "C:\\Users\\a\\b" });
+assert.equal(paths("/Users/a/vela", "/Users/a/odd\\name").path, "/Users/a/odd\\name");
+for (const h of ["/Users/a", "/home/a", "/root", "C:/Users/a"]) assert.equal((h + "/x").match(home)[0], h);
+
 let clock = 1000;
 const tool = (name, input, state = {}) => {
   const created = (clock += 1000);
@@ -209,5 +218,12 @@ assert.equal(readable(sample), sample);
 for (const id of ["coder", "coder-backup", "reviewer-backup", "helper"])
   for (const name of ["*.env", "*.env.*"])
     assert.ok(file(`agents/${id}.md`).includes(`{ action: read, resource: "${name}", effect: deny }`), `${id} may read ${name}`);
+
+// Every role has its part in superpowers.md, and OpenCode loads both skills for all projects and for one.
+for (const part of ["Everyone", "Lead", "Coder", "Reviewer", "Researcher", "Helper"])
+  assert.match(file("superpowers.md"), new RegExp(`^## ${part}\\r?$`, "m"));
+for (const skill of ["ponytail", "superpowers"])
+  for (const folder of ["~/.config/opencode", ".opencode"])
+    assert.ok(file("opencode.jsonc").includes(`"${folder}/${skill}.md"`), `${skill} is not loaded from ${folder}`);
 
 console.log("The team states, the progress line and the rules for secrets files are right.");

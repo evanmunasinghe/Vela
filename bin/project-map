@@ -10,7 +10,7 @@ case ${1:-} in
   *) sed -n '2,4s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac
 command -v graphify >/dev/null || { echo "No map: graphify is not installed. Read the files as usual. The user can run setup.sh to add it." >&2; exit 3; }
-root=$(git rev-parse --show-toplevel 2>/dev/null) && [ "$root" != "$HOME" ] || { echo "No map: this folder is not a Git project." >&2; exit 4; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) && [ ! "$root" -ef "$HOME" ] || { echo "No map: this folder is not a Git project." >&2; exit 4; }
 cd "$root" || exit 4
 
 out=graphify-out

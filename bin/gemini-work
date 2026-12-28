@@ -30,7 +30,7 @@ case $model in
   *[!a-z0-9.-]*) echo "Bad model name in ai-team.conf. Use $next." >&2; exit 2 ;;
 esac
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { [ "$job" = helper ] && root=$(pwd -P); } || { echo "This is not a Git project, so nothing could be undone. Use $next." >&2; exit 4; }
-[ "$root" != "$HOME" ] && [ "$root" != / ] || { echo "Open a project folder first. This is your home folder." >&2; exit 4; }
+[ ! "$root" -ef "$HOME" ] && [ "$root" != / ] || { echo "Open a project folder first. This is your home folder." >&2; exit 4; }
 agy login --status >/dev/null 2>&1 || { echo "Gemini is not signed in (run: agy login). Use $next." >&2; exit 3; }
 cd "$root"
 
@@ -54,8 +54,8 @@ install packages: if the step needs that, stop and say so. Do not look for ways 
 Finish with: files changed, the test command and its actual result, and anything you are unsure about."
 fi
 
-# The team's main skill. OpenCode gives it to its own agents; Gemini gets it here.
-rules=$(cat "$root/.opencode/ponytail.md" 2>/dev/null || cat "$HOME/.config/opencode/ponytail.md" 2>/dev/null || true)
+# The team's two skills. OpenCode gives them to its own agents; Gemini gets them here.
+rules=$(for f in ponytail superpowers; do cat "$root/.opencode/$f.md" 2>/dev/null || cat "$HOME/.config/opencode/$f.md" 2>/dev/null || true; done)
 
 err=$(mktemp); trap 'rm -f "$err"' EXIT
 out=$(agy --model "$model" --settings "{\"enableTerminalSandbox\":true,$safety}" --mode $mode --sandbox --print-timeout 20m -p "$role
