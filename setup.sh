@@ -180,5 +180,7 @@ auto=$all
 # Vela was called AI Team before, so its old shortcut points to nothing now.
 old="$HOME/Desktop/AI Team.command"
 if [ -L "$old" ] && [ ! -e "$old" ]; then rm "$old"; fi
+# Shows the logo on the launcher in Finder. Nothing depends on it, so a failure is not a problem.
+[ "$(uname)" != Darwin ] || osascript -l JavaScript -e 'ObjC.import("AppKit"); function run(a) { $.NSWorkspace.sharedWorkspace.setIconForFileOptions($.NSImage.alloc.initWithContentsOfFile(a[0]), a[1], 0) }' "$here/images/icon.png" "$here/Vela.command" >/dev/null 2>&1
 if [ "$(uname)" = Darwin ] && [ ! -e "$HOME/Desktop/Vela.command" ] && yes "Put a shortcut to it on your Desktop?"; then ln -sf "$here/Vela.command" "$HOME/Desktop/Vela.command"; fi
 exit $result

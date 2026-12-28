@@ -1,0 +1,14 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: for f in setup.sh Vela.command bin/* test/*.sh; do bash -n "$f"; done
+      - run: node --check vela.js
+      - run: node test/team.mjs
+      - run: test/scripts.sh

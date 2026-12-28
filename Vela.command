@@ -14,7 +14,7 @@ command -v python3 >/dev/null || stop "Python 3 is not installed."
 why=$(opencode service start 2>&1) || stop "OpenCode did not start: $(grep -m2 '^Error' <<<"$why" || true)"
 
 python3 -I - "$@" <<'PY' || stop "The page did not open."
-import http.server, json, os, pathlib, re, secrets, sys, time, webbrowser
+import base64, http.server, json, os, pathlib, re, secrets, sys, time, webbrowser
 
 state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "opencode/service.json"
 info = json.loads(state.read_text())
@@ -23,6 +23,12 @@ link = json.dumps({"url": info["url"], "key": info["password"], "here": os.getcw
 # An editor may put "null" on its own line, so spaces around it are fine.
 page, found = re.subn(r'(type="application/json">)\s*null\s*(?=<)', lambda m: m[1] + link, pathlib.Path("index.html").read_text("utf-8"), count=1)
 if not found: sys.exit("index.html has no place for the key. Get the file again with: git checkout index.html")
+# The page is served once, so its pictures and its code travel inside it.
+page = re.sub(r'(?<==")images/[\w-]+\.png(?=")',
+    lambda m: "data:image/png;base64," + base64.b64encode(pathlib.Path(m[0]).read_bytes()).decode(), page)
+code = pathlib.Path("vela.js").read_text("utf-8").replace("</script", "<\\/script")
+page, found = re.subn(r'<script src="vela\.js"></script>', lambda m: "<script>\n" + code + "</script>", page, count=1)
+if not found: sys.exit("index.html has no place for vela.js. Get the file again with: git checkout index.html")
 page = page.encode()
 path, given = "/" + secrets.token_urlsafe(24), []
 
