@@ -41,6 +41,12 @@ const state = {
   plan: null,
   kin: {},
   tabs: {},
+  folders: [],
+  last: {},
+  drafts: {},
+  cards: {},
+  alive: new Map(),
+  picking: null,
   list: null,
   talks: {},
   rang: new Set(),
@@ -637,6 +643,11 @@ function md(text, top = 2) {
 
 /* ---------- screens ---------- */
 function leave() {
+  // Text that you did not send stays with its folder or its task.
+  if ($("task")) state.drafts[state.folder] = $("task").value;
+  if ($("message")) state.drafts[state.task] = $("message").value;
+  state.picking?.stop();
+  state.picking = null;
   clearTimeout(state.timer);
   state.task = "";
   state.parts = state.aside = state.plan = state.now = null;
@@ -648,11 +659,9 @@ function leave() {
 }
 function page(name) {
   const dir = state.folder;
-  $("folder").textContent = dir ? base(dir) : "Choose a folder";
-  $("folder").title = dir ? `${dir}\nChoose another folder` : "";
   $("new").hidden = $("go-docs").hidden = !dir;
   for (const [id, on] of [
-    ["folder", name === "work" && !dir],
+    ["add", name === "work" && !dir],
     ["new", name === "work" && dir && !state.task],
     ["go-docs", name === "docs"],
     ["go-team", name === "team"],
@@ -666,7 +675,7 @@ function page(name) {
 function showConnect(message) {
   leave();
   page("");
-  $("pages").hidden = $("folder").hidden = true;
+  $("pages").hidden = $("add").hidden = true;
   const el = guide(false);
   el.prepend(
     h(
@@ -782,8 +791,23 @@ async function showFolders() {
       ),
       h(
         "button",
-        { class: "main", onclick: act(() => browse(state.home)) },
-        "Browse folders",
+        { class: "main", onclick: act(pickFolder) },
+        "Choose a folder…",
+      ),
+      h(
+        "p",
+        { id: "picking", role: "status", hidden: true },
+        "Choose the folder in the window that opened. If you do not see it, look behind this one. ",
+        h(
+          "button",
+          {
+            onclick: act(() => {
+              stopPicking();
+              return browse(state.home);
+            }),
+          },
+          "Show the folders here instead",
+        ),
       ),
       known.length
         ? h(
@@ -799,7 +823,7 @@ async function showFolders() {
                   {},
                   h(
                     "button",
-                    { onclick: act(() => showFolder(p.path)) },
+                    { onclick: act(() => openFolder(p.path)) },
                     h("span", {}, base(p.path)),
                     h(
                       "span",
@@ -816,6 +840,31 @@ async function showFolders() {
   );
 }
 
+function stopPicking() {
+  state.picking?.stop();
+  state.picking = null;
+  if ($("picking")) $("picking").hidden = true;
+}
+// The window of the Finder or of Windows. Leaving this screen closes it.
+async function pickFolder() {
+  stopPicking();
+  const note = $("picking"),
+    job = await run("bash bin/pick-folder 2>/dev/null", 10, link.here);
+  if (!note?.isConnected) return job.stop();
+  state.picking = job;
+  note.hidden = false;
+  const r = await job.done.catch(() => null);
+  if (state.picking !== job) return;
+  stopPicking();
+  if (r?.exit !== 0) return browse(state.home); // this computer has no such window
+  if (r.output) await openFolder(r.output);
+}
+async function addFolder() {
+  await showFolders();
+  await pickFolder();
+}
+
+// The page's own list of folders, for when that window does not open.
 let at = "";
 async function browse(dir) {
   const items = await api("GET", "/fs/list", { dir });
@@ -857,8 +906,8 @@ $("up").onclick = act(() =>
   browse(at.replace(/\/[^/]*$/, "").replace(/^([A-Z]:)?$/i, "$&/")),
 );
 $("use").onclick = act(async () => {
-  await showFolder(at);
   $("browse").close();
+  await openFolder(at);
 });
 document
   .querySelectorAll(".shut")
@@ -886,14 +935,19 @@ async function startTask(text) {
     throw new Error(
       "Vela is not set up for this folder. Run setup.sh, then open the folder again.",
     );
+  const dir = state.folder;
   const s = await api("POST", "/session", {
     body: {
       agent: "lead",
       ...(lead.model ? { model: lead.model } : {}),
-      location: { directory: state.folder },
+      location: { directory: dir },
     },
   });
   await deliver(s.id, text);
+  delete state.drafts[dir];
+  // You may have gone to another folder meanwhile. The task then waits in a tab of its own folder.
+  if (state.folder !== dir) return void tabs(dir).add(s.id);
+  if ($("task")) $("task").value = "";
   await showTask(s.id);
 }
 
@@ -933,7 +987,7 @@ const ACTIONS = {
       await load(true);
     },
   },
-  cd: { info: "Choose another folder", run: () => showFolders() },
+  cd: { info: "Choose another folder", run: () => addFolder() },
   clear: {
     info: "Start again with a new task. This one is kept",
     task: true,
@@ -1016,7 +1070,7 @@ const ACTIONS = {
     task: true,
     run: () => showFolder(state.folder),
   },
-  open: { info: "Open another folder", run: () => showFolders() },
+  open: { info: "Open another folder", run: () => addFolder() },
   redo: {
     info: "Bring back what /undo took away",
     task: true,
@@ -1308,24 +1362,62 @@ addEventListener("keydown", (e) => {
   if ($("slash").hidden) open.click();
 });
 
-async function showFolder(dir) {
-  await api("GET", "/fs/list", { dir }).catch(() => {
-    throw new Error(
-      `“${base(dir)}” was moved or deleted. Choose another folder.`,
+// Which folders are open, for the next start. One after the other, so an older list never comes last.
+function saveFolders() {
+  state.saving = Promise.resolve(state.saving)
+    .then(() =>
+      api("POST", "/experimental/fs/write", {
+        dir: state.home,
+        query: { path: state.home + "/.config/vela.folders.json" },
+        raw: JSON.stringify(
+          { open: state.folders, here: state.folder },
+          null,
+          2,
+        ),
+      }),
+    )
+    .catch(() => {});
+}
+async function savedFolders() {
+  try {
+    const { open, here } = JSON.parse(
+      await readFile(state.home, ".config/vela.folders.json"),
     );
-  });
+    state.folders = [
+      ...new Set(open.filter((d) => typeof d === "string" && d)),
+    ];
+    return state.folders.includes(here) ? here : "";
+  } catch {
+    return ""; // the first start
+  }
+}
+// Goes to the tab of a folder, or makes one, and shows what you had open there: a task, or the page for a new one.
+async function openFolder(dir, last = state.last[dir]) {
   leave();
   state.folder = dir;
   page("work");
-  view.replaceChildren(
-    h(
-      "div",
-      { class: "narrow" },
-      h("p", { class: "soft" }, "Opening the folder…"),
-    ),
+  const wait = h(
+    "div",
+    { class: "narrow" },
+    h("p", { class: "soft" }, "Opening the folder…"),
   );
+  view.replaceChildren(wait);
+  const there = await api("GET", "/fs/list", { dir }).catch(() => null);
+  if (!wait.isConnected) return; // you went somewhere else
+  if (!there) {
+    await showFolders();
+    throw new Error(
+      `“${base(dir)}” was moved or deleted. Choose another folder.`,
+    );
+  }
+  if (!state.folders.includes(dir)) state.folders.push(dir);
+  drawFolders();
+  saveFolders();
   const [ready] = await Promise.all([loadTeam(), loadTabs(), loadModels(dir)]);
-  if (state.folder !== dir || state.task) return;
+  if (!wait.isConnected) return;
+  if (last && state.list?.tasks.some((s) => s.id === last))
+    return showTask(last);
+  state.last[dir] = "";
   if (!ready)
     alertUser(
       "Vela is not set up for this folder. Run setup.sh, then open the folder again.",
@@ -1335,6 +1427,7 @@ async function showFolder(dir) {
     rows: 4,
     placeholder: "For example: add a dark mode button to the home page",
   });
+  box.value = state.drafts[dir] || "";
   const start = h(
     "button",
     {
@@ -1392,6 +1485,8 @@ async function showFolder(dir) {
   peek(20000);
 }
 
+const showFolder = (dir) => openFolder(dir, ""); // the page for a new task
+
 // Who does what now, on the page for a new task. Names of models can arrive a little later.
 function drawCrew() {
   if (!$("crew")) return;
@@ -1411,7 +1506,7 @@ function drawCrew() {
 
 /* The tabs in the bar on top: tasks that need you or work, and the ones you opened.
    A task that finishes keeps its tab until you close it. Closing never deletes the task. */
-const tabs = () => (state.tabs[state.folder] ||= new Set());
+const tabs = (dir = state.folder) => (state.tabs[dir] ||= new Set());
 // A teammate has its own session under the one of the lead. Its role and its task never change, so asking once is enough.
 const kin = (id) =>
   (state.kin[id] ||= api("GET", `/session/${id}`).catch(() => {
@@ -1428,29 +1523,40 @@ function ring(ids) {
   if (fresh && !document.hasFocus()) run(RING).catch(() => {});
 }
 async function loadTabs() {
-  const dir = state.folder;
-  if (!dir) return;
-  const [asks, forms, active, tasks] = await Promise.all([
-    api("GET", "/permission/request", { dir }).catch(() => []),
-    api("GET", "/form", { dir }).catch(() => []),
+  const dir = state.folder,
+    dirs = [...new Set([...state.folders, dir])].filter(Boolean);
+  if (!dirs.length) return;
+  const [active, tasks, ...waits] = await Promise.all([
     api("GET", "/session/active"),
-    api("GET", "/session", {
-      query: {
-        directory: dir,
-        parentID: "null",
-        limit: 40,
-        order: "desc",
-      },
-    }),
+    dir
+      ? api("GET", "/session", {
+          query: {
+            directory: dir,
+            parentID: "null",
+            limit: 40,
+            order: "desc",
+          },
+        })
+      : [],
+    ...dirs.flatMap((dir) =>
+      ["/permission/request", "/form"].map((path) =>
+        api("GET", path, { dir }).then(
+          (all) => all.map((x) => ({ x, dir })),
+          () => [],
+        ),
+      ),
+    ),
   ]);
   const needs = new Set(),
     calls = [],
+    alive = new Map(),
     busy = new Map(),
     has = (id) => tasks.some((s) => s.id === id);
-  for (const x of [...asks, ...forms]) {
+  for (const { x, dir: from } of waits.flat()) {
     const s = await kin(x.sessionID),
       root = s.parentID || s.id;
-    needs.add(root);
+    alive.set(from, "you");
+    if (from === dir) needs.add(root);
     // With --dangerously-skip-permissions the open task allows its requests by itself.
     if (!(link.skip && x.action && root === state.task)) calls.push(x.id);
   }
@@ -1458,6 +1564,8 @@ async function loadTabs() {
     const s = await kin(id),
       root = s.parentID || id;
     busy.set(root, [...(busy.get(root) || []), s.agent]);
+    const from = s.location?.directory;
+    if (!alive.has(from)) alive.set(from, "work");
   }
   // Old tasks are not in the list of the newest 40.
   for (const id of new Set([...needs, ...tabs()]))
@@ -1468,6 +1576,7 @@ async function loadTabs() {
   if (state.folder !== dir) return;
   for (const id of [...needs, ...busy.keys()]) if (has(id)) tabs().add(id);
   ring(calls);
+  state.alive = alive;
   state.list = { dir, tasks, needs, busy };
   drawTabs();
 }
@@ -1497,7 +1606,67 @@ function tabState(s, { needs, busy }) {
     ] || "Finished",
   ];
 }
+// One tab for each open folder. Closing it deletes nothing, and its tasks and unsent text come back when you open it again.
+function drawFolders() {
+  sync(
+    $("folders"),
+    state.folders.map((dir) => {
+      const is = state.alive.get(dir) || "",
+        here = dir === state.folder,
+        twin = state.folders.some((d) => d !== dir && base(d) === base(dir)),
+        name = twin ? dir.split("/").slice(-2).join("/") : base(dir);
+      return {
+        key: dir,
+        sig: [is, here, name].join("|"),
+        make: () =>
+          h(
+            "div",
+            { class: "folder " + is },
+            h(
+              "button",
+              {
+                title: dir,
+                "aria-current": here ? "page" : null,
+                onclick: act(() => openFolder(dir)),
+              },
+              h("span", {}, name),
+              is
+                ? h("small", {}, is === "you" ? "Your turn" : "Working")
+                : null,
+            ),
+            is
+              ? null
+              : h(
+                  "button",
+                  {
+                    class: "shut",
+                    "aria-label": `Close the folder “${name}”`,
+                    title: "Close the tab. Nothing is deleted.",
+                    onclick: act(() => shutFolder(dir)),
+                  },
+                  "✕",
+                ),
+          ),
+      };
+    }),
+  );
+  const here = $("folders").querySelector("[aria-current]");
+  if (here && state.seen !== state.folder)
+    here.scrollIntoView({ block: "nearest", inline: "nearest" });
+  state.seen = state.folder;
+}
+async function shutFolder(dir) {
+  const i = state.folders.indexOf(dir);
+  state.folders.splice(i, 1);
+  if (state.folder !== dir) drawFolders();
+  else if (state.folders.length)
+    await openFolder(state.folders[Math.max(0, i - 1)]);
+  else await showFolders();
+  saveFolders();
+  ($("folders").querySelector("[aria-current]") || $("add")).focus();
+}
 function drawTabs() {
+  drawFolders();
   const list =
       state.list?.dir === state.folder && state.folder
         ? state.list
@@ -1615,14 +1784,16 @@ function peek(wait) {
 
 async function showTask(id) {
   leave();
-  state.task = id;
+  state.task = state.last[state.folder] = id;
   tabs().add(id);
   page("work");
   const say = h("textarea", {
+    id: "message",
     rows: 1,
     "aria-label": "Message to the lead",
     placeholder: "Write to the lead, or type / for commands",
   });
+  say.value = state.drafts[id] || "";
   const send = h(
     "button",
     {
@@ -1653,8 +1824,10 @@ async function showTask(id) {
             body: { model: want },
           });
         await deliver(id, text);
-        state.look = "lead";
         say.value = "";
+        delete state.drafts[id];
+        if (state.task !== id) return;
+        state.look = "lead";
         state.aside = null;
         refresh(0);
       }),
@@ -2509,7 +2682,8 @@ function turnItems(parts) {
     ...p.forms.map((f) => ({
       key: f.id,
       sig: f.id,
-      make: () => questionCard(p.s, f),
+      // The same card again, so half-given answers survive a look at another task.
+      make: () => (state.cards[f.id] ||= questionCard(p.s, f)),
     })),
     ...p.asks.map((a) => ({
       key: a.id,
@@ -6074,7 +6248,7 @@ async function listen() {
 
 // You may have changed something in your editor.
 addEventListener("focus", () => $("bar") && readGit().catch(() => {}));
-$("folder").onclick = act(showFolders);
+$("add").onclick = act(addFolder);
 $("new").onclick = act(() => showFolder(state.folder));
 $("go-docs").onclick = act(showDocs);
 $("go-guide").onclick = act(showGuide);
@@ -6091,7 +6265,10 @@ $("go-team").onclick = $("left").onclick = act(showTeam);
       JSON.parse(await r.text(), slashes).location.directory.match(
         /^((?:[A-Z]:)?\/Users\/[^/]+|\/home\/[^/]+|\/root)/i,
       )?.[0] || "/";
-    await showFolders();
+    const last = await savedFolders();
+    await (last
+      ? openFolder(last).catch((e) => alertUser(e.message))
+      : showFolders());
     listen();
     loadConf()
       .then(loadGemini)

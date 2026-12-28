@@ -1,0 +1,61 @@
+#!/bin/bash
+# Opens the computer's own window for choosing a folder and prints the path. Prints nothing when you cancel.
+# Ends with an error when there is no such window. The page then shows its own list of folders.
+set -euo pipefail
+ask="Choose a folder for the team"
+case "$(uname -s)" in
+Darwin)
+  dir=$(osascript -e activate -e try -e "return POSIX path of (choose folder with prompt \"$ask\")" -e 'on error number -128' -e 'return ""' -e 'end try')
+  [ "$dir" = / ] || dir=${dir%/} ;;
+MINGW* | MSYS*)
+  # Windows PowerShell itself only has the old window with a small tree, so this asks Windows for the one of the Explorer.
+  # The window belongs to an invisible one that is always on top. Otherwise it would open behind the browser.
+  dir=$(ASK=$ask powershell.exe -NoProfile -STA -Command "$(cat <<'PS'
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+[ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface IShellItem {
+  void BindToHandler(); void GetParent();
+  void GetDisplayName(uint form, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+}
+[ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface IFileDialog {
+  [PreserveSig] int Show(IntPtr owner);
+  void SetFileTypes(); void SetFileTypeIndex(); void GetFileTypeIndex(); void Advise(); void Unadvise();
+  void SetOptions(uint options); void GetOptions(out uint options);
+  void SetDefaultFolder(); void SetFolder(); void GetFolder(); void GetCurrentSelection(); void SetFileName(); void GetFileName();
+  void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title);
+  void SetOkButtonLabel(); void SetFileNameLabel();
+  void GetResult(out IShellItem item);
+}
+public static class Pick {
+  public static string Folder(IntPtr owner, string title) {
+    var d = (IFileDialog)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")));
+    uint o; d.GetOptions(out o);
+    d.SetOptions(o | 0x20 | 0x40); // only folders, and only real ones
+    d.SetTitle(title);
+    int r = d.Show(owner);
+    if (r == unchecked((int)0x800704C7)) return ""; // cancelled
+    Marshal.ThrowExceptionForHR(r);
+    IShellItem item; d.GetResult(out item);
+    string path; item.GetDisplayName(0x80058000, out path);
+    return path;
+  }
+}
+'@
+$top = New-Object Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false; Opacity = 0; FormBorderStyle = 'None'; StartPosition = 'CenterScreen'; Width = 1; Height = 1 }
+$top.Show(); $top.Activate()
+$b = [Text.Encoding]::UTF8.GetBytes([Pick]::Folder($top.Handle, $env:ASK).Replace('\', '/'))
+[Console]::OpenStandardOutput().Write($b, 0, $b.Length)
+PS
+)") ;;
+*)
+  [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || exit 3
+  if command -v zenity >/dev/null; then dir=$(zenity --file-selection --directory --title="$ask") || [ $? = 1 ]
+  elif command -v kdialog >/dev/null; then dir=$(kdialog --title "$ask" --getexistingdirectory "$HOME") || [ $? = 1 ]
+  else exit 3; fi ;;
+esac
+printf '%s' "$dir"
