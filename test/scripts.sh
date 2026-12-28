@@ -1,6 +1,6 @@
 #!/bin/bash
-# Checks two scripts. Vela.command must hand over one complete page: with the key, and with vela.js and the pictures inside.
-# gemini-review must keep every secrets file from Gemini, also in folders below the top. Run: test/scripts.sh
+# Checks three scripts. Vela.command must hand over one complete page: with the key, and with vela.js and the pictures inside.
+# gemini-review must keep every secrets file from Gemini, also in folders below the top. pick-folder must tell a path from a cancel. Run: test/scripts.sh
 # It uses an empty home folder, stand-ins for OpenCode and agy, and curl as the browser. The & lets the launcher go on.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd -P)
@@ -34,3 +34,11 @@ done
 ! grep -qF ".env.example)" "$home/asked" || fail "gemini-review hides .env.example, which holds no secrets"
 node -e 'const a = require("fs").readFileSync(process.argv[1], "utf8"); JSON.parse(a.slice(a.indexOf("{\"perm"), a.indexOf("\n--mode\n")))' "$real/asked" || fail "the settings for agy are not valid JSON"
 echo "The review keeps secrets files closed."
+
+# The same stand-in plays the folder window of a Mac, of Windows and of Linux.
+for f in osascript powershell.exe zenity; do printf '#!/bin/sh\n[ -z "$BROKEN" ] || exit 5\nprintf %%s "$PICKED"\n' > "$home/.local/bin/$f"; chmod +x "$home/.local/bin/$f"; done
+pick() { DISPLAY=:0 PATH="$home/.local/bin:$PATH" bash "$here/bin/pick-folder"; }
+[ "$(PICKED="/a/my project" BROKEN= pick)" = "/a/my project" ] || fail "pick-folder changes the path"
+[ -z "$(PICKED= BROKEN= pick)" ] || fail "pick-folder prints something when you cancel"
+! PICKED= BROKEN=1 pick || fail "pick-folder hides that the window did not open"
+echo "The folder window gives its answer to the page."

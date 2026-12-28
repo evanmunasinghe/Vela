@@ -8,8 +8,8 @@ const file = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
   from = page.indexOf("/* ---------- words ---------- */"),
   to = page.indexOf("/* ---------- small Markdown reader");
 assert.ok(from > 0 && to > from, "vela.js lost the marks around this part");
-const { teamNow, history, branchOf, writesCode, readable } = new Function(
-  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, readable };",
+const { teamNow, history, branchOf, writesCode, ended, patchLines, notesText, readable } = new Function(
+  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, ended, patchLines, notesText, readable };",
 )();
 
 // Paths: Windows ones are turned around, and those of a Mac stay exactly as they are.
@@ -205,6 +205,40 @@ assert.equal(writes(said("## Plan"), ask("Approve plan")), false);
 assert.equal(writes(said("## Plan"), ask("Approve plan", "Yes")), true);
 assert.equal(writes(hand("coder")), true);
 assert.equal(writesCode([part("lead", [user("go"), reply("lead", said("## Plan"), ask("Approve plan", "Yes"), hand("coder"))])], {}), false);
+
+// A task ends once, after 3 quiet seconds. The rest between a teammate and the lead is not the end.
+const worked = new Map(),
+  look = (at, ...busy) => ended(worked, new Set(busy), at);
+assert.deepEqual(look(1000), []);
+assert.deepEqual(look(2000, "a", "b"), []);
+assert.deepEqual(look(3000, "b"), []);
+assert.deepEqual(look(5000, "a", "b"), []);
+assert.deepEqual(look(6000, "b"), []);
+assert.deepEqual(look(8999, "b"), []);
+assert.deepEqual(look(9000, "b"), ["a"]);
+assert.deepEqual(look(20000, "b"), []);
+
+// Changed lines have the numbers of the file as it is now, and deleted ones those from before.
+const patch = "--- a/x.sql\n+++ b/x.sql\n@@ -4,3 +4,3 @@ top\n one\n--- old\n+new\n\n@@ -20 +20,2 @@\n+more\n last\n\\ No newline at end of file\n";
+assert.deepEqual(patchLines(patch), [
+  ["h", 0, "@@ -4,3 +4,3 @@ top"],
+  ["", 4, " one"],
+  ["d", 5, "--- old"],
+  ["a", 5, "+new"],
+  ["", 6, ""],
+  ["h", 0, "@@ -20 +20,2 @@"],
+  ["a", 20, "+more"],
+  ["", 21, " last"],
+  ["", 0, "\\ No newline at end of file"],
+]);
+assert.deepEqual(patchLines("Binary files differ"), [["", 0, "Binary files differ"]]);
+assert.equal(
+  notesText([
+    { file: "x.sql", kind: "a", line: 5, code: "+new", text: " Use a better name " },
+    { file: "x.sql", kind: "d", line: 5, code: "--- old", text: "Keep this" },
+  ]).split("\n\n").slice(1).join("|"),
+  "1. x.sql, line 5\n   new\n   Note: Use a better name|2. x.sql, deleted line 5\n   -- old\n   Note: Keep this",
+);
 
 // The Docs screen shows the words of badges, pictures and note boxes, and leaves code alone.
 assert.equal(readable('<p align="center"><img src="a.png" alt="A"></p>\n\nHello'), "\n\nHello");
