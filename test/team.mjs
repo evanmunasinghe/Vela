@@ -219,4 +219,11 @@ for (const id of ["coder", "coder-backup", "reviewer-backup", "helper"])
   for (const name of ["*.env", "*.env.*"])
     assert.ok(file(`agents/${id}.md`).includes(`{ action: read, resource: "${name}", effect: deny }`), `${id} may read ${name}`);
 
+// Every role has its part in superpowers.md, and OpenCode loads both skills for all projects and for one.
+for (const part of ["Everyone", "Lead", "Coder", "Reviewer", "Researcher", "Helper"])
+  assert.match(file("superpowers.md"), new RegExp(`^## ${part}\\r?$`, "m"));
+for (const skill of ["ponytail", "superpowers"])
+  for (const folder of ["~/.config/opencode", ".opencode"])
+    assert.ok(file("opencode.jsonc").includes(`"${folder}/${skill}.md"`), `${skill} is not loaded from ${folder}`);
+
 console.log("The team states, the progress line and the rules for secrets files are right.");

@@ -25,7 +25,9 @@ cd "$home/project"
 git init -q; git config user.name t; git config user.email t@example.invalid
 git commit -q --allow-empty -m start; echo x > a.js; git add a.js; git commit -q -m change
 touch .env apps/web/.env apps/web/.env.local apps/web/server.pem apps/web/.env.example
+mkdir -p "$home/.config/opencode"; cp "$here/ponytail.md" "$here/superpowers.md" "$home/.config/opencode/"
 HOME="$home" "$here/bin/gemini-review" HEAD~1 >/dev/null
+for skill in "# Ponytail" "# Superpowers"; do grep -q "^$skill" "$home/asked" || fail "gemini-review does not send $skill"; done
 for f in .env apps/web/.env apps/web/.env.local apps/web/server.pem; do
   grep -qF "read_file($(git rev-parse --show-toplevel)/$f)" "$home/asked" || fail "gemini-review lets Gemini read $f"
 done

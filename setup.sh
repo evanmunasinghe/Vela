@@ -120,7 +120,7 @@ if [ -n "$global" ]; then
   put "$here/opencode.jsonc" "$conf/opencode.json"
   for f in "$here"/agents/*.md; do put "$f" "$conf/agents/$(basename "$f")"; done
   for f in "$here"/commands/*.md; do put "$f" "$conf/commands/$(basename "$f")"; done
-  put "$here/ponytail.md" "$conf/ponytail.md"
+  for f in ponytail.md superpowers.md; do put "$here/$f" "$conf/$f"; done
   for f in gemini-review gemini-research gemini-work project-map; do put "$here/bin/$f" "$HOME/.local/bin/$f"; done
   echo "The team is ready for every project on this computer."
 else

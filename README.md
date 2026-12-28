@@ -35,6 +35,7 @@ The name comes from Velusumana, one of the ten great warriors of King Dutugemunu
   - [The Team page](#the-team-page)
   - [Project docs](#project-docs)
   - [The main skill: ponytail](#the-main-skill-ponytail)
+  - [The second skill: superpowers](#the-second-skill-superpowers)
   - [Without the permission cards](#without-the-permission-cards)
 - [Security and privacy](#security-and-privacy)
 - [When something does not work](#when-something-does-not-work)
@@ -77,6 +78,7 @@ Vela is set up with text files. The ones in this repo are the same for everyone.
 | `agents/*.md` | What each role does, and what it may do |
 | `opencode.jsonc` | The safety rules: which commands run, and which ask you first |
 | `ponytail.md` | [The main skill](#the-main-skill-ponytail), for every role |
+| `superpowers.md` | [The second skill](#the-second-skill-superpowers), with a part for each role |
 | `~/.config/opencode/opencode.jsonc` | Your models and their effort. The Team page writes it |
 | `~/.config/ai-team.conf` | Your choices for Gemini. The Team page writes it |
 
@@ -212,6 +214,18 @@ Click **Docs** on the page to read the documents and to look at the code as a tr
 - `/ponytail lite`, `/ponytail ultra` or `/ponytail off` changes how strict it is, for this task.
 - `/ponytail-review` looks for needless code in the changes, `/ponytail-audit` in the whole project.
 
+## The second skill: superpowers
+
+Ponytail says how much to build. [Superpowers](https://github.com/obra/superpowers) says how to work. Vela uses a short version of it, with a part for each role:
+
+- **Everyone** shows proof before saying that something is done.
+- **Lead** looks before asking, shows the real choices, and writes steps that can be tested.
+- **Coder** writes a failing test first, and finds the cause of a bug before fixing it.
+- **Reviewer** compares the changes with what was asked, and marks how serious each finding is.
+- **Researcher** opens the source behind each claim. **Helper** checks every path and line number.
+
+It is always on, also for Gemini. When the two disagree, ponytail wins, so tests stay small.
+
 ## Without the permission cards
 
 ```bash
@@ -267,6 +281,7 @@ There is nothing to build. Clone the repo, change a file, and open Vela again.
 | `images/` | The logo, in the sizes that are needed |
 | `agents/` | One file for each role |
 | `commands/`, `ponytail.md` | The main skill |
+| `superpowers.md` | The second skill |
 | `opencode.jsonc` | The safety rules |
 | `bin/` | The commands for Gemini's work, reviews and research, and for the code map |
 | `setup.sh` | Installs and checks everything |
@@ -301,7 +316,7 @@ Open an [issue](https://github.com/evanmunasinghe/Vela/issues). Say what you did
 - **Guide** on the page: setup and use, step by step
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how Vela works, and the reasons behind it
 - [docs/SETUP-AGENT.md](docs/SETUP-AGENT.md): the setup steps for an AI agent
-- [OpenCode](https://opencode.ai), [ponytail](https://github.com/DietrichGebert/ponytail) and [graphify](https://pypi.org/project/graphifyy/): the projects that Vela builds on
+- [OpenCode](https://opencode.ai), [ponytail](https://github.com/DietrichGebert/ponytail), [superpowers](https://github.com/obra/superpowers) and [graphify](https://pypi.org/project/graphifyy/): the projects that Vela builds on
 
 # Changelog
 
@@ -309,4 +324,4 @@ See the [list of commits](https://github.com/evanmunasinghe/Vela/commits/main).
 
 # License
 
-Vela is free to use, change and share under the [MIT licence](LICENSE). The ponytail skill is by DietrichGebert, also under MIT, see [LICENSE-ponytail](LICENSE-ponytail).
+Vela is free to use, change and share under the [MIT licence](LICENSE). The ponytail skill is by DietrichGebert, also under MIT, see [LICENSE-ponytail](LICENSE-ponytail). The superpowers skill is adapted from the one by Jesse Vincent, also under MIT, see [LICENSE-superpowers](LICENSE-superpowers).
