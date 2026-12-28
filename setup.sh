@@ -8,6 +8,9 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P) || exit 1
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export MSYS2_ARG_CONV_EXCL=/api   # Git Bash on Windows would turn /api/... into a file path
+# On Windows "python3" can be an empty stand-in from the Microsoft Store, and Python ends its lines with a carriage return.
+python3 -c '' 2>/dev/null || ! python -c 'import sys; sys.exit(sys.version_info < (3,))' 2>/dev/null || python3() { python -X utf8 "$@" | tr -d '\r'; }
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 backup="$conf/backup-$(date +%Y%m%d-%H%M%S)"
 check='' global='' all='' auto=''
@@ -50,7 +53,7 @@ report() {
   no() { printf '  missing  %s\n           %s\n' "$1" "$2"; }
   title "What works on this computer"
   has git && ok "Git" || { no "Git" "Install it from https://git-scm.com"; bad=1; }
-  has python3 && ok "Python 3" || { no "Python 3" "Install it from https://python.org"; bad=1; }
+  python3 -c '' 2>/dev/null && ok "Python 3" || { no "Python 3" "Install it from https://python.org"; bad=1; }
   if oc2; then ok "OpenCode"; else no "OpenCode 2" "Run setup.sh without --check"; return 1; fi
   opencode service start >/dev/null 2>&1 || { no "OpenCode service" "Run: opencode service start"; return 1; }
   t=$(team)
@@ -83,7 +86,7 @@ offer() { # name, reason, address
   printf '\n%s is not installed. %s\nIt comes from %s\n' "$1" "$2" "$3"
   yes "Install it now?" && curl -fsSL "$3" | bash
 }
-for t in git python3 curl; do has $t || { echo "Please install $t first, then run setup.sh again."; exit 1; }; done
+for t in git python3 curl; do $t --version >/dev/null 2>&1 || { echo "Please install $t first, then run setup.sh again."; exit 1; }; done
 title "Programs"
 if ! oc2; then
   ! has opencode || echo "OpenCode 1 is installed. The team needs OpenCode 2, which replaces it."
@@ -104,6 +107,8 @@ auto=
 title "Settings"
 put() { # link $2 to $1, and keep anything that was there
   [ "$(readlink "$2" 2>/dev/null)" != "$1" ] || return 0
+  # Git Bash on Windows copies instead of linking, so an equal copy is fine there.
+  [ -z "${MSYSTEM:-}" ] || ! cmp -s "$1" "$2" || return 0
   if [ -e "$2" ] || [ -L "$2" ]; then mkdir -p "$backup" && mv "$2" "$backup/" || return 1; echo "Your old $(basename "$2") is now in $backup"; fi
   ln -s "$1" "$2"
 }
@@ -175,7 +180,7 @@ fi
 
 report; result=$?
 title "To start"
-echo "  Double-click \"Vela.command\" in $here"
+echo "  Double-click \"$([ -n "${MSYSTEM:-}" ] && echo Vela.cmd || echo Vela.command)\" in $here"
 auto=$all
 # Vela was called AI Team before, so its old shortcut points to nothing now.
 old="$HOME/Desktop/AI Team.command"

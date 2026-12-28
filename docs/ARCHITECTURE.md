@@ -9,12 +9,13 @@ Vela lets one person run several AI models as a team on their own computer. Open
 | Path | Job |
 | --- | --- |
 | `Vela.command` | Starts OpenCode, hands `index.html` with `vela.js` and the pictures inside to the browser once, then exits |
+| `Vela.cmd` | Runs `Vela.command` in Git Bash, for a double-click on Windows |
 | `index.html` | The page: styles, screens (Work, Docs, Team, Guide) and the setup guide |
 | `vela.js` | All logic of the page, with no libraries |
 | `images/` | The logo: `vela.png` whole (README, start screen), `head.png` for the header, `tab.png` for the browser tab, `icon.png` for Finder. `logo.png` is the original |
 | `test/team.mjs` | Checks the logic in `vela.js` that needs no page: what each role does, how far a task is, loading long tasks, which task writes code. Also that each role is kept from `.env` files |
 | `test/scripts.sh` | Checks that the launcher hands over a complete page, and that `gemini-review` keeps secrets files closed |
-| `.github/workflows/test.yml` | Runs both on GitHub after each push |
+| `.github/workflows/test.yml` | Runs both on GitHub after each push, on Linux, macOS and Windows |
 | `agents/*.md` | One file per role: its instructions and what it may do. `lead.md` holds the way of working |
 | `ponytail.md` | The main skill. `opencode.jsonc` gives it to every role as an instruction, and the Gemini commands add it to their own text |
 | `commands/*.md` | The `/ponytail…` commands. OpenCode lists them with its own |
@@ -78,6 +79,7 @@ Vela lets one person run several AI models as a team on their own computer. Open
 - **No other branch while the team works.** Switching, merging, pulling and undoing wait until no task runs in the folder. A commit is possible while the lead waits for an answer, because its first question is often about changes that are not committed.
 - **`--dangerously-skip-permissions` answers in the page, not in the rules.** `Vela.command` passes it on with the key, and `load()` replies `once` to each request of the open task. So nothing is saved, `opencode.jsonc` stays the same, and tasks in the terminal still ask.
 - **The team is locked while a task runs.** A change of settings reloads OpenCode, which cancels questions that wait for an answer.
+- **Windows uses Git Bash, not scripts of its own.** OpenCode runs its commands there too. OpenCode answers with `C:\a\b` but also takes `C:/a/b`, so `slashes()` in `vela.js` turns every path around when it arrives, and the rest of the page knows only `/`. Git Bash copies where `setup.sh` links, so there setup must run again after an update.
 
 ## Rules that must not be broken
 

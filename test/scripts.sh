@@ -5,10 +5,11 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd -P)
 home=$(mktemp -d); trap 'rm -rf "$home"' EXIT
+real=$(cygpath -m "$home" 2>/dev/null || echo "$home")   # the same folder, as Windows programs write it
 mkdir -p "$home/.opencode/bin" "$home/.local/state/opencode"
 printf '#!/bin/sh\n' > "$home/.opencode/bin/opencode"; chmod +x "$home/.opencode/bin/opencode"
 echo '{"url":"http://127.0.0.1:1","password":"test</script>key"}' > "$home/.local/state/opencode/service.json"
-env -u XDG_STATE_HOME -u TERM_PROGRAM HOME="$home" BROWSER="curl -s -m 10 -o $home/page.html %s &" "$here/Vela.command" </dev/null
+env -u XDG_STATE_HOME -u TERM_PROGRAM HOME="$home" USERPROFILE="$real" BROWSER="curl -s -m 10 -o $real/page.html %s &" "$here/Vela.command" </dev/null
 fail() { echo "FAILED: $1" >&2; exit 1; }
 grep -qF '"key": "test\u003c/script>key"' "$home/page.html" || fail "the key is not in the page"
 ! grep -qF 'src="vela.js"' "$home/page.html" || fail "the page still asks for vela.js, which nobody serves"
@@ -26,8 +27,8 @@ git commit -q --allow-empty -m start; echo x > a.js; git add a.js; git commit -q
 touch .env apps/web/.env apps/web/.env.local apps/web/server.pem apps/web/.env.example
 HOME="$home" "$here/bin/gemini-review" HEAD~1 >/dev/null
 for f in .env apps/web/.env apps/web/.env.local apps/web/server.pem; do
-  grep -qF "read_file($(pwd -P)/$f)" "$home/asked" || fail "gemini-review lets Gemini read $f"
+  grep -qF "read_file($(git rev-parse --show-toplevel)/$f)" "$home/asked" || fail "gemini-review lets Gemini read $f"
 done
 ! grep -qF ".env.example)" "$home/asked" || fail "gemini-review hides .env.example, which holds no secrets"
-python3 -I -c 'import json, sys; a = open(sys.argv[1]).read(); json.loads(a[a.index("{\"perm"):a.index("\n--mode\n")])' "$home/asked" || fail "the settings for agy are not valid JSON"
+node -e 'const a = require("fs").readFileSync(process.argv[1], "utf8"); JSON.parse(a.slice(a.indexOf("{\"perm"), a.indexOf("\n--mode\n")))' "$real/asked" || fail "the settings for agy are not valid JSON"
 echo "The review keeps secrets files closed."

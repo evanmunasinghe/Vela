@@ -12,6 +12,15 @@ const { teamNow, history, branchOf, writesCode, readable } = new Function(
   page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, readable };",
 )();
 
+// Paths: Windows ones are turned around, and those of a Mac stay exactly as they are.
+const code = page.replaceAll("\r\n", "\n"),
+  cut = code.slice(code.indexOf("const WINDOWS ="), code.indexOf("const $ =")),
+  home = new RegExp(code.match(/location\.directory\.match\(\s*\/(.+)\/i,/)[1], "i"),
+  paths = (here, path) => JSON.parse(JSON.stringify({ path, text: path }), new Function("link", cut + "; return slashes;")({ here }));
+assert.deepEqual(paths("C:/vela", "C:\\Users\\a\\b"), { path: "C:/Users/a/b", text: "C:\\Users\\a\\b" });
+assert.equal(paths("/Users/a/vela", "/Users/a/odd\\name").path, "/Users/a/odd\\name");
+for (const h of ["/Users/a", "/home/a", "/root", "C:/Users/a"]) assert.equal((h + "/x").match(home)[0], h);
+
 let clock = 1000;
 const tool = (name, input, state = {}) => {
   const created = (clock += 1000);

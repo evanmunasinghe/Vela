@@ -30,7 +30,7 @@ case $model in
   *[!a-z0-9.-]*) echo "Bad model name in ai-team.conf. Use $next." >&2; exit 2 ;;
 esac
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { [ "$job" = helper ] && root=$(pwd -P); } || { echo "This is not a Git project, so nothing could be undone. Use $next." >&2; exit 4; }
-[ "$root" != "$HOME" ] && [ "$root" != / ] || { echo "Open a project folder first. This is your home folder." >&2; exit 4; }
+[ ! "$root" -ef "$HOME" ] && [ "$root" != / ] || { echo "Open a project folder first. This is your home folder." >&2; exit 4; }
 agy login --status >/dev/null 2>&1 || { echo "Gemini is not signed in (run: agy login). Use $next." >&2; exit 3; }
 cd "$root"
 

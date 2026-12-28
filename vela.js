@@ -5,6 +5,15 @@ document.getElementById("link").remove();
 const key = link.key || "",
   server = `http://127.0.0.1:${new URL(link.url || "http://127.0.0.1:49374").port}`;
 
+// On Windows OpenCode takes C:/a/b and answers C:\a\b. The page uses only the first form.
+const WINDOWS = /^[A-Z]:/i.test(link.here || "");
+const slashes = (k, v) =>
+  WINDOWS &&
+  typeof v === "string" &&
+  /^(path|file|directory|canonical)$/.test(k)
+    ? v.replaceAll("\\", "/")
+    : v;
+
 const $ = (id) => document.getElementById(id);
 $("skips").hidden = !link.skip;
 const view = $("view");
@@ -92,7 +101,7 @@ async function api(method, path, { query, body, raw, dir, plain, whole } = {}) {
   if (plain && r.ok) return text;
   let data;
   try {
-    data = text ? JSON.parse(text) : null;
+    data = text ? JSON.parse(text, slashes) : null;
   } catch {
     data = null;
   }
@@ -812,7 +821,7 @@ async function browse(dir) {
   const items = await api("GET", "/fs/list", { dir });
   at = dir;
   $("at").textContent = dir;
-  $("up").disabled = dir === "/";
+  $("up").disabled = dir.endsWith("/");
   const names = items
     .filter((i) => i.type === "directory")
     .map((i) => i.path.replace(/\/$/, ""))
@@ -827,7 +836,7 @@ async function browse(dir) {
             h(
               "button",
               {
-                onclick: act(() => browse(`${dir === "/" ? "" : dir}/${n}`)),
+                onclick: act(() => browse(`${dir.replace(/\/$/, "")}/${n}`)),
               },
               n,
             ),
@@ -844,7 +853,9 @@ async function browse(dir) {
   $("dirs").scrollTop = 0;
   if (!$("browse").open) $("browse").showModal();
 }
-$("up").onclick = act(() => browse(at.replace(/\/[^/]*$/, "") || "/"));
+$("up").onclick = act(() =>
+  browse(at.replace(/\/[^/]*$/, "").replace(/^([A-Z]:)?$/i, "$&/")),
+);
 $("use").onclick = act(async () => {
   await showFolder(at);
   $("browse").close();
@@ -1410,7 +1421,7 @@ const kin = (id) =>
 // A message from the computer when the team waits for you and you look at something else. Its text is always
 // the same, because names of tasks come from a model, and those may not go into a command.
 const RING =
-  'osascript -e \'display notification "The team needs your answer." with title "Vela"\' 2>/dev/null || notify-send Vela "The team needs your answer."';
+  'osascript -e \'display notification "The team needs your answer." with title "Vela"\' 2>/dev/null || notify-send Vela "The team needs your answer." 2>/dev/null || powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms, System.Drawing; \\$n = New-Object Windows.Forms.NotifyIcon; \\$n.Icon = [Drawing.SystemIcons]::Information; \\$n.Visible = 1; \\$n.ShowBalloonTip(5000, \'Vela\', \'The team needs your answer.\', \'Info\'); Start-Sleep 6; \\$n.Dispose()"';
 function ring(ids) {
   const fresh = ids.some((id) => !state.rang.has(id));
   state.rang = new Set(ids);
@@ -2966,7 +2977,13 @@ async function findWays() {
       const hit = names.find((n) => file.test(n));
       // A web project with its own start command does not need the plain file server.
       if (hit && !(hit === "index.html" && out.length))
-        out.push(go + hit.replace(/^.*$/, command));
+        out.push(
+          go +
+            hit.replace(
+              /^.*$/,
+              WINDOWS ? command.replace("python3", "python") : command,
+            ),
+        );
     }
     return out;
   };
@@ -5213,7 +5230,7 @@ async function showDocs() {
     ),
   );
   const { output } = await result(
-    '"$HOME/.local/bin/project-map"; echo "@@$?"; cd "$(git rev-parse --show-toplevel 2>/dev/null || echo /dev/null)" 2>/dev/null && pwd && git -c core.quotepath=off ls-files -co --exclude-standard -- "*.md" ":!graphify-out"',
+    '"$HOME/.local/bin/project-map"; echo "@@$?"; cd "$(git rev-parse --show-toplevel 2>/dev/null || echo /dev/null)" 2>/dev/null && git rev-parse --show-toplevel && git -c core.quotepath=off ls-files -co --exclude-standard -- "*.md" ":!graphify-out"',
     dir,
   );
   if (!sheet.isConnected) return;
@@ -6071,8 +6088,8 @@ $("go-team").onclick = $("left").onclick = act(showTeam);
         "OpenCode did not accept the key. Close this page and double-click “Vela” again.",
       );
     state.home =
-      (await r.json()).location.directory.match(
-        /^(\/Users\/[^/]+|\/home\/[^/]+|\/root)/,
+      JSON.parse(await r.text(), slashes).location.directory.match(
+        /^((?:[A-Z]:)?\/Users\/[^/]+|\/home\/[^/]+|\/root)/i,
       )?.[0] || "/";
     await showFolders();
     listen();

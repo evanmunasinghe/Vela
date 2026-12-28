@@ -3,6 +3,9 @@
 # Prints only those numbers. The key goes to OpenRouter alone, and never to the screen, a file or the list of running programs.
 set -euo pipefail
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
+export MSYS2_ARG_CONV_EXCL=/api   # Git Bash on Windows would turn /api/... into a file path
+# On Windows "python3" can be an empty stand-in from the Microsoft Store, and Python ends its lines with a carriage return.
+python3 -c '' 2>/dev/null || ! python -c 'import sys; sys.exit(sys.version_info < (3,))' 2>/dev/null || python3() { python -X utf8 "$@" | tr -d '\r'; }
 opencode api GET /api/credential | python3 -I -c '
 import json, re, sys
 for c in json.load(sys.stdin)["data"]:

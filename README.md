@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/evanmunasinghe/Vela/actions/workflows/test.yml/badge.svg)](https://github.com/evanmunasinghe/Vela/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey.svg)](#linux-and-windows)
+[![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Windows-lightgrey.svg)](#linux-and-windows)
 [![Runs on](https://img.shields.io/badge/Runs_on-OpenCode_2-d4aa37.svg)](https://opencode.ai)
 
 Vela is a small team of AI models that works in the folder you choose. The lead asks you questions, shows a plan, and waits for your yes. Then the coder writes the code and Gemini reviews it. You can also ask for research only: Gemini searches the web and you get an answer with its sources.
@@ -95,7 +95,7 @@ A task belongs to the lead. The coder, the reviewer and the others work in the b
 
 ## What you need
 
-- A Mac with [Git](https://git-scm.com) and [Python 3](https://python.org)
+- A Mac, or [Windows](#linux-and-windows), with [Git](https://git-scm.com) and [Python 3](https://python.org)
 - A Claude plan for the lead
 - A Google plan for Gemini, and a ChatGPT plan for the coder, if you want them
 
@@ -134,7 +134,9 @@ Setup asks before it installs anything, moves old settings with the same name to
 
 ## Linux and Windows
 
-Linux should work too but has not been tested yet. On Windows, use WSL.
+Linux should work too but has not been tested yet.
+
+On Windows, install [Git for Windows](https://git-scm.com) and [Python 3](https://python.org), and run the commands on this page in **Git Bash**. Then double-click **Vela.cmd** instead of `Vela.command`. Git Bash copies files instead of linking them, so run `./setup.sh` again after each `git pull`.
 
 ## Upgrades
 
@@ -260,6 +262,7 @@ There is nothing to build. Clone the repo, change a file, and open Vela again.
 | Path | What it is |
 | --- | --- |
 | `Vela.command` | Starts OpenCode and opens the page |
+| `Vela.cmd` | Runs `Vela.command` with a double-click on Windows |
 | `index.html`, `vela.js` | The page and its code, with no libraries |
 | `images/` | The logo, in the sizes that are needed |
 | `agents/` | One file for each role |
