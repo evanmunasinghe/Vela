@@ -165,6 +165,7 @@ Finished code is on its own Git branch. The team never merges or pushes unless y
 ## While the team works
 
 - **Folders** are the first row of tabs. **+** opens another one with the folder window of your computer, and you can also click a recent folder. Each folder has its own tasks, and you come back to the task and the unsent text you left there. A yellow folder waits for you, also when you look at another one. **✕** closes only the tab and deletes nothing. Vela opens the same folders next time.
+- **Tasks in the background** show by themselves. When a task runs in a folder that is not open, for example from the terminal, its folder gets a tab. When you start Vela while a task runs, it opens that task.
 - **Tasks** are the tabs below, and each one says who works. A yellow tab waits for you. When a task is finished, **✕** closes its tab, and you find the task again under **Earlier**.
 - **The line** below the name of the task shows how far the task is: Questions, Plan, Code, Review, Report. It comes from what the team really did, so a part can also say "skipped". The part that waits for you is yellow.
 - **The team** is the row below it, with one part for each role: what it does now, its model, the tokens it used, and when it worked. Click a role to read what the lead asked for, every step and the answer. Gemini works outside OpenCode, so there you see only the question and the answer.

@@ -515,6 +515,17 @@ function ended(worked, busy, now) {
   return out;
 }
 
+// Tasks also run in folders without a tab, for example after a new start of the page or from the terminal.
+// Each of these folders gets one, and a folder you did not look at yet opens with the task that runs there.
+function background(work, folders, last) {
+  for (const s of work) {
+    const dir = s.location?.directory;
+    if (!dir) continue;
+    if (!folders.includes(dir)) folders.push(dir);
+    last[dir] ??= s.parentID || s.id;
+  }
+}
+
 // The lines of a patch: what kind each one is, its number and its text. A deleted line has the number it had before.
 function patchLines(patch) {
   const out = [];
@@ -898,6 +909,7 @@ async function showFolders() {
         : null,
     ),
   );
+  peek(0);
 }
 
 function stopPicking() {
@@ -1740,12 +1752,21 @@ async function ringEnded(working) {
   }
   if ([...state.worked.values()].some(Boolean)) peek(3000);
 }
+async function findWork() {
+  const active = await api("GET", "/session/active");
+  background(
+    await Promise.all(Object.keys(active).map(kin)),
+    state.folders,
+    state.last,
+  );
+  return active;
+}
 async function loadTabs() {
   const dir = state.folder,
+    active = await findWork(),
     dirs = [...new Set([...state.folders, dir])].filter(Boolean);
   if (!dirs.length) return;
-  const [active, tasks, ...waits] = await Promise.all([
-    api("GET", "/session/active"),
+  const [tasks, ...waits] = await Promise.all([
     dir
       ? api("GET", "/session", {
           query: {
@@ -6650,7 +6671,10 @@ $("go-team").onclick = $("left").onclick = act(showTeam);
       JSON.parse(await r.text(), slashes).location.directory.match(
         /^((?:[A-Z]:)?\/Users\/[^/]+|\/home\/[^/]+|\/root)/i,
       )?.[0] || "/";
-    const last = await savedFolders();
+    const here = await savedFolders();
+    await findWork();
+    // A task that runs comes first, then the folder of last time.
+    const last = state.last[here] ? here : Object.keys(state.last)[0] || here;
     await (last
       ? openFolder(last).catch((e) => alertUser(e.message))
       : showFolders());

@@ -8,8 +8,8 @@ const file = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
   from = page.indexOf("/* ---------- words ---------- */"),
   to = page.indexOf("/* ---------- small Markdown reader");
 assert.ok(from > 0 && to > from, "vela.js lost the marks around this part");
-const { teamNow, history, branchOf, writesCode, ended, patchLines, notesText, readable } = new Function(
-  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, ended, patchLines, notesText, readable };",
+const { teamNow, history, branchOf, writesCode, ended, background, patchLines, notesText, readable } = new Function(
+  page.slice(from, to) + "; return { teamNow, history, branchOf, writesCode, ended, background, patchLines, notesText, readable };",
 )();
 
 // Paths: Windows ones are turned around, and those of a Mac stay exactly as they are.
@@ -217,6 +217,23 @@ assert.deepEqual(look(6000, "b"), []);
 assert.deepEqual(look(8999, "b"), []);
 assert.deepEqual(look(9000, "b"), ["a"]);
 assert.deepEqual(look(20000, "b"), []);
+
+// A task that runs in a folder without a tab opens one. A folder where you left something else stays as you left it.
+const open = ["/a", "/b"],
+  left = { "/a": "", "/b": "old" };
+background(
+  [
+    { id: "1", location: { directory: "/a" } },
+    { id: "2", location: { directory: "/b" } },
+    { id: "4", parentID: "3", location: { directory: "/c" } },
+    { id: "5", location: { directory: "/c" } },
+    { id: "gone" },
+  ],
+  open,
+  left,
+);
+assert.deepEqual(open, ["/a", "/b", "/c"]);
+assert.deepEqual(left, { "/a": "", "/b": "old", "/c": "3" });
 
 // Changed lines have the numbers of the file as it is now, and deleted ones those from before.
 const patch = "--- a/x.sql\n+++ b/x.sql\n@@ -4,3 +4,3 @@ top\n one\n--- old\n+new\n\n@@ -20 +20,2 @@\n+more\n last\n\\ No newline at end of file\n";
